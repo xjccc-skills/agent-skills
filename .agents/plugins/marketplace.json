@@ -13,6 +13,17 @@
       "source": { "source": "local", "path": "./clean-code" },
       "policy": { "installation": "AVAILABLE" },
       "category": "Development"
+    },
+    {
+      "name": "development-delivery",
+      "source": {
+        "source": "local",
+        "path": "./development-delivery"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Development"
     }
   ]
 }
