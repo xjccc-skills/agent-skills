@@ -1,29 +1,32 @@
 ---
 name: development-delivery
-description: Run the requested software development, verification, or release phase. Use for implementing fixes, verifying changes, assessing merge readiness, or confirming release evidence. Works across repositories, languages, and toolchains. Inspection alone does not authorize changes.
+description: Choose the smallest safe workflow and evidence for a software change, readiness review, release, or live incident. Use for implementing fixes, assessing whether to merge or deploy, verifying distribution, or distinguishing upstream processing from a display issue. Does not assume a hosted repository, CI, or a release.
 ---
 
-# Development, Verification, and Release
+# Development Delivery
 
-Start at the phase the user requested. Follow current project conventions and the user's authority, not a presumed language, platform, branch name, CI budget, or delivery tool. Use a local patch, hosted review, automated pipeline, or manual handoff as appropriate.
+Work toward the requested observable outcome, not completion of a checklist. Start at the requested phase and use the applicable route below. Pick a stricter route only where the change adds a real failure mode. A status check or readiness review does not authorize external changes, and an authorized action is not evidence that it succeeded.
 
-## Develop
+## Choose a route
 
-1. Identify the workspace, baseline, scope, and observable acceptance criteria. Check for existing work and continue the requested review rather than opening a duplicate. Preserve unrelated changes. Without a hosted repository, deliver a patch and evidence instead of inventing a pull request.
-2. Reproduce the defect through the user's entry point when possible. Record the version, time, and safe request identifier; distinguish observations from hypotheses. For timeouts, separate gateway, application reads, synchronization, processing, and writes. Do not treat a transient recovery or a longer timeout as a root-cause fix.
-3. Make the smallest change that meets the criteria. Where several clients share a workflow, align business rules, permissions, and states while allowing device-specific layouts. Compare actual rendered output with approved designs; a mockup is not implementation evidence.
-4. For uncertain writes, check the original receipt. Reuse the original request identifier for a safe retry when supported. Do not overwrite existing choices or present retained data as current after a failed read.
+| User's outcome | Minimum evidence | Stop when |
+| --- | --- | --- |
+| **Make a local change** to a script, tool, document, or application | Reproduce the relevant behavior, make the smallest working change, and rerun the entry point with representative and relevant failure or boundary inputs. Check outputs or side effects that must stay unchanged. | The acceptance criteria pass and the local result is available. Do not invent CI, a pull request, or a release. |
+| **Decide if a change is ready** for review, merge, or a handoff | Check the exact candidate, target and diff, the tests relevant to its risks, and the current review or policy gates. Separate failed, skipped, pending, and inaccessible checks; note when a changed head invalidates evidence. | Give a supported ready/not ready verdict and blockers. Do not merge or deploy on a readiness-only request. |
+| **Release or verify a release** of a package, app, service, or data change | Check the built artifact, version/identity, intended target, and compatibility. Verify through the real distribution or serving path after an authorized publish, using a clean consumer or equivalent. For risky rollouts, establish loss boundaries and a rollback or containment path before writing. | The requested target actually serves the intended artifact, or a clear blocker prevents confirmation. A green build, a tag, a merge, or an upload alone does not prove distribution. |
+| **Investigate a live incident** such as stale, missing, or incorrect output | Follow one affected case end to end. Match times, request IDs when safe, and data versions across input, processing, stored result, served response, and client render; inspect only the stages needed to separate competing explanations. Treat current recovery separately from the original incident. | Identify the failing boundary with matching evidence, or state the last confirmed boundary and the smallest missing observation. If a fix is authorized, verify the failure-to-recovery path; a changed label or one healthy request is not proof of a fix. |
 
-## Verify
+Mixed task: use the route for the current uncertainty, then switch when the work changes phase. For example, investigate a failed release before trying a second publish. For pre-publish readiness, verify the built artifact and release gates without publishing; a ready artifact need not already be visible in the registry. An authorized local fix does not imply authority to publish it. Ask for clarification only when the missing decision would materially change scope, permission, or risk; do independent checks in the meantime.
 
-1. Select checks for the changed surface: contracts, permissions, recovery and transactions for services; actual entry points and accessibility for interfaces; inputs, outputs, and compatibility for libraries or CLIs. Verify platform-specific behavior in the relevant target environment. Do not invent unsupported tools or checks.
-2. Cover relevant failure modes: empty or partial data, retries, back navigation, duplicate submissions, late responses, and persisted state. Keep assertions meaningful. Do not hide a failing check with a wider timeout or report simulated behavior as production evidence.
-3. Record the final commit, version, or artifact identifier, the environment, and the checks that passed, failed, were skipped, or were not run. Report residual risks and readiness separately. When there is no CI, document reproducible manual checks rather than calling them CI.
+## Set the verification bar
 
-## Release
+Start with the observed behavior and name the failure modes the change could introduce. Add evidence for those, not for every available platform or tool:
 
-1. Where applicable, follow local verification, draft review, final-head CI and review, merge, and target-environment verification in that order. If the project lacks a stage, use its actual handoff and approval process. Check what a push or status change triggers before acting.
-2. Verify the target, final revision, build identity, compatibility, migrations and rollback as applicable. Mark ready, merge, deploy, change production, or spend only within the user's authority. Approval to merge if checks pass does not waive open findings or unverified acceptance criteria; an absence of comments is not approval.
-3. Verify the actual delivery surface after release. Report local checks, CI, merge, deployment or distribution, installability, and real-environment validation as distinct states. Claim only what the evidence supports.
+- **Read-only investigation or reversible change:** inspect only the evidence that separates plausible outcomes. For edits, compare the requested output and a meaningful boundary case; check that existing outputs or saved user choices remain intact when relevant.
+- **Write, retry, concurrency, or permission boundary:** verify durable state, original receipts where applicable, duplicate or late requests, and isolation. Do not retry an uncertain write as a new operation.
+- **External compatibility, production, or irreversible change:** also verify target identity, a representative consumer, and applicable recovery constraints. Use synthetic data for destructive paths. Do not claim equivalence between a fixture, preview, production request, and real device.
+- **Missing evidence:** prefer the smallest safe substitute that answers the same question. State what it cannot prove. Do not loosen validation, widen timeouts, or silently skip a key check to obtain a pass.
 
-Use the [delivery record template](references/delivery-record.md) when a handoff, release, or incident needs a record. Load the [Simplified Chinese workflow](references/workflow.zh-CN.md) or [Chinese record template](references/delivery-record.zh-CN.md) on request; they are references for this same skill, not separate skills.
+## Hand off the result
+
+Report the chosen route, candidate or target, what was observed or changed, and the evidence that supports it. Call out only material gaps and the next action that would resolve each. Keep merge, deployment, availability, and end-user verification distinct. Use the [record template](references/delivery-record.md) only when an explicit handoff or incident record helps. Load the [Simplified Chinese workflow](references/workflow.zh-CN.md) or [Chinese record template](references/delivery-record.zh-CN.md) on request; both belong to this same skill.
