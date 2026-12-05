@@ -1,7 +1,7 @@
 {
   "name": "development-delivery",
-  "version": "1.0.0",
-  "description": "Carry a software change through scoped development, risk-based verification, review, and release evidence.",
+  "version": "1.1.0",
+  "description": "Choose the smallest safe verification path for local changes, readiness reviews, releases, and live incidents.",
   "author": {
     "name": "xjccc"
   },
