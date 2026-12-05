@@ -28,6 +28,26 @@
       "license": "MIT",
       "category": "Development",
       "keywords": ["clean-code", "refactoring", "code-review", "maintainability", "testing"]
+    },
+    {
+      "name": "development-delivery",
+      "version": "1.0.0",
+      "description": "Carry a software change through scoped development, risk-based verification, review, and release evidence.",
+      "author": {
+        "name": "xjccc"
+      },
+      "homepage": "https://github.com/xjccc-skills/agent-skills",
+      "repository": "https://github.com/xjccc-skills/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "development",
+        "verification",
+        "pull-request",
+        "release"
+      ],
+      "source": "./development-delivery",
+      "displayName": "Development Delivery",
+      "category": "Development"
     }
   ]
 }
