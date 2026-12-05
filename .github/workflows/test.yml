@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 env:
   SKILL_DIR: jev-triage/skills/jev-triage
@@ -18,6 +19,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          from pathlib import Path
           paths = [
             ".claude-plugin/marketplace.json",
             ".agents/plugins/marketplace.json",
@@ -25,6 +27,8 @@ jobs:
             "jev-triage/.codex-plugin/plugin.json",
             "clean-code/.claude-plugin/plugin.json",
             "clean-code/.codex-plugin/plugin.json",
+            "development-delivery/.claude-plugin/plugin.json",
+            "development-delivery/.codex-plugin/plugin.json",
           ]
           docs = {}
           for p in paths:
@@ -32,12 +36,15 @@ jobs:
               print("ok", p)
           claude_entries = {p["name"]: p for p in docs[".claude-plugin/marketplace.json"]["plugins"]}
           codex_entries = {p["name"]: p for p in docs[".agents/plugins/marketplace.json"]["plugins"]}
-          for name in ("jev-triage", "clean-code"):
+          for name in ("jev-triage", "clean-code", "development-delivery"):
               pj = docs[f"{name}/.claude-plugin/plugin.json"]
               cj = docs[f"{name}/.codex-plugin/plugin.json"]
               assert name in claude_entries and name in codex_entries, f"{name} missing from catalog"
               assert pj["name"] == cj["name"] == claude_entries[name]["name"], "plugin names disagree"
               assert pj["version"] == cj["version"] == claude_entries[name]["version"], "versions disagree"
+              assert claude_entries[name]["source"] == f"./{name}", f"{name} invalid Claude source"
+              assert codex_entries[name]["source"] == {"source": "local", "path": f"./{name}"}, f"{name} invalid Codex source"
+              assert (Path(name) / "skills" / name / "SKILL.md").is_file(), f"{name} SKILL.md missing"
               print("name/version agreement:", pj["name"], pj["version"])
           PY
 
@@ -56,7 +63,8 @@ jobs:
       - run: node "$SKILL_DIR/test/offline.mjs"
 
   live:
-    # Skips itself (exit 0) when the secret is absent, so forks stay green.
+    # Draft PRs run offline checks, not paid live requests. Forks have no key.
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     needs: offline
     steps:
