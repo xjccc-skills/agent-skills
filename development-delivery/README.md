@@ -1,6 +1,6 @@
 # development-delivery
 
-One Agent Skill for development, verification, and release. Start at the requested phase. It works with local patches, hosted review, automated pipelines, or manual releases without assuming a language, framework, provider, or CI tool.
+One Agent Skill for development, verification, and release. Start at the requested phase. Choose the local change, readiness review, release, or live incident route. Each defines the minimum evidence and when to stop; do not add a pull request, CI, or a release unless the task calls for it. It works with local patches, hosted review, automated pipelines, or manual releases without assuming a language, framework, provider, or CI tool.
 
 ## Install and use
 
