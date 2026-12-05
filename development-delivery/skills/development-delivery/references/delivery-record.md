@@ -1,16 +1,16 @@
-# 交付记录模板
+# Delivery record template
 
-只填写适用字段；明确区分未验证与未通过。
+Fill in the applicable fields. Distinguish an unverified outcome from a failed check.
 
 ```text
-日期 / 时区：
-目标、范围和验收标准：
-基线、最终版本、关联变更：
-复现：入口、步骤、版本和脱敏证据
-决策：已确认事实、推断和验证方法
-验证：环境、检查、通过 / 失败 / 跳过 / 未运行
-交付：审查、合并、部署或分发、真实使用验证及对应证据
-未完成：阻塞、风险、下一步和适用的回退方式
+Date and time zone:
+Goal, scope, and acceptance criteria:
+Baseline, final revision or artifact, and review link:
+Reproduction: entry point, steps, environment, and safe evidence
+Decision: verified facts, assumptions, and how to test them
+Verification: checks, commands or steps, and pass/fail/skipped/not-run status
+Delivery: review, merge, deployment or distribution, installability, and field verification
+Open issues: risks, blockers, next step, and rollback if applicable
 ```
 
-公开记录不得包含账号数据、凭证或私有资料。
+Keep account data, credentials, and private artifacts out of public records. Use redacted evidence and links that respect access boundaries.
