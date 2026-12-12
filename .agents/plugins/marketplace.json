@@ -3,12 +3,6 @@
   "interface": { "displayName": "Agent Skills by xjccc" },
   "plugins": [
     {
-      "name": "jev-triage",
-      "source": { "source": "local", "path": "./jev-triage" },
-      "policy": { "installation": "AVAILABLE" },
-      "category": "Productivity"
-    },
-    {
       "name": "clean-code",
       "source": { "source": "local", "path": "./clean-code" },
       "policy": { "installation": "AVAILABLE" },

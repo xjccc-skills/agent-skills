@@ -1,16 +1,18 @@
-# Delivery record template
+# Delivery record
 
-Fill in the applicable fields. Distinguish an unverified outcome from a failed check.
+Optional: use only applicable fields. Distinguish unverified from failed checks.
 
 ```text
-Date and time zone:
-Goal, scope, and acceptance criteria:
-Baseline, final revision or artifact, and review link:
-Reproduction: entry point, steps, environment, and safe evidence
-Decision: verified facts, assumptions, and how to test them
-Verification: checks, commands or steps, and pass/fail/skipped/not-run status
-Delivery: review, merge, deployment or distribution, installability, and field verification
-Open issues: risks, blockers, next step, and rollback if applicable
+Date / time zone:
+Goal / context:
+Deliverable / scope / unchanged boundaries:
+Acceptance criteria / verification method:
+Baseline / final candidate or artifact / review link:
+Reproduction: steps, environment, observations, hypotheses, missing evidence
+Final verification: checks, evidence, pass / fail / skipped / not-run
+Development Delivery + Clean Code Review: results, method, findings fixed
+Delivery: review / merge / deployment / distribution / installability / field evidence
+Open issues: risks, blockers, next step, applicable rollback
 ```
 
-Keep account data, credentials, and private artifacts out of public records. Use redacted evidence and links that respect access boundaries.
+Use redacted evidence and links respecting access boundaries; exclude account data, credentials, and private artifacts from public records.

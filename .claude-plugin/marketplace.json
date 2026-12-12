@@ -4,19 +4,6 @@
   "owner": { "name": "xjccc", "url": "https://github.com/xjccc-skills" },
   "plugins": [
     {
-      "name": "jev-triage",
-      "source": "./jev-triage",
-      "displayName": "Jev Triage",
-      "description": "Narrow a large candidate set to the few that matter before they enter the model's context, using TypeSafe/Jev for the typed judgment. Zero dependencies.",
-      "version": "1.0.0",
-      "author": { "name": "xjccc" },
-      "homepage": "https://github.com/xjccc-skills/agent-skills",
-      "repository": "https://github.com/xjccc-skills/agent-skills",
-      "license": "MIT",
-      "category": "Productivity",
-      "keywords": ["token-budget", "context", "triage", "typesafe", "jev"]
-    },
-    {
       "name": "clean-code",
       "source": "./clean-code",
       "displayName": "Clean Code",
@@ -31,8 +18,8 @@
     },
     {
       "name": "development-delivery",
-      "version": "1.1.0",
-      "description": "Choose the smallest safe verification path for local changes, readiness reviews, releases, and live incidents.",
+      "version": "1.2.0",
+      "description": "Deliver scoped changes with explicit acceptance criteria, required Clean Code Review, and evidence from the final version.",
       "author": {
         "name": "xjccc"
       },

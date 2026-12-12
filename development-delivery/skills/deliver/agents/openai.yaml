@@ -1,0 +1,5 @@
+interface:
+  display_name: "Deliver"
+  short_description: "Run the Development Delivery workflow"
+policy:
+  allow_implicit_invocation: false

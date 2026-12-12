@@ -1,8 +1,0 @@
-# Optional, read only by Codex. Other Agent Skills clients ignore this file.
-interface:
-  display_name: "Jev Triage"
-  short_description: "Narrow candidates with Jev before they enter the model's context"
-  brand_color: "#3B82F6"
-
-policy:
-  allow_implicit_invocation: true

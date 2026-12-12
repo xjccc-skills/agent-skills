@@ -1,16 +1,30 @@
 # agent-skills
 
-[Agent Skills](https://agentskills.io) maintained by **xjccc-skills**, packaged
-so they install with the official plugin commands in **Claude Code** and
-**Codex**.
+[Agent Skills](https://agentskills.io) maintained by **xjccc-skills** for
+**Claude Code** and **Codex**.
 
 ## Skills
 
-| Skill | What it does | Requires |
-| :---- | :----------- | :------- |
-| [**jev-triage**](jev-triage/) | Keeps a large candidate set out of the model's context: enumerate candidates in code, let [TypeSafe/Jev](https://typesafe.ai) pick over cheap pointers, let only the selected few through. Includes a break-even gate that refuses when narrowing would cost more than it saves, and reports the token ratio on every run. | Node 20+, a TypeSafe API key |
-| [**clean-code**](clean-code/) | Combines Clean Code design criteria with Refactoring techniques for maintainability reviews and scoped improvements, using small verified steps that preserve behavior. | None |
-| [**development-delivery**](development-delivery/) | One workflow for scoped development, risk-based verification, and release evidence. | None |
+| Plugin | Purpose |
+| :----- | :------ |
+| [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
+| [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
+
+Development Delivery includes the shorter `deliver` entry. Use
+`/development-delivery:deliver` in Claude Code or select
+`development-delivery:deliver` in Codex. The original
+`development-delivery:development-delivery` entry remains available. See the
+[Development Delivery guide](development-delivery/) for standalone installation
+and invocation details.
+
+## Global development policy
+
+For every implementation, bug fix, or refactor, run Development Delivery and
+Clean Code Review, fix review findings within the authorized scope, and verify
+the final version before delivery.
+
+Keep the complete workflow in the skill. Keep project architecture, permissions,
+validation commands, and acceptance scenarios in the project's instructions.
 
 ## Install
 
@@ -18,13 +32,8 @@ so they install with the official plugin commands in **Claude Code** and
 
 ```bash
 /plugin marketplace add xjccc-skills/agent-skills
-/plugin install jev-triage@xjccc-skills
-```
-
-Or in one command (Claude Code v2.1.275+):
-
-```bash
-/plugin install jev-triage --marketplace xjccc-skills/agent-skills
+/plugin install development-delivery@xjccc-skills
+/plugin install clean-code@xjccc-skills
 ```
 
 ### Codex
@@ -33,47 +42,18 @@ Or in one command (Claude Code v2.1.275+):
 codex plugin marketplace add xjccc-skills/agent-skills
 ```
 
-Then install the skill you want from the added catalog.
+Then install `development-delivery` and `clean-code` from the catalog.
 
-### Verify locally before publishing
+## Repository maintenance
 
-Claude Code accepts a local path as a marketplace, which checks the manifests
-without pushing:
+The root `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`
+catalogs point to each plugin directory. Each plugin contains both manifests,
+a README, and one or more `skills/<skill-name>/SKILL.md` entries.
 
-```bash
-/plugin marketplace add ~/path/to/agent-skills
-```
-
-Each skill's own README covers its prerequisites, usage and tests.
-
-## Repository layout
-
-```
-agent-skills/
-├── .claude-plugin/marketplace.json     Claude Code catalog — must be at the repo root
-├── .agents/plugins/marketplace.json    Codex catalog — must be at the repo root
-└── <skill-name>/                       one folder per skill, each a complete plugin
-    ├── .claude-plugin/plugin.json
-    ├── .codex-plugin/plugin.json
-    ├── README.md
-    └── skills/<skill-name>/SKILL.md
-```
-
-Both catalogs must sit at the repository root; that is what makes
-`marketplace add xjccc-skills/agent-skills` resolve. Everything else is
-per-skill.
-
-## Adding a skill
-
-1. Create `<skill-name>/` with `.claude-plugin/plugin.json`,
-   `.codex-plugin/plugin.json` and `skills/<skill-name>/SKILL.md`.
-2. Add one entry to each catalog, with `source` pointing at `./<skill-name>`.
-3. Keep `name` and `version` identical across both plugin manifests and the
-   catalog entry — CI fails the build if they drift, and `claude plugin tag`
-   requires it.
-
-CI validates every manifest before running any tests, because a malformed
-manifest breaks installation for everyone.
+Keep plugin names, source paths, and versions consistent across the manifests
+and catalog entries. Keep each skill's frontmatter `name` equal to its directory
+name, and preserve existing entry points when adding shorter ones. CI validates
+the catalogs, manifests, versions, source paths, and skill names.
 
 ## License
 
