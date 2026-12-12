@@ -10,7 +10,15 @@ so they install with the official plugin commands in **Claude Code** and
 | :---- | :----------- | :------- |
 | [**jev-triage**](jev-triage/) | Keeps a large candidate set out of the model's context: enumerate candidates in code, let [TypeSafe/Jev](https://typesafe.ai) pick over cheap pointers, let only the selected few through. Includes a break-even gate that refuses when narrowing would cost more than it saves, and reports the token ratio on every run. | Node 20+, a TypeSafe API key |
 | [**clean-code**](clean-code/) | Combines Clean Code design criteria with Refactoring techniques for maintainability reviews and scoped improvements, using small verified steps that preserve behavior. | None |
-| [**development-delivery**](development-delivery/) | One workflow for scoped development, risk-based verification, and release evidence. | None |
+| [**development-delivery**](development-delivery/) | Define acceptance criteria, verify the final change, and complete delivery and code review before handoff. | None |
+
+## Global development policy
+
+Keep a short invocation requirement in your global instructions and maintain the
+full workflow in [Development Delivery](development-delivery/#global-use).
+Development Delivery coordinates acceptance checks, Clean Code Review, fixes,
+and verification of the final version. Project-specific architecture, permissions,
+and acceptance requirements stay in the project's instructions.
 
 ## Install
 

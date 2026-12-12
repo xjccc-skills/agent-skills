@@ -1,7 +1,7 @@
 {
   "name": "development-delivery",
-  "version": "1.1.0",
-  "description": "Choose the smallest safe verification path for local changes, readiness reviews, releases, and live incidents.",
+  "version": "1.2.0",
+  "description": "Deliver scoped changes with explicit acceptance criteria, required Clean Code Review, and evidence from the final version.",
   "author": {
     "name": "xjccc"
   },
@@ -17,7 +17,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Development Delivery",
-    "shortDescription": "Develop, verify, and release a scoped change",
-    "longDescription": "One workflow for software development, verification, and release evidence, independent of tools, repository host, and platform."
+    "shortDescription": "Develop, review, and verify against acceptance criteria",
+    "longDescription": "One workflow for scoped development, acceptance criteria, required delivery and code review, and final-version evidence, independent of tools, repository host, and platform."
   }
 }
