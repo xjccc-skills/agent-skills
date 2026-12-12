@@ -6,16 +6,12 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
-env:
-  SKILL_DIR: jev-triage/skills/jev-triage
-
 jobs:
   manifests:
-    # A malformed manifest breaks installation for everyone; check it first.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate manifests and version agreement
+      - name: Validate manifests and skills
         run: |
           python3 - <<'PY'
           import json
@@ -23,8 +19,6 @@ jobs:
           paths = [
             ".claude-plugin/marketplace.json",
             ".agents/plugins/marketplace.json",
-            "jev-triage/.claude-plugin/plugin.json",
-            "jev-triage/.codex-plugin/plugin.json",
             "clean-code/.claude-plugin/plugin.json",
             "clean-code/.codex-plugin/plugin.json",
             "development-delivery/.claude-plugin/plugin.json",
@@ -36,42 +30,22 @@ jobs:
               print("ok", p)
           claude_entries = {p["name"]: p for p in docs[".claude-plugin/marketplace.json"]["plugins"]}
           codex_entries = {p["name"]: p for p in docs[".agents/plugins/marketplace.json"]["plugins"]}
-          for name in ("jev-triage", "clean-code", "development-delivery"):
+          plugin_names = ("clean-code", "development-delivery")
+          assert set(claude_entries) == set(codex_entries) == set(plugin_names), "catalog plugins disagree"
+          for name in plugin_names:
               pj = docs[f"{name}/.claude-plugin/plugin.json"]
               cj = docs[f"{name}/.codex-plugin/plugin.json"]
-              assert name in claude_entries and name in codex_entries, f"{name} missing from catalog"
               assert pj["name"] == cj["name"] == claude_entries[name]["name"], "plugin names disagree"
               assert pj["version"] == cj["version"] == claude_entries[name]["version"], "versions disagree"
               assert claude_entries[name]["source"] == f"./{name}", f"{name} invalid Claude source"
               assert codex_entries[name]["source"] == {"source": "local", "path": f"./{name}"}, f"{name} invalid Codex source"
               assert (Path(name) / "skills" / name / "SKILL.md").is_file(), f"{name} SKILL.md missing"
+              for skill in sorted(Path(name).glob("skills/*/SKILL.md")):
+                  lines = skill.read_text().splitlines()
+                  assert lines and lines[0] == "---", f"{skill} frontmatter missing"
+                  frontmatter = lines[1:lines.index("---", 1)]
+                  skill_names = [line.split(":", 1)[1].strip().strip("\"'") for line in frontmatter if line.startswith("name:")]
+                  assert skill_names == [skill.parent.name], f"{skill} name must match its directory"
+                  print("ok", skill)
               print("name/version agreement:", pj["name"], pj["version"])
           PY
-
-  offline:
-    # No key, no network, no install - the suite that must always be green.
-    runs-on: ubuntu-latest
-    needs: manifests
-    strategy:
-      matrix:
-        node: ['20', '22', '24']
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-      - run: node "$SKILL_DIR/test/offline.mjs"
-
-  live:
-    # Draft PRs run offline checks, not paid live requests. Forks have no key.
-    if: github.event_name == 'push' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    needs: offline
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node "$SKILL_DIR/test/live.mjs"
-        env:
-          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}

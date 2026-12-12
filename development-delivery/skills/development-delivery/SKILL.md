@@ -1,52 +1,47 @@
 ---
 name: development-delivery
-description: Define observable acceptance criteria and require Development Delivery plus Clean Code Review for every implementation, fix, or refactor. Also use for readiness reviews, releases, distribution checks, and live incidents. Choose evidence for the actual change without assuming a hosted repository, CI, or a release.
+description: Use for implementations, fixes, refactors, readiness reviews, releases, and live incidents. Define observable acceptance, choose evidence for the task, and require Development Delivery plus Clean Code Review before completing changes.
 ---
 
 # Development Delivery
 
-Work toward the requested observable outcome, not completion of a checklist. Start at the requested phase and use the applicable route below. Pick a stricter route only where the change adds a real failure mode. A status check or readiness review does not authorize external changes, and an authorized action is not evidence that it succeeded.
-
 ## Define done
 
-Establish five things from the request and project evidence: **goal**, **context**, **deliverable**, **boundaries that must not change**, and **verification method**. State observable acceptance criteria. Fill in known details without requiring a template; ask only when a missing decision materially changes scope, permission, or correctness, and continue independent work.
+Establish **goal, context, deliverable, boundaries that must not change, and verification method** from the request and project evidence. Make acceptance observable; retain the project's architecture, permission, and compatibility requirements. Ask only about gaps affecting correctness, scope, or authorization, while continuing independent work. Incorporate feedback without discarding work that still satisfies it.
 
-Reproduce a defect before fixing it. If reproduction or root cause remains uncertain, distinguish observations from hypotheses and name the missing evidence; do not turn a guess into an implementation requirement. Incorporate feedback as updated constraints while preserving work that still satisfies them.
+Reproduce defects before fixing them. When reproduction or root cause is uncertain, separate observations from hypotheses and name the missing evidence; do not implement guesses as requirements.
 
-When instruction maintenance is in scope, keep architecture, permission, compatibility, and acceptance requirements. Compare the same representative tasks before and after removing redundant style, format, or mechanical instructions. Keep this workflow in the skill, a short invocation requirement in global instructions, and project-specific checks in the project's instructions.
+## Choose the current route
 
-## Choose a route
+Use only evidence that resolves the current uncertainty.
 
-| User's outcome | Minimum evidence | Stop when |
+| Outcome | Minimum evidence | Stop when |
 | --- | --- | --- |
-| **Make a local change** to a script, tool, document, or application | Reproduce the relevant behavior, make the smallest working change, and rerun the entry point with representative and relevant failure or boundary inputs. Check outputs or side effects that must stay unchanged. | The acceptance criteria pass and the local result is available. Do not invent CI, a pull request, or a release. |
-| **Decide if a change is ready** for review, merge, or a handoff | Check the exact candidate, target and diff, the tests relevant to its risks, and the current review or policy gates. Separate failed, skipped, pending, and inaccessible checks; note when a changed head invalidates evidence. | Give a supported ready/not ready verdict and blockers. Do not merge or deploy on a readiness-only request. |
-| **Release or verify a release** of a package, app, service, or data change | Check the built artifact, version/identity, intended target, and compatibility. Verify through the real distribution or serving path after an authorized publish, using a clean consumer or equivalent. For risky rollouts, establish loss boundaries and a rollback or containment path before writing. | The requested target actually serves the intended artifact, or a clear blocker prevents confirmation. A green build, a tag, a merge, or an upload alone does not prove distribution. |
-| **Investigate a live incident** such as stale, missing, or incorrect output | Follow one affected case end to end. Match times, request IDs when safe, and data versions across input, processing, stored result, served response, and client render; inspect only the stages needed to separate competing explanations. Treat current recovery separately from the original incident. | Identify the failing boundary with matching evidence, or state the last confirmed boundary and the smallest missing observation. If a fix is authorized, verify the failure-to-recovery path; a changed label or one healthy request is not proof of a fix. |
+| **Local change** | Make the smallest working change. Rerun its entry point with representative inputs and relevant failure or boundary cases; check outputs and side effects that must remain unchanged. | Acceptance passes and the local result is available. Do not invent CI, PR, or release requirements. |
+| **Readiness review** | Inspect the exact candidate, target, diff, risk-relevant tests, and review/policy gates. Distinguish failed, skipped, pending, and inaccessible checks; reassess evidence when the candidate changes. | Give a supported ready/not-ready verdict and blockers. A readiness request does not authorize merging or deploying. |
+| **Release or release verification** | Check artifact, version, target, and compatibility. After an authorized publish, verify the real distribution/serving path with a clean consumer or equivalent. Establish rollback/containment before risky writes. | The target serves the intended artifact, or identify missing evidence. Build, tag, merge, or upload alone cannot prove availability. |
+| **Live incident** | Trace one affected case through the necessary input, processing, storage, serving, and rendering stages. Align times, safe request IDs, and data versions to distinguish explanations. Separate current recovery from the original incident. | Confirm the failing boundary, or the last verified boundary and missing observation. If authorized to fix, verify failure-to-recovery; one healthy request or relabeling does not prove repair. |
 
-Mixed task: use the route for the current uncertainty, then switch when the work changes phase. For example, investigate a failed release before trying a second publish. For pre-publish readiness, verify the built artifact and release gates without publishing; a ready artifact need not already be visible in the registry. An authorized local fix does not imply authority to publish it.
+Switch routes when the task changes phase. Pre-publish readiness checks the artifact and gates without publishing or requiring registry availability. Local-fix authorization does not include publishing; a status check does not authorize external changes.
 
-## Set the verification bar
+## Add checks for actual risks
 
-Start with the observed behavior and name the failure modes the change could introduce. Add evidence for those, not for every available platform or tool:
-
-- **Read-only investigation or reversible change:** inspect only the evidence that separates plausible outcomes. For edits, compare the requested output and a meaningful boundary case; check that existing outputs or saved user choices remain intact when relevant.
-- **Write, retry, concurrency, or permission boundary:** verify durable state, original receipts where applicable, duplicate or late requests, and isolation. Do not retry an uncertain write as a new operation.
-- **External compatibility, production, or irreversible change:** also verify target identity, a representative consumer, and applicable recovery constraints. Use synthetic data for destructive paths. Do not claim equivalence between a fixture, preview, production request, and real device.
-- **Visible output:** for web UI changes, inspect actual desktop and mobile screenshots and the affected interaction states. For video changes, watch the final render for motion and audio/video synchronization. Choose viewports, devices, and scenarios from the project requirements.
-- **Missing evidence:** prefer the smallest safe substitute that answers the same question. State what it cannot prove. Do not loosen validation, widen timeouts, or silently skip a key check to obtain a pass.
-
-When the environment exposes these controls, start routine work at medium reasoning. Reserve Persistent for long tasks with explicit pass conditions and a time and cost budget. Do not claim to change settings the environment does not expose.
+- **Writes, retries, concurrency, permissions:** verify durable state, original receipts where applicable, duplicate/late requests, and isolation. Never retry an uncertain write as a new operation.
+- **Production, external compatibility, irreversible changes:** verify target identity, a representative consumer, and recovery constraints. Use synthetic data for destructive paths; distinguish fixtures, previews, production, and real devices.
+- **Visible output:** for web UI changes, inspect actual desktop/mobile screenshots and affected states; for video changes, watch the final render for motion and audio/video synchronization. Choose sizes, devices, and scenarios from project requirements.
+- **Missing evidence:** use the smallest safe substitute answering the same question and state its limits. Do not weaken validation, widen timeouts, or hide skipped checks to obtain a pass.
 
 ## Required delivery gate
 
-Before completing any implementation, fix, or refactor, perform both reviews:
+For every implementation, fix, or refactor, review the final candidate:
 
-1. **Development Delivery:** compare the final candidate with the agreed deliverable, boundaries, and acceptance criteria. Run applicable project checks and inspect the actual output.
-2. **Clean Code Review:** review the final diff for correctness, contracts, error handling, maintainability, and unintended scope. Use the `clean-code` skill when available; otherwise perform this focused review directly and state the method used. Do not present a style preference as a defect or claim a missing skill ran.
+1. **Development Delivery:** check the deliverable, boundaries, and acceptance; run applicable project checks and inspect the actual output.
+2. **Clean Code Review:** check the final diff's correctness, contracts, error handling, maintainability, and unintended scope. Use the `clean-code` skill when available; otherwise review directly and state that method. Distinguish defects from style preferences.
 
-Fix confirmed findings within the authorized scope, rerun affected checks, and repeat the relevant review. Both reviews and the required verification must pass on the final candidate before marking the change complete. If a required check or fix is blocked, report the incomplete state and the missing evidence instead of claiming delivery.
+Fix confirmed findings within authorization, then rerun affected checks and relevant reviews on the final candidate. Mark complete only when both reviews and required verification pass; report blockers and missing evidence honestly.
 
-## Hand off the result
+## Hand off
 
-Report the result, candidate or target, what was observed or changed, and supporting evidence such as test results, screenshots, or code locations. For changes, include both review outcomes, findings fixed, and final verification. Call out only material gaps and the next action that would resolve each. Keep merge, deployment, availability, and end-user verification distinct. Use the [record template](references/delivery-record.md) only when an explicit handoff or incident record helps. Load the [Simplified Chinese workflow](references/workflow.zh-CN.md) or [Chinese record template](references/delivery-record.zh-CN.md) on request; both belong to this same skill.
+Report the result, candidate/target, review outcomes for changes, fixes, evidence, and material gaps with next steps. Keep merge, deployment, availability, and end-user verification distinct. Use the optional [record](references/delivery-record.md) only when a handoff or incident record helps.
+
+Read [instruction maintenance and runtime guidance](references/conditional-guidance.md) when maintaining instructions or when reasoning/Persistent controls are available. Load the [Chinese workflow](references/workflow.zh-CN.md) or [Chinese record](references/delivery-record.zh-CN.md) on request.
