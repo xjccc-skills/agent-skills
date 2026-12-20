@@ -1,0 +1,26 @@
+{
+  "name": "development-team",
+  "version": "1.0.0",
+  "description": "Use any of seven roles independently or let the coordinator select roles based on affected targets and project evidence.",
+  "author": {
+    "name": "xjccc"
+  },
+  "homepage": "https://github.com/xjccc-skills/agent-skills",
+  "repository": "https://github.com/xjccc-skills/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "frontend",
+    "client",
+    "backend",
+    "ui-review",
+    "code-review",
+    "qa"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Development Team",
+    "shortDescription": "Choose a development role or coordinate a team",
+    "longDescription": "Use frontend-builder for browser and mini apps, client-builder for mobile and desktop apps, and backend-builder for services. Other roles cover architecture, UI review, independent code review, and QA."
+  }
+}

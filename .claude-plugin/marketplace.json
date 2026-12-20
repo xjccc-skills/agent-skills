@@ -35,6 +35,29 @@
       "source": "./development-delivery",
       "displayName": "Development Delivery",
       "category": "Development"
+    },
+    {
+      "name": "development-team",
+      "version": "1.0.0",
+      "description": "Use any of seven roles independently or let the coordinator select roles based on affected targets and project evidence.",
+      "author": {
+        "name": "xjccc"
+      },
+      "homepage": "https://github.com/xjccc-skills/agent-skills",
+      "repository": "https://github.com/xjccc-skills/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "architecture",
+        "frontend",
+        "client",
+        "backend",
+        "ui-review",
+        "code-review",
+        "qa"
+      ],
+      "source": "./development-team",
+      "displayName": "Development Team",
+      "category": "Development"
     }
   ]
 }

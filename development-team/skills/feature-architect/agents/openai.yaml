@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Architect"
+  short_description: "Map feature boundaries, contracts and acceptance checks"
+  default_prompt: "Use $feature-architect to plan this change, assign ownership and define observable acceptance checks."

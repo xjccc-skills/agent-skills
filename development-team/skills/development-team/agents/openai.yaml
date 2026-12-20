@@ -1,0 +1,4 @@
+interface:
+  display_name: "Development Team"
+  short_description: "Match development roles to the affected project targets"
+  default_prompt: "Use $development-team to identify the affected targets, assign the necessary roles and verify the result."

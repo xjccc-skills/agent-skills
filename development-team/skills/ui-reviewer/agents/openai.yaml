@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Reviewer"
+  short_description: "Review visual states and interactions across clients"
+  default_prompt: "Use $ui-reviewer to compare this flow on the requested clients and report issues with evidence."

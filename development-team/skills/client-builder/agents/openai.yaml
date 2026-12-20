@@ -1,0 +1,4 @@
+interface:
+  display_name: "Client Builder"
+  short_description: "Build and verify mobile and desktop app behavior"
+  default_prompt: "Use $client-builder to implement this app change and verify it on the affected platforms."
