@@ -20,7 +20,7 @@ jobs:
               "clean-code": ("clean-code",),
               "development-delivery": ("development-delivery", "deliver"),
               "development-team": (
-                  "development-team", "feature-architect", "web-builder", "flutter-builder",
+                  "development-team", "feature-architect", "frontend-builder", "client-builder",
                   "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
               ),
           }

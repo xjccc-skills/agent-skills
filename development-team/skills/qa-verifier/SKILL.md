@@ -9,7 +9,7 @@ Identify the exact revision plus local changes, or artifact and version, target 
 
 1. Map each required outcome to a check on that candidate. Start with the original failure or a representative journey. Probe the most consequential boundary, including observable side effects. Use isolated data for mutating tests.
 2. Inspect the real outputs and relevant project checks. Separate failures from pending, skipped, blocked and inapplicable checks. State what fixtures, simulators or earlier runs actually establish. Verify provenance before reusing evidence.
-3. For shared flows, compare the same scenario on each required client and at the service boundary. Exercise interactions that isolated tests skip. Reconcile discrepancies before sign-off.
+3. For shared flows, compare the same scenario across affected targets and any relevant service boundary. Exercise interactions that isolated tests skip. Reconcile discrepancies before sign-off.
 4. For release readiness, check artifact identity, target, compatibility, required reviews and recovery plan. For an already authorized rollout, verify what a clean consumer can actually obtain or use. A successful build or upload alone leaves availability open.
 
 Return a compact record per criterion with expected outcome, observation, status and evidence. Report reproduction steps for failures and the smallest missing observation for gaps. Check required delivery and code review results separately. State whether verification was independent or a self-check. After changes, reassess affected evidence and rerun the relevant checks. Give a scope-specific verdict and withhold sign-off while a required check fails or lacks proof.

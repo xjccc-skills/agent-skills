@@ -1,4 +1,0 @@
-interface:
-  display_name: "Flutter Builder"
-  short_description: "Implement Flutter flows and check platform behavior"
-  default_prompt: "Use $flutter-builder to implement this flow and verify lifecycle and device behavior on the target platforms."

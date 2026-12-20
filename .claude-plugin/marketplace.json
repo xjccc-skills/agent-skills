@@ -39,7 +39,7 @@
     {
       "name": "development-team",
       "version": "1.0.0",
-      "description": "Use seven development roles independently or coordinate them to plan, build, review, and verify a feature.",
+      "description": "Use any of seven roles independently or let the coordinator select roles based on affected targets and project evidence.",
       "author": {
         "name": "xjccc"
       },
@@ -48,8 +48,8 @@
       "license": "MIT",
       "keywords": [
         "architecture",
-        "web",
-        "flutter",
+        "frontend",
+        "client",
         "backend",
         "ui-review",
         "code-review",

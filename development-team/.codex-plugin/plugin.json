@@ -1,7 +1,7 @@
 {
   "name": "development-team",
   "version": "1.0.0",
-  "description": "Use seven development roles independently or coordinate them to plan, build, review, and verify a feature.",
+  "description": "Use any of seven roles independently or let the coordinator select roles based on affected targets and project evidence.",
   "author": {
     "name": "xjccc"
   },
@@ -10,8 +10,8 @@
   "license": "MIT",
   "keywords": [
     "architecture",
-    "web",
-    "flutter",
+    "frontend",
+    "client",
     "backend",
     "ui-review",
     "code-review",
@@ -21,6 +21,6 @@
   "interface": {
     "displayName": "Development Team",
     "shortDescription": "Choose a development role or coordinate a team",
-    "longDescription": "Plan a feature, implement web, Flutter, or backend changes, review the UI, get an independent code review, or check QA and release evidence. Use any role alone or coordinate the roles needed for a task."
+    "longDescription": "Use frontend-builder for browser and mini apps, client-builder for mobile and desktop apps, and backend-builder for services. Other roles cover architecture, UI review, independent code review, and QA."
   }
 }

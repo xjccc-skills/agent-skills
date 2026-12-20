@@ -1,4 +1,4 @@
 interface:
   display_name: "Development Team"
-  short_description: "Coordinate scoped roles and resume interrupted delivery"
-  default_prompt: "Coordinate $development-team for this feature and verify the integrated result against the agreed scenarios."
+  short_description: "Match development roles to the affected project targets"
+  default_prompt: "Use $development-team to identify the affected targets, assign the necessary roles and verify the result."

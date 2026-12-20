@@ -9,7 +9,7 @@
 | :----- | :------ |
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
-| [**development-team**](development-team/) | Use any of seven roles independently or coordinate a change across clients, services, review, and QA. |
+| [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
 
 Development Delivery includes the shorter `deliver` entry. Use
 `/development-delivery:deliver` in Claude Code or select

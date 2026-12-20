@@ -8,14 +8,30 @@ can work in one session or delegate when the host supports it.
 
 | Skill | Example request |
 | --- | --- |
-| [development-team](skills/development-team/SKILL.md) | Coordinate a retry fix across web, Flutter and the service. Check one shared example after integration. |
+| [development-team](skills/development-team/SKILL.md) | Find the clients and services involved in a retry and verify the same failure case across them. |
 | [feature-architect](skills/feature-architect/SKILL.md) | Plan the contract and divide ownership of generated clients. Leave the code unchanged. |
-| [web-builder](skills/web-builder/SKILL.md) | Preserve an unsaved draft when the user navigates back in the browser. |
-| [flutter-builder](skills/flutter-builder/SKILL.md) | Restore the upload state when the app returns from the background. |
+| [frontend-builder](skills/frontend-builder/SKILL.md) | Preserve the draft on return in the browser and the mini app. |
+| [client-builder](skills/client-builder/SKILL.md) | Restore upload status when the mobile app resumes or a desktop window reopens. |
 | [backend-builder](skills/backend-builder/SKILL.md) | Return the original receipt on a retry after the first response was lost. |
 | [ui-reviewer](skills/ui-reviewer/SKILL.md) | Compare the edit flow with the keyboard open on mobile web and native iOS. |
 | [code-reviewer](skills/code-reviewer/SKILL.md) | Review the diff for duplicate writes and missing regression cases without editing it. |
 | [qa-verifier](skills/qa-verifier/SKILL.md) | Check whether the current build meets each release criterion. Report gaps and leave it unpublished. |
+
+## How the team chooses roles
+
+The coordinator reads project instructions, relevant manifests, entry points
+and build targets. It assigns work by the behavior that needs to change.
+A dependency elsewhere in the repository does not add a platform to the task.
+
+- Web pages and mini apps use `frontend-builder`. For a page in a webview,
+  involve `client-builder` if the app host or bridge is also affected.
+- Native and cross-platform apps use `client-builder`. Follow each target's
+  toolchain, whether it uses Swift, Kotlin, Flutter, React Native or a desktop framework.
+- A worker retry fix can use `backend-builder` alone. For other targets such as
+  a CLI, use an available specialist skill or handle the task directly.
+
+Give shared code one owner and check the affected targets separately.
+These are instructions for the host agent. No background scanner is installed.
 
 ## Install and invoke
 
@@ -60,7 +76,8 @@ does not grant release permission.
 
 ## 中文示例
 
-- 团队协作可选 `development-team:development-team`，例如「修复断网重试后订单重复的问题。先确认接口约定，再按需分工。Web 和 Flutter 都要验证重试后只有一笔订单。」
+- 团队协作可选 `development-team:development-team`，例如「修复断网重试后订单重复的问题。先从项目入口确认涉及哪些端和服务，再分工验证重试后只有一笔订单。」
+- 网页和小程序可选 `development-team:frontend-builder`。手机和桌面应用可选 `development-team:client-builder`。两者都按项目实际使用的技术栈执行检查。
 - 只做界面审查可选 `development-team:ui-reviewer`，例如「检查手机网页和 iOS 原生应用的保存按钮，分别列出键盘弹起后的证据。缺少实测的端标为待验证。」
 - 只安装单个角色时，保留该角色的完整目录即可。各角色都能独立使用，无需改动业务仓库的开发规则。
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Builder"
+  short_description: "Build and verify web pages and mini apps in their host"
+  default_prompt: "Use $frontend-builder to fix this page flow and verify the result in its browser or mini app host."
