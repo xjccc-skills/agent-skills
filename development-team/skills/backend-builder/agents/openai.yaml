@@ -1,0 +1,4 @@
+interface:
+  display_name: "Backend Builder"
+  short_description: "Implement service contracts and verify durable effects"
+  default_prompt: "Use $backend-builder to implement this change and check compatibility, retries and stored state."

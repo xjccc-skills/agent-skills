@@ -16,13 +16,20 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
+          required_skills = {
+              "clean-code": ("clean-code",),
+              "development-delivery": ("development-delivery", "deliver"),
+              "development-team": (
+                  "development-team", "feature-architect", "web-builder", "flutter-builder",
+                  "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
+              ),
+          }
           paths = [
-            ".claude-plugin/marketplace.json",
-            ".agents/plugins/marketplace.json",
-            "clean-code/.claude-plugin/plugin.json",
-            "clean-code/.codex-plugin/plugin.json",
-            "development-delivery/.claude-plugin/plugin.json",
-            "development-delivery/.codex-plugin/plugin.json",
+              ".claude-plugin/marketplace.json",
+              ".agents/plugins/marketplace.json",
+          ] + [
+              f"{name}/.{host}-plugin/plugin.json"
+              for name in required_skills for host in ("claude", "codex")
           ]
           docs = {}
           for p in paths:
@@ -30,17 +37,18 @@ jobs:
               print("ok", p)
           claude_entries = {p["name"]: p for p in docs[".claude-plugin/marketplace.json"]["plugins"]}
           codex_entries = {p["name"]: p for p in docs[".agents/plugins/marketplace.json"]["plugins"]}
-          plugin_names = ("clean-code", "development-delivery")
-          assert set(claude_entries) == set(codex_entries) == set(plugin_names), "catalog plugins disagree"
-          for name in plugin_names:
+          assert set(claude_entries) == set(codex_entries) == set(required_skills), "catalog plugins disagree"
+          for name, entries in required_skills.items():
               pj = docs[f"{name}/.claude-plugin/plugin.json"]
               cj = docs[f"{name}/.codex-plugin/plugin.json"]
               assert pj["name"] == cj["name"] == claude_entries[name]["name"], "plugin names disagree"
               assert pj["version"] == cj["version"] == claude_entries[name]["version"], "versions disagree"
               assert claude_entries[name]["source"] == f"./{name}", f"{name} invalid Claude source"
               assert codex_entries[name]["source"] == {"source": "local", "path": f"./{name}"}, f"{name} invalid Codex source"
-              assert (Path(name) / "skills" / name / "SKILL.md").is_file(), f"{name} SKILL.md missing"
-              for skill in sorted(Path(name).glob("skills/*/SKILL.md")):
+              skills_dir = Path(name) / "skills"
+              for entry in entries:
+                  assert (skills_dir / entry / "SKILL.md").is_file(), f"{name}/{entry} SKILL.md missing"
+              for skill in sorted(skills_dir.glob("*/SKILL.md")):
                   lines = skill.read_text().splitlines()
                   assert lines and lines[0] == "---", f"{skill} frontmatter missing"
                   frontmatter = lines[1:lines.index("---", 1)]

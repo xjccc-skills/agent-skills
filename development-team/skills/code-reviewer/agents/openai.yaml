@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Reviewer"
+  short_description: "Review a candidate for concrete regressions and risks"
+  default_prompt: "Use $code-reviewer to review this diff, trace its callers and report actionable findings without editing."

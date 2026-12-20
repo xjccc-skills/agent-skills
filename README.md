@@ -9,6 +9,7 @@
 | :----- | :------ |
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
+| [**development-team**](development-team/) | Use any of seven roles independently or coordinate a change across clients, services, review, and QA. |
 
 Development Delivery includes the shorter `deliver` entry. Use
 `/development-delivery:deliver` in Claude Code or select
@@ -34,6 +35,7 @@ validation commands, and acceptance scenarios in the project's instructions.
 /plugin marketplace add xjccc-skills/agent-skills
 /plugin install development-delivery@xjccc-skills
 /plugin install clean-code@xjccc-skills
+/plugin install development-team@xjccc-skills
 ```
 
 ### Codex
@@ -42,7 +44,9 @@ validation commands, and acceptance scenarios in the project's instructions.
 codex plugin marketplace add xjccc-skills/agent-skills
 ```
 
-Then install `development-delivery` and `clean-code` from the catalog.
+Install the plugins you need from the catalog. For example, run
+`codex plugin add development-team@xjccc-skills` for the team roles.
+See the [role guide](development-team/) to install a single skill on its own.
 
 ## Repository maintenance
 

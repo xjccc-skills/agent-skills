@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Builder"
+  short_description: "Implement browser flows and verify navigation and state"
+  default_prompt: "Use $web-builder to fix this browser flow and verify the affected routes, states and screen sizes."

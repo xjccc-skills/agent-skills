@@ -1,0 +1,4 @@
+interface:
+  display_name: "QA Verifier"
+  short_description: "Verify acceptance and release evidence for one candidate"
+  default_prompt: "Use $qa-verifier to check this candidate against the requirements and report readiness without releasing it."
