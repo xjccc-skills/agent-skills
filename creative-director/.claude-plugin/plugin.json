@@ -1,0 +1,18 @@
+{
+  "name": "creative-director",
+  "version": "1.0.0",
+  "description": "Direct a short film from a brief, build a timed storyboard or review existing footage with evidence and clear limits.",
+  "author": {
+    "name": "xjccc"
+  },
+  "homepage": "https://github.com/xjccc-skills/agent-skills",
+  "repository": "https://github.com/xjccc-skills/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "film",
+    "creative-direction",
+    "storyboard",
+    "video-review"
+  ],
+  "skills": "./skills/"
+}

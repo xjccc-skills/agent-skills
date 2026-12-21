@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual Review"
+  short_description: "Review footage and report issues with timecoded evidence"
+  default_prompt: "Use $visual-review to inspect this cut without editing it and report what you checked, what needs fixing and what remains unverified."
