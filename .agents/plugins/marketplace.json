@@ -29,6 +29,17 @@
         "installation": "AVAILABLE"
       },
       "category": "Development"
+    },
+    {
+      "name": "creative-director",
+      "source": {
+        "source": "local",
+        "path": "./creative-director"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Design"
     }
   ]
 }

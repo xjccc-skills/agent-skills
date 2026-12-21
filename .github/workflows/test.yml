@@ -23,6 +23,7 @@ jobs:
                   "development-team", "feature-architect", "frontend-builder", "client-builder",
                   "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
               ),
+              "creative-director": ("creative-director", "storyboard", "visual-review"),
           }
           paths = [
               ".claude-plugin/marketplace.json",
@@ -48,6 +49,9 @@ jobs:
               skills_dir = Path(name) / "skills"
               for entry in entries:
                   assert (skills_dir / entry / "SKILL.md").is_file(), f"{name}/{entry} SKILL.md missing"
+                  if name == "creative-director":
+                      metadata = skills_dir / entry / "agents/openai.yaml"
+                      assert metadata.is_file(), f"{metadata} missing"
               for skill in sorted(skills_dir.glob("*/SKILL.md")):
                   lines = skill.read_text().splitlines()
                   assert lines and lines[0] == "---", f"{skill} frontmatter missing"

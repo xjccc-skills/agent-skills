@@ -1,0 +1,4 @@
+interface:
+  display_name: "Storyboard"
+  short_description: "Map source assets to timed shots, captions and sound"
+  default_prompt: "Use $storyboard to turn this list into a timed shot plan and verify that every asset appears once."

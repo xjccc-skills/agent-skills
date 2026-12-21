@@ -1,0 +1,4 @@
+interface:
+  display_name: "Creative Director"
+  short_description: "Shape a brief and direct a film from plan to review"
+  default_prompt: "Use $creative-director to plan a film from these assets and list first-cut checks. If I leave the duration open, choose it based on the material and story."

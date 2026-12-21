@@ -10,6 +10,7 @@
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
+| [**creative-director**](creative-director/) | Direct a short film, plan a timed storyboard or review a cut with timestamped evidence. |
 
 Development Delivery includes the shorter `deliver` entry. Use
 `/development-delivery:deliver` in Claude Code or select
@@ -36,6 +37,7 @@ validation commands, and acceptance scenarios in the project's instructions.
 /plugin install development-delivery@xjccc-skills
 /plugin install clean-code@xjccc-skills
 /plugin install development-team@xjccc-skills
+/plugin install creative-director@xjccc-skills
 ```
 
 ### Codex
@@ -46,7 +48,9 @@ codex plugin marketplace add xjccc-skills/agent-skills
 
 Install the plugins you need from the catalog. For example, run
 `codex plugin add development-team@xjccc-skills` for the team roles.
-See the [role guide](development-team/) to install a single skill on its own.
+For film projects, run `codex plugin add creative-director@xjccc-skills`.
+The [development](development-team/) and [film](creative-director/) guides
+also cover installing an individual skill.
 
 ## Repository maintenance
 
