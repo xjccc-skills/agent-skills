@@ -1,6 +1,6 @@
 ---
 name: creative-director
-description: Shape a short film or photo story from a creative brief. Use to choose a direction, plan shots, coordinate requested production or organize a review of the resulting cut.
+description: Shape a film or photo story from a creative brief. Use to choose a direction, plan shots, coordinate requested production or organize a review of the resulting cut.
 ---
 
 # Creative Director
@@ -10,6 +10,8 @@ description: Shape a short film or photo story from a creative brief. Use to cho
 Identify the audience, story, emotional arc and visual and sound style. Turn the user's constraints into observable checks for the final cut. Include duration, aspect ratio, asset coverage, protected subjects, caption timing and sound where applicable. Preserve supplied asset IDs. Distinguish descriptions from media you inspected and flag missing inputs. Ask only about gaps that change the result or permissions.
 
 Choose the image that carries the emotional turn. Build toward it with a change of scale, pace or sound. Let a reaction linger when it tells more than another cut. Give the ending a connection to the opening through a repeated gesture, composition or sound.
+
+Honor any requested runtime, range or limit. For a new plan with no duration specified, choose it yourself without asking the user to set one. Give each story beat enough time for the available footage, action, narration and readable captions. Preserve required material. Derive the total from the resulting timeline and briefly explain the pacing. Never use an example length as a default or cap.
 
 ## Follow the requested scope
 

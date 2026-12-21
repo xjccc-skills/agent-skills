@@ -23,6 +23,12 @@ With **creative-director**, ask for the brief, shot list and checks. With
 **storyboard**, ask for just the shot list and coverage. Neither request
 calls for a render or a claim about the quality of existing footage.
 
+For an open-ended exercise, omit the total duration from the brief and
+require each of the eight shots to carry a different five-second narration
+clip. Play each clip in full at normal speed without overlap. Both planning
+skills should choose and explain a runtime of at least 40 seconds without
+asking for a target. Restore the original brief to check the exact runtime.
+
 ## Review inputs
 
 Give **visual-review** the two frames below, with this request alone.

@@ -6,9 +6,14 @@ available in the current session.
 
 | Entry | Try asking | What you get |
 | --- | --- | --- |
-| [creative-director](skills/creative-director/SKILL.md) | Plan a quiet 30-second family film. Give me the brief and shots only. | A creative brief, a timed plan and checks for a future cut. |
+| [creative-director](skills/creative-director/SKILL.md) | Plan a quiet family film from these photos. Give me the brief and shots only. | A creative brief, a timed plan and checks for a future cut. |
 | [storyboard](skills/storyboard/SKILL.md) | Fit these ten photos into eight shots. Use each once and hold captions for two seconds. | A shot table with source IDs, framing, movement, text and sound, plus a coverage check. |
 | [visual-review](skills/visual-review/SKILL.md) | Review these two frames from shot 4. What changed and what still needs playback? | Findings tied to observed evidence, proposed fixes, rechecks and gaps. |
+
+Both the director and the standalone storyboard honor a requested duration,
+range or limit. Leave the length open and they choose a runtime based on the
+material and story, accounting for action, narration and caption reading time.
+The plan includes the total and a brief explanation of the pacing.
 
 ## Install and invoke
 
@@ -48,5 +53,5 @@ renderer, model, background service or upload integration.
 
 A reviewer can check a caption in one frame. Judging a transition requires
 the surrounding sequence. Checking sound against picture also requires audio.
-See the [30-second example and paired frames](examples/guangdong.md) for a
+See the [sample storyboard and paired frames](examples/guangdong.md) for a
 reproducible exercise with synthetic inputs.
