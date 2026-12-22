@@ -1,6 +1,6 @@
 ---
 name: storyboard
-description: Turn a creative brief and numbered media list into a timed shot plan. Use for sequencing assets, planning framing, movement, captions and sound, or checking an existing storyboard.
+description: Turn a brief and numbered sources into a timed storyboard. Use for global selection, shot choreography, captions and sound, coverage checks or cinema v2 plan diagnostics.
 ---
 
 # Storyboard
@@ -14,6 +14,14 @@ Keep the user's IDs, including leading zeros. If IDs are missing, assign stable 
 1. Identify any requested runtime, range or limit, aspect ratio, shot count, asset usage rules and creative constraints. Label assumptions for open choices. If requirements conflict, explain the conflict and offer a feasible adjustment without silently dropping a constraint.
 2. Choose an opening, turning points and closing image. Time each shot to the available material, story emphasis, action, narration and reading needs. When duration is open, derive the runtime from these shots and briefly explain it. Do not ask for a target or impose a preset length.
 3. Return a table in the user's language. For each numbered shot include the start and end, all asset IDs, composition and protected areas, camera movement or hold, transition, caption text and display interval, and sound cue or silence. For simultaneous assets, specify layout and individual timing. Distinguish source clip offsets from positions in the final cut.
+
+## Connect shots across the inventory
+
+Select focal images from the full list first, even when detailed planning is split into smaller requests. Map local labels back to stable IDs. Match distant images by a visible detail and write the handoff as two adjacent views. Combine different poses into a sequence only if the composition is stable. Use simultaneous panels for comparison. Record how many distinct views the viewer experiences as well as the number of renderer intervals when a sequence contains internal cuts.
+
+Track primary appearances, decorative repeats, overview-only items, omissions and protected assets separately. Preserve explicit instructions such as “each exactly once” even in a closing collage. When the requested profile cannot honor them, surface the conflict. For the optional cinema v2 exchange, see [the plan reference](references/cinema.md) and run [the local diagnostics](scripts/check_cinema.py) on a supplied plan. Generic boards need no application schema.
+
+For an exact selection, compare the distinct visible IDs with the number requested in the brief. Restrict every background, mask fill and closing view to the chosen IDs. For a visual return, cite the earlier shot, the visible shape or gesture, where it lands in the new frame, and how the soundtrack changes. A callback can use a different image.
 
 ## Verify the plan
 

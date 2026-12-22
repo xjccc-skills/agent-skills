@@ -10,7 +10,7 @@
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
-| [**creative-director**](creative-director/) | Direct a short film, plan a timed storyboard or review a cut with timestamped evidence. |
+| [**creative-director**](creative-director/) | Direct a photo story across albums, plan timed motion and sound, or inspect a cut with playback evidence. |
 
 Development Delivery includes the shorter `deliver` entry. Use
 `/development-delivery:deliver` in Claude Code or select

@@ -1,4 +1,4 @@
 interface:
   display_name: "Storyboard"
-  short_description: "Map source assets to timed shots, captions and sound"
-  default_prompt: "Use $storyboard to turn this list into a timed shot plan and verify that every asset appears once."
+  short_description: "Plan timed images, cuts, captions and sound"
+  default_prompt: "Use $storyboard to plan a timed sequence across the full inventory and distinguish primary shots from overview appearances."

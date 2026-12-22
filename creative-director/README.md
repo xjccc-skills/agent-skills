@@ -1,4 +1,4 @@
-# Creative Director
+# Creative Director 2.0
 
 Use one skill for a specific job or ask the director to coordinate the work.
 Each skill works on its own, in the user's language, with the media and tools
@@ -14,6 +14,28 @@ Both the director and the standalone storyboard honor a requested duration,
 range or limit. Leave the length open and they choose a runtime based on the
 material and story, accounting for action, narration and caption reading time.
 The plan includes the total and a brief explanation of the pacing.
+
+## Photo stories
+
+A film can move from a bicycle wheel on one street to the reflection of a
+sunset in another town. Find that connection before splitting the list into
+production batches. For a strict selection, show only the requested number
+of distinct photos. A return can echo a shape, gesture or musical phrase.
+When the brief permits an overview of the entire trip, a photo wall can
+show the remaining images. Report these separately.
+
+For a new cut, try “Make a short film from these photos. Find a visual
+connection across the albums, use it in the opening and reprise it at the
+end. Let the story determine the running time. Deliver the film and the
+coverage report.” For a strict selection, add “Choose exactly four photos.
+Review the rendered transitions, fix any framing errors and recheck the
+export.” For a plan, end the request with “Storyboard only.”
+
+Optional local tools are included in each skill directory. Use Python 3.10+
+for matching and timeline checks. Export checks also use FFmpeg and ffprobe.
+See [the five-photo exercise](examples/cinema.md) for runnable examples,
+the optional cinema v2 profile and expected limitations. A host without
+these tools can still perform the editorial workflow.
 
 ## Install and invoke
 
@@ -48,8 +70,10 @@ in Claude Code.
 
 Planning ends with the requested plan. Review leaves the source unchanged.
 When you request production, the host needs suitable tools and access to
-the assets. The plugin supplies instructions and examples. It installs no
-renderer, model, background service or upload integration.
+the assets. The optional scripts read local observations, plans and movies.
+The host supplies rendering, models, access control and delivery. Updating
+this plugin has no effect on a deployed worker until its implementation
+supports the same capabilities.
 
 A reviewer can check a caption in one frame. Judging a transition requires
 the surrounding sequence. Checking sound against picture also requires audio.

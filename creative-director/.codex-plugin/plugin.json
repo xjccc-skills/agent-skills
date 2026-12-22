@@ -1,7 +1,7 @@
 {
   "name": "creative-director",
-  "version": "1.0.0",
-  "description": "Direct a short film from a brief, build a timed storyboard or review existing footage with evidence and clear limits.",
+  "version": "2.0.0",
+  "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts.",
   "author": {
     "name": "xjccc"
   },
@@ -17,7 +17,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Creative Director",
-    "shortDescription": "Plan short films and review cuts against the brief",
+    "shortDescription": "Direct photo stories and review motion and sound",
     "longDescription": "Choose creative-director to guide a project, storyboard to map assets to shots, or visual-review to locate issues in a cut or a set of frames. Each skill works independently with the tools available in the host."
   }
 }

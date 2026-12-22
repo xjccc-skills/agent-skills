@@ -61,8 +61,8 @@
     },
     {
       "name": "creative-director",
-      "version": "1.0.0",
-      "description": "Direct a short film from a brief, build a timed storyboard or review existing footage with evidence and clear limits.",
+      "version": "2.0.0",
+      "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts.",
       "author": {
         "name": "xjccc"
       },
