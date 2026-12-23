@@ -62,5 +62,5 @@ jobs:
               print("name/version agreement:", pj["name"], pj["version"])
           PY
 
-      - name: Validate native Cinetic pin and offline diagnostic
-        run: python3 -m unittest discover -s creative-director/examples -p test_native.py
+      - name: Validate native Cinetic pin and offline readiness utilities
+        run: python3 -m unittest discover -s creative-director/examples -p 'test_native*.py'
