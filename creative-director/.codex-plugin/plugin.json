@@ -1,7 +1,7 @@
 {
   "name": "creative-director",
-  "version": "2.0.0",
-  "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts.",
+  "version": "2.1.0",
+  "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts, or explicitly select pinned native Cinetic.",
   "author": {
     "name": "xjccc"
   },
@@ -18,6 +18,6 @@
   "interface": {
     "displayName": "Creative Director",
     "shortDescription": "Direct photo stories and review motion and sound",
-    "longDescription": "Choose creative-director to guide a project, storyboard to map assets to shots, or visual-review to locate issues in a cut or a set of frames. Each skill works independently with the tools available in the host."
+    "longDescription": "Choose creative-director to guide a project, storyboard to map assets to shots, or visual-review to locate issues in a cut or a set of frames. The optional cinetic-native entry uses a pinned original workflow when explicitly selected. Each skill works independently with the tools available in the host."
   }
 }

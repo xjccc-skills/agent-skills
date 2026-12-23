@@ -61,8 +61,8 @@
     },
     {
       "name": "creative-director",
-      "version": "2.0.0",
-      "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts.",
+      "version": "2.1.0",
+      "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts, or explicitly select pinned native Cinetic.",
       "author": {
         "name": "xjccc"
       },

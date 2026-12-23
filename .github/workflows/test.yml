@@ -23,7 +23,7 @@ jobs:
                   "development-team", "feature-architect", "frontend-builder", "client-builder",
                   "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
               ),
-              "creative-director": ("creative-director", "storyboard", "visual-review"),
+              "creative-director": ("creative-director", "storyboard", "visual-review", "cinetic-native"),
           }
           paths = [
               ".claude-plugin/marketplace.json",
@@ -61,3 +61,6 @@ jobs:
                   print("ok", skill)
               print("name/version agreement:", pj["name"], pj["version"])
           PY
+
+      - name: Validate native Cinetic pin and offline diagnostic
+        run: python3 -m unittest discover -s creative-director/examples -p test_native.py

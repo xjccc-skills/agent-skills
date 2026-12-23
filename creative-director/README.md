@@ -1,4 +1,4 @@
-# Creative Director 2.0
+# Creative Director 2.1
 
 Use one skill for a specific job or ask the director to coordinate the work.
 Each skill works on its own, in the user's language, with the media and tools
@@ -8,12 +8,17 @@ available in the current session.
 | --- | --- | --- |
 | [creative-director](skills/creative-director/SKILL.md) | Plan a quiet family film from these photos. Give me the brief and shots only. | A creative brief, a timed plan and checks for a future cut. |
 | [storyboard](skills/storyboard/SKILL.md) | Fit these ten photos into eight shots. Use each once and hold captions for two seconds. | A shot table with source IDs, framing, movement, text and sound, plus a coverage check. |
+| [cinetic-native](skills/cinetic-native/SKILL.md) | Use original Cinetic Studio; render, watch and refine this film. | Explicit native workflow, pinned upstream source and offline runtime preflight. |
 | [visual-review](skills/visual-review/SKILL.md) | Review these two frames from shot 4. What changed and what still needs playback? | Findings tied to observed evidence, proposed fixes, rechecks and gaps. |
 
 Both the director and the standalone storyboard honor a requested duration,
 range or limit. Leave the length open and they choose a runtime based on the
 material and story, accounting for action, narration and caption reading time.
 The plan includes the total and a brief explanation of the pacing.
+
+## Native Cinetic (opt-in)
+
+Use `creative-director:cinetic-native` in Codex or `/creative-director:cinetic-native` in Claude Code. Choose Studio v3 by default within this path, or explicitly choose original Remotion Cinetic v2. Studio includes the full pinned upstream skill (install the plugin, not just the wrapper folder); Remotion is a separate verified local source path. No automatic downloads or generic fallback. See [native runtime and source pin](skills/cinetic-native/references/native.md). The existing Creative Director workflow remains independent.
 
 ## Photo stories
 

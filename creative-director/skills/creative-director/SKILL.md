@@ -5,6 +5,8 @@ description: Direct a film or photo story. Use for exact photo selection, cross-
 
 # Creative Director
 
+If the user explicitly selects Cinetic or asks for its native workflow, use `cinetic-native` if available. Follow that selected original workflow instead of this generic storyboard contract. If native tools are unavailable, explain the blocker rather than silently substitute this workflow. Otherwise continue below.
+
 ## Set the direction
 
 Identify the audience, story, emotional arc and visual and sound style. Turn the user's constraints into observable checks for the final cut. Include duration, aspect ratio, asset coverage, protected subjects, caption timing and sound where applicable. Preserve supplied asset IDs. Distinguish descriptions from media you inspected and flag missing inputs. Ask only about gaps that change the result or permissions.
