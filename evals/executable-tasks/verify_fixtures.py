@@ -12,7 +12,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parent
-CASES = ("receipts", "migration", "pagination")
+CASES = ("receipts", "migration", "pagination", "release-proof", "draft-sync")
 TIMEOUT_SECONDS = 15
 REQUIRED_FILES = (
     "starter/README.md",

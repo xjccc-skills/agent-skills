@@ -1,12 +1,14 @@
 # Executable task evaluations
 
-These three compact Python tasks extend the written [complex-task evaluations](../complex-tasks/). Each models a concrete regression without a real service, production data, installed host, device, or network request.
+These five compact Python tasks extend the written [complex-task evaluations](../complex-tasks/). Each models a concrete regression without a real service, production data, installed host, device, or network request.
 
 | Fixture | Contract exercised |
 | --- | --- |
 | `receipts` | Unknown receipt, restart, restore, re-authorization and duplicate suppression |
 | `migration` | Synthetic SQLite upgrade, verified old-format backup, safe rollback |
 | `pagination` | Multi-page save, retry/resume, cancellation, file identity and sharing fallback |
+| `release-proof` | Exact candidate evidence, approval scope, publication and consumer proof |
+| `draft-sync` | Account-safe cross-client drafts, per-operation results, stale response and concurrent edits |
 
 Each case contains:
 
@@ -24,14 +26,23 @@ From the repository root, using Python 3.9+ and only the standard library:
 
 ```sh
 python3 -B evals/executable-tasks/verify_fixtures.py
-python3 -B -m unittest discover -s evals/executable-tasks -p 'test_verify_fixtures.py'
+python3 -B -m unittest discover -s evals/executable-tasks -p 'test_*.py'
 ```
 
 The first command copies each **fixed repository-authored** starter or reference into a fresh temporary directory and runs the suites against that named implementation. It requires public tests to pass on the starter; its hidden suite must have at least two distinct named assertion failures; the reference must pass both suites. The test IDs must be consistent across implementations, and zero tests, import/syntax/runtime errors, skipped tests, expected-failure markers, and timeouts are rejected. Its output records test counts and named intentional baseline failures. The second command verifies these harness rules with small synthetic examples.
 
 The harness checks fixture validity only. It has no arbitrary solver-input or command option, never invokes a model, installs a skill, performs an external action, evaluates a real host/device, or executes code from an issue. It is not a security sandbox for untrusted Python.
 
-## Run a separate controlled A/B experiment
+## Run a local three-arm experiment
+
+Start with the [Chinese local measurement guide](TELEMETRY.md) for copyable
+commands that prepare one trial per arm, capture raw usage, and summarize
+results. See the [registered protocol](PROTOCOL.md) for scope, balance,
+isolation, frozen oracles and interpretation. A full once-per-case run is
+15 trials; the 6-repeat balanced design uses 90 trials. Preparation and
+collection do not run any model or generated code.
+
+## General controlled experiment procedure
 
 Follow the [existing evaluation protocol](../complex-tasks/README.md), keeping this executable experiment separate from the earlier planning-only benchmark:
 

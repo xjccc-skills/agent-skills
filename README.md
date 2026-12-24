@@ -79,8 +79,11 @@ the scenario catalog and scoring protocol; model comparisons require separate
 controlled trials with evidence. CI does not call a model.
 
 [Executable task fixtures](evals/executable-tasks/) provide isolated starter
-projects and withheld regression tests for concrete failure paths. CI checks
-known starters and reference fixes, not arbitrary model submissions.
+projects and withheld regression tests for concrete failure paths. The [local
+three-arm measurement guide](evals/executable-tasks/TELEMETRY.md) prepares
+matched no-guide/full/lean trials and collects host-reported Codex token usage
+without calling a model. CI checks known starters and reference fixes, not
+arbitrary model submissions.
 
 ## License
 
