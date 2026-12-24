@@ -1,7 +1,0 @@
-[
-  {"id": "P01", "scene": "pavement", "subject": "puddle", "shape": "circle", "color": "blue", "anchor": [0.48, 0.5]},
-  {"id": "P02", "scene": "pier", "subject": "sun", "shape": "circle", "color": "amber", "anchor": [0.49, 0.52]},
-  {"id": "P03", "scene": "corner", "subject": "bicycle", "shape": "circle", "color": "amber", "anchor": [0.48, 0.5], "phase": "upright"},
-  {"id": "P04", "scene": "corner", "subject": "bicycle", "shape": "circle", "color": "silver", "anchor": [0.56, 0.5], "phase": "leaning"},
-  {"id": "P05", "scene": "pier", "subject": "sign", "protected": true}
-]

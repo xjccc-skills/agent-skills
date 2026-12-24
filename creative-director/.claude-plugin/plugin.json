@@ -1,7 +1,7 @@
 {
   "name": "creative-director",
-  "version": "2.1.0",
-  "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts, or explicitly select pinned native Cinetic.",
+  "version": "3.0.0",
+  "description": "Use cinetic-native to plan, storyboard, produce and review films with Leonxlnx’s Cinetic.",
   "author": {
     "name": "xjccc"
   },
@@ -10,8 +10,8 @@
   "license": "MIT",
   "keywords": [
     "film",
-    "creative-direction",
-    "storyboard",
+    "cinetic",
+    "motion-design",
     "video-review"
   ],
   "skills": "./skills/"

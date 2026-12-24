@@ -1,7 +1,7 @@
 {
   "name": "creative-director",
-  "version": "2.1.0",
-  "description": "Direct a film across a whole photo collection, plan motion and sound, and check storyboards and exported cuts, or explicitly select pinned native Cinetic.",
+  "version": "3.0.0",
+  "description": "Use cinetic-native to plan, storyboard, produce and review films with Leonxlnx’s Cinetic.",
   "author": {
     "name": "xjccc"
   },
@@ -10,14 +10,14 @@
   "license": "MIT",
   "keywords": [
     "film",
-    "creative-direction",
-    "storyboard",
+    "cinetic",
+    "motion-design",
     "video-review"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Creative Director",
-    "shortDescription": "Direct photo stories and review motion and sound",
-    "longDescription": "Choose creative-director to guide a project, storyboard to map assets to shots, or visual-review to locate issues in a cut or a set of frames. The optional cinetic-native entry uses a pinned original workflow when explicitly selected. Each skill works independently with the tools available in the host."
+    "shortDescription": "Plan, produce and review films with Cinetic",
+    "longDescription": "Choose cinetic-native for an idea, a timed storyboard, a finished film or a read-only review. Includes Leonxlnx’s Cinetic Studio v3. Remotion v2 requires a separately supplied local kit."
   }
 }

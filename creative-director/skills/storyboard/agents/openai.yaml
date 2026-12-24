@@ -1,4 +1,0 @@
-interface:
-  display_name: "Storyboard"
-  short_description: "Plan timed images, cuts, captions and sound"
-  default_prompt: "Use $storyboard to plan a timed sequence across the full inventory and distinguish primary shots from overview appearances."

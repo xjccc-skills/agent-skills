@@ -1,4 +1,0 @@
-interface:
-  display_name: "Creative Director"
-  short_description: "Direct a film across photos, motion and sound"
-  default_prompt: "Plan a photo story across these albums with $creative-director. Find a visual link, choose the pace from the material and list first-cut checks."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Visual Review"
-  short_description: "Check timing, framing, motion and sound in a cut"
-  default_prompt: "Use $visual-review to check this export against its plan without changing the film. Report evidence times and unresolved checks."

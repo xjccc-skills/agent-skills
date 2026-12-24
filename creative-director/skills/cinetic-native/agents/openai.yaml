@@ -1,4 +1,4 @@
 interface:
   display_name: "Native Cinetic"
-  short_description: "Use the pinned original Studio or Remotion workflow"
-  default_prompt: "Use $cinetic-native with Cinetic Studio for these authorized photos. Render and review actual motion and sound; revise only if needed."
+  short_description: "Use Leonxlnx’s Cinetic via Creative Director"
+  default_prompt: "Use $cinetic-native for the requested stage of my film project."
