@@ -1,4 +1,4 @@
-# Creative Director 3.0 使用指南
+# Creative Director 2.0 使用指南
 
 [English](README.md) · [第三方来源与许可](THIRD_PARTY_NOTICES.md)
 
@@ -33,7 +33,9 @@ codex plugin add creative-director@xjccc-skills
 
 ## 从旧版迁移
 
-插件名仍为 `creative-director`。3.0 移除了 `creative-director`、`storyboard`、`visual-review` 三个独立 Skill 及配套的通用 cinema v2 工具。旧命令没有别名。请将提示词和自动化中的旧入口换成上表中的入口，明确写出要执行的阶段。依赖旧版 JSON 校验脚本的工程需先迁移，迁移完成前可继续使用旧版本。
+插件名仍为 `creative-director`。从 1.0.0 升级到 2.0.0 时，请将提示词和自动化中的 `creative-director`、`storyboard`、`visual-review` 三个独立 Skill 换成上表中的唯一入口，明确写出要执行的阶段。旧命令没有别名。
+
+如果试用过本次改动的早期草稿，即使版本号相同，也请核对安装来源和入口。只在草稿中出现过的 cinema v2 JSON 工具已移除，依赖它们的脚本需要另行迁移。
 
 升级后如果仍看到旧入口，请检查客户端是否还加载着单独安装的副本。上游原版保留在 `vendor/`，由本插件内部读取。
 

@@ -1,4 +1,4 @@
-# Creative Director 3.0
+# Creative Director 2.0
 
 [中文使用指南](README.zh-CN.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
@@ -70,12 +70,14 @@ or switch workflows automatically.
 
 ## Migration
 
-The plugin name remains `creative-director`. Version 3.0 removes the separate
-`creative-director`, `storyboard` and `visual-review` skills and their generic
-cinema v2 tools. Replace old skill names in prompts and automation with the
-entry above and explicitly request the stage. There are no aliases or legacy
-JSON validator commands. If a project requires those interfaces, keep that
-project on its previous plugin version until migrated.
+The plugin name remains `creative-director`. When upgrading from 1.0.0 to
+2.0.0, replace the separate `creative-director`, `storyboard` and
+`visual-review` skills in prompts and automation with the entry above.
+Specify the stage you want. The old commands have no aliases.
+
+If you tested an earlier draft of this change, verify the source and
+entry even if the version matches. The draft-only cinema v2 JSON tools
+are no longer included. Migrate any scripts that depended on them.
 
 After updating, check for standalone copies managed by your host if older
 entries still appear. The bundled Studio tree lives under `vendor/` and is

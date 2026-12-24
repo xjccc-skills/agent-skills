@@ -52,7 +52,7 @@ For film projects, run `codex plugin add creative-director@xjccc-skills`
 when the catalog includes this version. For a local checkout, see the
 [installation and usage guide](creative-director/README.md#install-and-invoke)
 or [中文使用指南](creative-director/README.zh-CN.md).
-Creative Director 3.0 exposes only `creative-director:cinetic-native`.
+Creative Director 2.0 exposes only `creative-director:cinetic-native`.
 Install the full plugin so the bundled Studio files and license stay together.
 See [migration from earlier versions](creative-director/README.md#migration).
 The [development guide](development-team/) covers individual development skills.
