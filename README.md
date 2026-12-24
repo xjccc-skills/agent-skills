@@ -69,7 +69,14 @@ a README, and one or more `skills/<skill-name>/SKILL.md` entries.
 Keep plugin names, source paths, and versions consistent across the manifests
 and catalog entries. Keep each skill's frontmatter `name` equal to its directory
 name, and preserve existing entry points when adding shorter ones. CI validates
-the catalogs, manifests, versions, source paths, and skill names.
+the catalogs, manifests, versions, source paths, skill names, nonempty descriptions
+and instruction bodies, packaged local references, and explicit-only `deliver` configuration for both hosts. The checks are static;
+actual host invocation still requires runtime verification.
+
+For reusable complex development, release-review and creative evaluation cases,
+see [Complex task evaluations](evals/complex-tasks/). The offline suite validates
+the scenario catalog and scoring protocol; model comparisons require separate
+controlled trials with evidence. CI does not call a model.
 
 ## License
 

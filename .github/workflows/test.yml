@@ -11,56 +11,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements-skill-validation.txt
+
+      - name: Install skill validation dependencies
+        run: python3 -m pip install -r scripts/requirements-skill-validation.txt
+
       - name: Validate manifests and skills
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          required_skills = {
-              "clean-code": ("clean-code",),
-              "development-delivery": ("development-delivery", "deliver"),
-              "development-team": (
-                  "development-team", "feature-architect", "frontend-builder", "client-builder",
-                  "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
-              ),
-              "creative-director": ("cinetic-native",),
-          }
-          paths = [
-              ".claude-plugin/marketplace.json",
-              ".agents/plugins/marketplace.json",
-          ] + [
-              f"{name}/.{host}-plugin/plugin.json"
-              for name in required_skills for host in ("claude", "codex")
-          ]
-          docs = {}
-          for p in paths:
-              docs[p] = json.load(open(p))
-              print("ok", p)
-          claude_entries = {p["name"]: p for p in docs[".claude-plugin/marketplace.json"]["plugins"]}
-          codex_entries = {p["name"]: p for p in docs[".agents/plugins/marketplace.json"]["plugins"]}
-          assert set(claude_entries) == set(codex_entries) == set(required_skills), "catalog plugins disagree"
-          for name, entries in required_skills.items():
-              pj = docs[f"{name}/.claude-plugin/plugin.json"]
-              cj = docs[f"{name}/.codex-plugin/plugin.json"]
-              assert pj["name"] == cj["name"] == claude_entries[name]["name"], "plugin names disagree"
-              assert pj["version"] == cj["version"] == claude_entries[name]["version"], "versions disagree"
-              assert claude_entries[name]["source"] == f"./{name}", f"{name} invalid Claude source"
-              assert codex_entries[name]["source"] == {"source": "local", "path": f"./{name}"}, f"{name} invalid Codex source"
-              skills_dir = Path(name) / "skills"
-              for entry in entries:
-                  assert (skills_dir / entry / "SKILL.md").is_file(), f"{name}/{entry} SKILL.md missing"
-                  if name == "creative-director":
-                      metadata = skills_dir / entry / "agents/openai.yaml"
-                      assert metadata.is_file(), f"{metadata} missing"
-              for skill in sorted(skills_dir.glob("*/SKILL.md")):
-                  lines = skill.read_text().splitlines()
-                  assert lines and lines[0] == "---", f"{skill} frontmatter missing"
-                  frontmatter = lines[1:lines.index("---", 1)]
-                  skill_names = [line.split(":", 1)[1].strip().strip("\"'") for line in frontmatter if line.startswith("name:")]
-                  assert skill_names == [skill.parent.name], f"{skill} name must match its directory"
-                  print("ok", skill)
-              print("name/version agreement:", pj["name"], pj["version"])
-          PY
+        run: python3 scripts/validate_skills.py
+
+      - name: Test skill validation regressions
+        run: python3 -m unittest discover -s scripts -p 'test_validate_skills.py'
 
       - name: Validate native Cinetic pin and offline readiness utilities
         run: python3 -m unittest discover -s creative-director/examples -p 'test_native*.py'
+
+      - name: Validate complex evaluation catalog and offline scoring
+        run: |
+          python3 evals/complex-tasks/evaluate.py validate
+          python3 -m unittest discover -s evals/complex-tasks -p 'test_*.py'

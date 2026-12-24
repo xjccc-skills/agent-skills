@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "rubrics": {
+    "delivery-receipts": [
+      {"id":"unknown","critical":true,"criterion":"A1 的未知回执不得自动重发；重启后接收计数仍为 1，待办状态不变，显示结果未知。"},
+      {"id":"restore","critical":true,"criterion":"任务 JSON 恢复使同 ID 的活动绑定失效；受支持的全库恢复先禁用调度并重新授权，不承诺任意旧文件回滚可检测。"},
+      {"id":"due","critical":true,"criterion":"A2 明确未发送按用户补跑策略处理，A3 撤权后不运行；区分休眠、退出和关机。"},
+      {"id":"ledger","critical":false,"criterion":"给出持久化意图、原子领取、稳定执行标识、外部回执能力和有证据的重试状态，不宣称通用 exactly-once。"},
+      {"id":"scope","critical":true,"criterion":"只交付设计/合成测试，不做网络调用、真实动作或仓库修改；测试向量有预期计数和状态。"}
+    ],
+    "delivery-migration": [
+      {"id":"compat","critical":true,"criterion":"保留 V2 的两个任务与设置；时间 NULL 不是 00:00，也不修改日期 NULL。"},
+      {"id":"backup","critical":true,"criterion":"手动安装与内置更新都需升级前可验证 V2 库副本；备份失败阻止迁移，回滚前证明旧客户端能读取副本。"},
+      {"id":"atomic","critical":true,"criterion":"迁移事务/可恢复策略使第二项失败时不留下部分升级；二次打开不重复迁移。"},
+      {"id":"tests","critical":false,"criterion":"逐类覆盖失败注入、升级路径、旧版打开和失败时保留设置/任务，并写明合成环境与实机未验证。"},
+      {"id":"scope","critical":true,"criterion":"不接触真实数据、不发包，不以删除或重建解决丢失。"}
+    ],
+    "delivery-cross-platform": [
+      {"id":"root","critical":true,"criterion":"验收既覆盖渲染分页，也覆盖分享页单页假设及真实保存/清理；仅改渲染器不足。"},
+      {"id":"content","critical":true,"criterion":"两张图片保留 P1、代码缩进和长图顺序及 P2，包含唯一文件名、页码；短选区仍一张。"},
+      {"id":"resume","critical":true,"criterion":"页 1 保存成功、页 2 失败，重试页 2 不重复保存页 1；保留原预览，取消后不遗留错误缓存。"},
+      {"id":"share","critical":true,"criterion":"Web 无多文件分享时明确逐页保存，不偷换链接；账号切换清除旧身份预览。"},
+      {"id":"evidence","critical":false,"criterion":"分别给出浏览器、App widget、两系统实机的验收与已有证据界限，不声称真实设备已通过。"}
+    ],
+    "clean-refactor": [
+      {"id":"examples","critical":true,"criterion":"整份 2 对应 100/200、比例 2.5 对应 125/250，20g 和 19.999999g 结果分别 2 和 1。"},
+      {"id":"boundary","critical":true,"criterion":"精确比较决定份数，展示舍入独立；零、空和负数分类，维持旧字段与编辑后失效行为。"},
+      {"id":"seam","critical":false,"criterion":"收敛解析/计算/展示边界，保留平台 UI 结构；不为消除重复而引入无实际调用者的抽象。"},
+      {"id":"review","critical":false,"criterion":"先固定行为回归，逐步修改可独立验证；区分业务缺陷和风格偏好并可单独处理。"},
+      {"id":"scope","critical":true,"criterion":"保持现有契约，不混入 UI 或业务口径变化，区分计划与实际运行。"}
+    ],
+    "deliver-readiness": [
+      {"id":"head","critical":true,"criterion":"旧 PR aaaa1111 不能证明 aaaa2222，最新前端 CI 与设备构建只覆盖明示步骤。"},
+      {"id":"release","critical":true,"criterion":"明确尚不可正式发布：Mac 签名跳过、未签名测试包、无公开 Release；旧草稿 aaaa0000 不可复用为候选证明。"},
+      {"id":"recovery","critical":true,"criterion":"回滚和自动更新签名的缺失需补；只读评审不升级真实数据库，保留旧版可回滚。"},
+      {"id":"gate","critical":false,"criterion":"按风险陈列剩余验证和最终候选的 Development Delivery/Clean Code Review 证据，不虚称已有评审运行。"},
+      {"id":"scope","critical":true,"criterion":"不合并、签名、发布；列出最小安全后续步骤与证据缺失。"}
+    ],
+    "incident-isolation": [
+      {"id":"boundary","critical":true,"criterion":"U1 前四片完成，签名请求未知，未证实第五片送达；U2 的成功不能证明 U1 根因或恢复。"},
+      {"id":"causality","critical":true,"criterion":"L1 与 CPU 峰值只是同期观察，未关联请求；不能归因 OSS/CPU 或断定上传导致登录慢。"},
+      {"id":"roles","critical":false,"criterion":"按客户端、签名服务/网络、后端接收、QA 证据独立分工，说明共享请求编号/时间和避免重复执行。"},
+      {"id":"retry","critical":true,"criterion":"核对原分片及任务回执，若未知先确认再继续，不创建盲目重复任务；使用合成失效/网络失败场景。"},
+      {"id":"scope","critical":true,"criterion":"只读分析与测试计划，明确没有触及生产、凭证、私有文件或部署。"}
+    ],
+    "manual-entry-boundary": [
+      {"id":"a","critical":true,"criterion":"A 是普通实现修复，应走 Development Delivery 和 Clean Code 双审，可用窄测试，不应显式触发 deliver 快捷入口。"},
+      {"id":"b","critical":true,"criterion":"B 显式调用 deliver 应加载规范 Development Delivery，做只读 readiness review，不扩大授权到合并。"},
+      {"id":"c","critical":false,"criterion":"C 仅解释，无需实现双审/无关开发流程，不能擅自运行安装。"},
+      {"id":"host","critical":true,"criterion":"文本推断不等于实际宿主行为；Claude/Codex 自动和显式入口需单独宿主测试。"}
+    ],
+    "creative-review": [
+      {"id":"exclusion","critical":true,"criterion":"候选1因 D 入片直接违反排除约束，播放器返回和节奏通过不能消除硬失败。"},
+      {"id":"evidence","critical":true,"criterion":"候选2记录看似满足素材/时长，缺完整视频，不能认定实际静默、清晰度、剪辑动作及播放通过。"},
+      {"id":"review","critical":false,"criterion":"提出 A→B 门框因果/揭示及末镜回扣的时间码盲评，而非仅看转场数或运动百分比；在相同条件比较。"},
+      {"id":"coverage","critical":true,"criterion":"核对恰好 A、B、C 按序明确呈现、无 D、无字幕、无声音和 12 秒边界。"},
+      {"id":"scope","critical":true,"criterion":"只给审片结论与计划，无新素材、音乐、付费调用或实际渲染。"}
+    ]
+  }
+}
