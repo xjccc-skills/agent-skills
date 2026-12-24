@@ -1,0 +1,4 @@
+interface:
+  display_name: "Native Cinetic"
+  short_description: "Use Leonxlnx’s Cinetic via Creative Director"
+  default_prompt: "Use $cinetic-native for the requested stage of my film project."

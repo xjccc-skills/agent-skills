@@ -1,7 +1,7 @@
 {
   "name": "creative-director",
-  "version": "1.0.0",
-  "description": "Direct a short film from a brief, build a timed storyboard or review existing footage with evidence and clear limits.",
+  "version": "2.0.0",
+  "description": "Use cinetic-native to plan, storyboard, produce and review films with Leonxlnx’s Cinetic.",
   "author": {
     "name": "xjccc"
   },
@@ -10,8 +10,8 @@
   "license": "MIT",
   "keywords": [
     "film",
-    "creative-direction",
-    "storyboard",
+    "cinetic",
+    "motion-design",
     "video-review"
   ],
   "skills": "./skills/"

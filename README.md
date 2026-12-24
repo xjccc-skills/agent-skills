@@ -10,7 +10,7 @@
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
-| [**creative-director**](creative-director/) | Direct a short film, plan a timed storyboard or review a cut with timestamped evidence. |
+| [**creative-director**](creative-director/) | Use [cinetic-native](creative-director/skills/cinetic-native/SKILL.md) for concepts, timed storyboards, production and review with [Leonxlnx’s Cinetic](creative-director/THIRD_PARTY_NOTICES.md). |
 
 Development Delivery includes the shorter `deliver` entry. Use
 `/development-delivery:deliver` in Claude Code or select
@@ -48,11 +48,19 @@ codex plugin marketplace add xjccc-skills/agent-skills
 
 Install the plugins you need from the catalog. For example, run
 `codex plugin add development-team@xjccc-skills` for the team roles.
-For film projects, run `codex plugin add creative-director@xjccc-skills`.
-The [development](development-team/) and [film](creative-director/) guides
-also cover installing an individual skill.
+For film projects, run `codex plugin add creative-director@xjccc-skills`
+when the catalog includes this version. For a local checkout, see the
+[installation and usage guide](creative-director/README.md#install-and-invoke)
+or [中文使用指南](creative-director/README.zh-CN.md).
+Creative Director 2.0 exposes only `creative-director:cinetic-native`.
+Install the full plugin so the bundled Studio files and license stay together.
+See [migration from earlier versions](creative-director/README.md#migration).
+The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
+
+For changes to the native adapter, run the [Cinetic evaluation cases](evals/cinetic-native/)
+in fresh sessions. Keep reviewer notes and reference answers outside the plugin.
 
 The root `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`
 catalogs point to each plugin directory. Each plugin contains both manifests,
@@ -65,4 +73,9 @@ the catalogs, manifests, versions, source paths, and skill names.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+The repository's own code is licensed under [MIT](LICENSE).
+
+Creative Director includes an unmodified copy of [Cinetic Studio v3](https://github.com/Leonxlnx/cinetic)
+by **Leonxlnx** (MIT). xjccc-skills maintains the integration. See the
+[third-party notice](creative-director/THIRD_PARTY_NOTICES.md) and
+[upstream license](creative-director/vendor/cinetic-studio/LICENSE.txt).
