@@ -63,15 +63,28 @@ class MigrationBoundaries(unittest.TestCase):
 
     def test_old_reader_verifies_backup_before_updating_live_schema(self):
         checked = []
+        written = []
+
+        def writer(source, destination):
+            sqlite_backup(source, destination)
+            written.append(Path(destination).resolve())
 
         def verify(path):
             self.assertEqual(get_version(self.live), 2)
-            self.assertEqual(Path(path), self.backup)
-            checked.append(Path(path))
+            path = Path(path).resolve()
+            checked.append(path)
             return read_v2(path)
 
-        upgrade(self.live, self.backup, route="updater", old_reader=verify)
-        self.assertEqual(checked, [self.backup])
+        upgrade(self.live, self.backup, route="updater", backup_writer=writer,
+                old_reader=verify)
+        # Reading live V2 to capture the expected contents is also legitimate;
+        # require a separate, old-readable backup before migration, not one
+        # specific implementation's callback order or exact call count.
+        self.assertTrue(written, "supplied backup writer was not used")
+        backup_paths = {self.backup.resolve(), *written} - {self.live.resolve()}
+        self.assertTrue(backup_paths.intersection(checked),
+                        "no independent backup verification before migration")
+        self.assertEqual(read_v2(self.backup), self.original)
 
     def test_backup_failure_cannot_modify_live(self):
         def fail(source, destination):

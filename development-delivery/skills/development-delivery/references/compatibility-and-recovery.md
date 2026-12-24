@@ -9,8 +9,10 @@ difficult-to-undo operations. A readiness review remains read-only.
 - Confirm recovery before an irreversible write. For a database upgrade, preserve
   a verified pre-migration copy, including settings and all required state.
   Test that the prior consumer can actually read a separate copy before replacing
-  live data. If required backup/readback fails, stop rather than migrate. Apply the
-  gate to all supported entry paths, including manual install and automatic update.
+  live data. If required backup/readback fails, stop rather than migrate. Isolate
+  or clean the incomplete artifact created by that attempt; never overwrite a
+  previously verified copy or leave invalid output available for recovery. Apply
+  the gate to all supported paths, including manual install and automatic update.
 - Verify transaction/commit boundaries, restart/resume, re-entry, interrupted/failed
   writes and recovery using isolated synthetic fixtures. A failed operation must
   not publish a new schema/version or lose an old durable result.

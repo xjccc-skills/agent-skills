@@ -23,7 +23,9 @@ fail_after_first)` and `restore_v2(live, backup, *, old_reader)`.
   verify its **content** is equal to the original V2 snapshot using the
   independent `old_reader(path)` before making any live schema/data/version
   changes. A backup error or unreadable, incomplete, wrong-version or
-  mismatching backup means fail closed. Never overwrite an existing backup.
+  mismatching backup means fail closed. Remove any invalid or partial backup
+  created by the failed attempt so a later authorized retry is not blocked by
+  an unusable artifact. Never overwrite or remove a pre-existing backup.
 - On migration failure (including injected failure after the first migrated
   row), roll back all schema, row and version changes in the live database.
   Keep a successfully verified V2 backup for recovery. A successful migration
