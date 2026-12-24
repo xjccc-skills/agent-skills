@@ -78,6 +78,10 @@ see [Complex task evaluations](evals/complex-tasks/). The offline suite validate
 the scenario catalog and scoring protocol; model comparisons require separate
 controlled trials with evidence. CI does not call a model.
 
+[Executable task fixtures](evals/executable-tasks/) provide isolated starter
+projects and withheld regression tests for concrete failure paths. CI checks
+known starters and reference fixes, not arbitrary model submissions.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).

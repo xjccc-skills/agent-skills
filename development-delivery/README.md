@@ -37,8 +37,18 @@ for instruction maintenance or available reasoning/Persistent controls.
 
 ## Workflow and optional records
 
-Use the [English workflow](skills/development-delivery/SKILL.md) or
+Start with the concise [English workflow](skills/development-delivery/SKILL.md) or
 [Chinese workflow](skills/development-delivery/references/workflow.zh-CN.md).
+Routine reversible changes use the selected route and mandatory final gate; load
+only matching checks when risks arise:
+
+- [State and effects](skills/development-delivery/references/state-and-effects.md) — writes, retries, permission and restored state.
+- [Compatibility and recovery](skills/development-delivery/references/compatibility-and-recovery.md) — migration, versions and rollback.
+- [Visible and exported output](skills/development-delivery/references/visible-and-exported-output.md) — UI, media, multi-part save and sharing.
+- [Incident evidence](skills/development-delivery/references/incident-evidence.md) — isolate a fault without guessing.
+
+The risk routing does not remove either required final review.
+
 Use the [English record](skills/development-delivery/references/delivery-record.md)
 or [Chinese record](skills/development-delivery/references/delivery-record.zh-CN.md)
 only when a handoff or incident record helps. The workflow does not authorize

@@ -41,7 +41,7 @@ After installation, ask for the bounded change or review you want, for example:
 - `Use $clean-code and the Refactoring workflow to simplify this function in small verified steps, preserving outputs, errors, and side effects.`
 - `Use $clean-code to review this job-claiming path, including whether concurrent callers can claim the same job. Report findings without editing.`
 
-The skill loads examples, refactoring techniques, and concurrency guidance only when the task calls for them. No runtime, API key, or external service is required.
+The concise entry selects the pass and requires signal → action → proof. Load only the principle, example, refactoring or concurrency guidance that the touched contract actually requires. No runtime, API key, or external service is required.
 
 ## License
 

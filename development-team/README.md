@@ -30,8 +30,11 @@ A dependency elsewhere in the repository does not add a platform to the task.
 - A worker retry fix can use `backend-builder` alone. For other targets such as
   a CLI, use an available specialist skill or handle the task directly.
 
-Give shared code one owner and check the affected targets separately.
-These are instructions for the host agent. No background scanner is installed.
+Give shared code one owner and check the affected targets separately. For fault
+isolation, divide independent evidence boundaries and share the same safe case
+identifiers and time range; avoid duplicate requests. Load only relevant role
+guidance rather than the entire roster. These are instructions for the host
+agent. No background scanner is installed.
 
 ## Install and invoke
 

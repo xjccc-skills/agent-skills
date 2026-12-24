@@ -33,3 +33,8 @@ jobs:
         run: |
           python3 evals/complex-tasks/evaluate.py validate
           python3 -m unittest discover -s evals/complex-tasks -p 'test_*.py'
+
+      - name: Verify curated executable regression fixtures
+        run: |
+          python3 -B evals/executable-tasks/verify_fixtures.py
+          python3 -B -m unittest discover -s evals/executable-tasks -p 'test_verify_fixtures.py'

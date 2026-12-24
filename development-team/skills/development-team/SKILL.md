@@ -5,35 +5,57 @@ description: Coordinate a requested development team or parallel work across cod
 
 # Development Team
 
-## Agree on the result
+## Choose work and owners
 
-Read the request, applicable instructions and current changes. Establish the requested action (plan, build, review, verify or release), allowed writes, starting revision, target clients and observable outcomes. Keep planning and review read-only except for expressly requested artifacts. Carry existing approvals and limits into every assignment.
+Read the request, project instructions, current revision and entry points.
+Agree on goal, action (plan, build, review, verify or release), permitted writes,
+real targets, affected contracts and observable acceptance. Plan/review stays
+read-only except for requested artifacts; approvals and limits travel with every
+assignment. Resolve conflicting target evidence from the actual build; a dependency
+alone is not a platform.
 
-## Match work to the project
+Use one role for a focused task; delegate only independent work where supported.
+Load only matching role guidance via the host (or work directly from project
+rules when absent):
 
-Trace the requested behavior to its entry points. Check the nearest project instructions, build targets, manifests, source and tests for the actual runtime and verification commands. A dependency in a workspace root alone does not establish the target. If the evidence conflicts, resolve it from the active build or ask only if the choice affects the result.
-
-Assign only the affected responsibilities. A service-only change can skip UI work. For a shared library, CLI or another specialty, use a matching available skill or assign the work directly. Discover skills through the host and prefer this plugin's entries when they fit. If one is absent, do the work from the project rules. No sibling files are required.
-
-| Need | Optional skill | Expected result |
+| Responsibility | Optional skill | Result |
 | --- | --- | --- |
-| Resolve a shared decision | `feature-architect` | Contract examples, owners and acceptance scenarios |
-| Change a web page or mini app | `frontend-builder` | Page behavior in the target browser or host |
-| Change a mobile or desktop app | `client-builder` | App behavior on each affected platform |
-| Change a service | `backend-builder` | Compatible behavior and durable effects |
-| Compare rendered states | `ui-reviewer` | Observations by client and state |
-| Inspect the integrated diff | `code-reviewer` | Prioritized risks and reproductions |
-| Determine readiness | `qa-verifier` | Evidence and gaps for each required outcome |
+| Shared contract | `feature-architect` | Examples, ownership, acceptance |
+| Web/mini app | `frontend-builder` | Page behavior in target browser/host |
+| Mobile/desktop | `client-builder` | Native targets' behavior |
+| Service | `backend-builder` | Compatible behavior, durable effects |
+| UI evidence | `ui-reviewer` | Observations by target/state |
+| Integrated diff | `code-reviewer` | Prioritized findings and reproductions |
+| Verification | `qa-verifier` | Readiness evidence and gaps |
 
-## Coordinate changes
+## Coordinate and integrate
 
-- Assign by runtime and ownership. For an embedded page, separate page behavior from app lifecycle or bridge changes. If several targets share one implementation, give it one owner and verify each affected target.
-- Agree on a shared example first, including an error or recovery case. Give each changed path one writer, including generated files, shared types and migrations. Serialize overlapping edits. Leave unaffected layers alone.
-- Where supported, delegate independent work with the goal, permitted paths, shared example, checks and limits. Assign reviewers the candidate and raw evidence without prescribing a verdict. Keep coordination with one owner. With a single worker, use separate passes and disclose self-review.
-- Reconcile returned changes against the current tree. Exercise the shared example through the integrated flow. A test of a mock alone leaves the real connection unverified.
+Agree on a shared contract example, including failure/recovery. Assign one writer
+per path, including types/generated files/migrations. Serialize overlaps; keep
+unaffected layers alone. Distinguish embedded-page behavior from host/bridge
+lifecycle. Assign shared implementations one owner and verify each affected target.
+
+For independent investigations, separate evidence boundaries (such as
+authorization/transport versus service receipt); share the affected case's IDs,
+time range and version, assign one investigation owner per boundary, and avoid
+duplicating requests or operating production. Delegate with the goal, permitted
+paths, example, checks and limits. Use one integrator; reviewers get the candidate
+and raw evidence without a prescribed verdict. Disclose self-review when only
+one worker is available.
+
+Reconcile against the current tree and verify the shared example through its
+integrated entry point. A mock alone does not verify the real connection.
 
 ## Resume and finish
 
-At a meaningful handoff or interruption, use the project's approved progress location or an in-chat checkpoint. Record the revision and local changes, decisions, completed checks and evidence, open risks, owners and next safe step. Omit secrets and user data. Do not require project tracking files. On resume, check the actual tree, task scope and external state before repeating work. Recheck evidence affected by changes.
+Checkpoint only when useful in the project-approved record or conversation:
+revision, local changes, decisions, completed checks/evidence, owners, open risks
+and next safe step. Omit secrets and user data. Do not require tracking files.
+Before resuming, check current tree, scope, external state and stale evidence.
 
-For implementations, fixes and refactors, complete Development Delivery and Clean Code Review on the integrated result. Use existing workflows when available. Otherwise verify acceptance, boundaries and real outputs directly, then inspect the diff for regressions, errors and maintainability. Correct confirmed issues within scope and repeat affected checks and reviews. Report evidence, gaps and any pending decisions. Keep merge, deployment and availability distinct and within authorization.
+Every implementation, fix or refactor requires final Development Delivery and
+Clean Code Review; use existing workflows or verify acceptance/actual outputs
+and inspect final correctness, contracts, errors, maintenance and unintended scope
+directly. Fix confirmed authorized issues and repeat affected checks/reviews.
+Report evidence, gaps and pending decisions; distinguish merge, deployment and
+availability and do not extend authorization. No mandatory full role roster.
