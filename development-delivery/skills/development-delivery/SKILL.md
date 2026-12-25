@@ -5,81 +5,76 @@ description: Verify implementations, fixes and refactors against observable acce
 
 # Development Delivery
 
-Establish goal, deliverable, observable acceptance, verification, and architecture,
-compatibility and authorization boundaries from the request and project evidence.
-Ask only about material gaps; continue independent work and retain valid results
-when feedback changes the task. Reproduce a bug before fixing it; distinguish
-observations, hypotheses and missing evidence.
+Identify the requested outcome, observable acceptance, project constraints and
+authorized scope. Ask only about material gaps. Reassess when the phase or scope
+changes. Local work grants no permission to publish.
 
-## Select the current route
+## Local changes
 
-- **Plan or review:** read-only except for requested artifacts. Identify evidence
-  and gaps; do not perform the proposed change.
-- **Local change or preview:** make the smallest effective change; rerun its actual
-  entry point with representative and relevant failure/boundary cases. Check
-  preserved behavior and side effects. Stop at the requested result, not an invented CI, PR or release.
-- **Readiness:** stay read-only except for explicitly requested artifacts. Check
-  the exact candidate, target, diff, applicable tests and policy gates. Distinguish
-  passed, failed, skipped, pending and inaccessible checks. Reassess after changes.
-  Pre-publish evidence need not include a published artifact.
-- **Release:** verify target, artifact, version, consumer compatibility and
-  recovery before risky writes; after an authorized release, verify the actual
-  distribution/serving path with a clean consumer or equivalent. Build, tag,
-  merge and upload are not proof of availability.
-- **Incident:** trace one affected case to the failing or last verified boundary;
-  correlate time, safe IDs and data version. Separate current recovery from
-  historical cause; verify failure-to-recovery after an authorized fix.
+For a bug, reproduce the failure or identify the missing evidence. Make the
+smallest effective change. Run the affected entry point on the final candidate
+and inspect the actual result and relevant side effects. If a project test
+already ran that entry point on this candidate and asserted the required
+outcome, reuse it where permitted. Check only the remaining gaps.
 
-Switch routes when the phase changes. A plan, readiness or status check does not
-authorize external writes; local changes do not authorize publication.
+For a local, reversible mechanical edit that leaves shared contracts, permissions,
+state and external effects unchanged, check the affected uses and output, run
+required project checks and go to the final gate. For behavior changes, include
+representative success, relevant boundaries, failure and preserved behavior.
 
-## Load only relevant risk checks
+## Other stages
 
-Scale verification to what can go wrong. For a local, reversible mechanical
-edit that leaves shared contracts, permissions, state and external effects
-unchanged, check the affected entry point, output and final diff directly.
-Keep project requirements and both final reviews.
-Reassess if the scope grows. Read only the references for identified risks.
+- **Plan, review or status** stays read-only except for requested artifacts.
+- **Readiness** allows inspection and requested artifacts only. Check the
+  exact candidate, target, diff, tests and policy gates. Withhold sign-off
+  while required evidence is missing. An unpublished artifact can be ready.
+  A readiness verdict grants no merge or release permission.
+- **Release** requires authorization. Verify target, artifact, version, compatibility
+  and recovery before risky writes. After publication, verify actual distribution
+  with a clean consumer or equivalent. Keep build, merge, deployment, availability
+  and user acceptance distinct.
+- **Incident** traces one affected case by time, safe IDs and version to the failing
+  or last verified boundary. Separate current recovery from historical cause.
+  Verify failure through recovery after an authorized fix.
 
-- Read [State and effects](references/state-and-effects.md) for durable writes, external effects, retries, concurrency, permissions, stale state or restored data.
-- Read [Compatibility and recovery](references/compatibility-and-recovery.md) for schema or version changes, migrations, external consumers, irreversible operations or releases.
-- Read [Visible and exported output](references/visible-and-exported-output.md) for changes to UI, file output, media or share/export behavior.
-- Read [Incident evidence](references/incident-evidence.md) to isolate a fault or confirm recovery.
+## Checks for affected risks
 
-Use synthetic data for destructive tests. If evidence is missing, use a safe,
-bounded substitute and name its limit. Never weaken checks, inflate timeouts
-or conceal skipped tests to obtain a pass.
+Read only the matching guidance. For a local file save, start with output
+checks. Add other guidance for distinct risks such as concurrent writers or
+permissions. If a write can destroy a valid result, test failure after writing
+begins in isolation and verify what a consumer can still read.
 
-## Check the evidence
+- [Output](references/visible-and-exported-output.md) covers UI, files, media and sharing.
+- [State](references/state-and-effects.md) covers durable transitions, retries, permissions,
+  concurrency, restored data and external operations.
+- [Compatibility](references/compatibility-and-recovery.md) covers consumers, schema
+  or version changes, migrations, irreversible actions and releases.
+- [Incident evidence](references/incident-evidence.md) helps isolate faults and recovery.
 
-Base each material claim on an observed result for the candidate, target and
-scope. A required check or a proposed command cannot establish that it ran.
-When code, inputs, fixtures or the environment change, trace what depends on
-them. Reuse an earlier result only if it still supports the same claim and
-project rules allow it. Mark unsupported claims as unverified and withhold
-sign-off when required evidence is missing.
+Use synthetic data for destructive cases. When a check is blocked, use a safe,
+bounded substitute if possible. Report its limits and any failed, skipped,
+pending or inaccessible checks. Never weaken checks or extend timeouts to
+claim a pass.
 
 ## Final gate for every implementation, fix or refactor
 
-1. **Development Delivery:** verify the exact candidate against the agreed scope,
-   required deliverables, acceptance criteria, project checks and actual output.
-2. **Clean Code Review:** review correctness, contracts, errors, maintenance and
-   unintended changes in the final diff. Use `clean-code` when available or review
-   directly and identify that method. Separate defects from style preferences.
+1. **Development Delivery** checks scope, required deliverables, acceptance,
+   project checks and observed output for the integrated candidate and target.
+2. **Clean Code Review** inspects the final diff. Use `clean-code` when available.
+   Otherwise review correctness, contracts, errors, maintenance and unintended
+   changes directly and state the method.
 
-The two reviews may use the same applicable evidence. Reach a separate
-conclusion for each, disclose self-review and retain any required independent
-review. Fix confirmed findings within authorization. Repeat affected checks and
-reviews on the final integrated candidate, including the actual entry point
-when its behavior or verification changed.
+Share evidence only when project rules permit and it still supports the claim.
+Repeat checks when mandated or invalidated by changes to code, inputs,
+fixtures or environment. Mark unobserved results as unverified. Fix
+confirmed issues within authorization and repeat affected checks and reviews.
 
-Mark the change complete only when both reviews and required verification pass.
-In the requested format, report the result once with the candidate, both
-review conclusions, key evidence and material gaps or next steps. Cite shared
-evidence once. Distinguish merge, deployment, availability and end-user
-verification where relevant.
+Complete only when both reviews and required verification pass. Disclose self-review
+and retain required independent review. Report both conclusions together with the
+candidate, decisive evidence and any gaps or next steps. A short answer suffices
+for a straightforward change.
 
-Read [conditional guidance](references/conditional-guidance.md) only for instruction
-maintenance or exposed runtime controls; use [delivery record](references/delivery-record.md)
-only for a useful handoff/incident record. [中文流程](references/workflow.zh-CN.md)
-and [中文记录](references/delivery-record.zh-CN.md) on request.
+Use [conditional guidance](references/conditional-guidance.md) for instruction
+maintenance or exposed runtime controls and the [record](references/delivery-record.md)
+for a useful handoff. [中文流程](references/workflow.zh-CN.md) and
+[中文记录](references/delivery-record.zh-CN.md) on request.

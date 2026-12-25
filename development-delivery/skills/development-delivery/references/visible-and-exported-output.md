@@ -13,10 +13,17 @@ contract changes. Verify the actual entry point, not only renderer unit tests.
 - For multiple output parts, check every intended item, content boundaries/order,
   stable numbering, unique filenames and byte/content validity. Preserve prior
   supported one-part output and previews where the contract requires them.
-- Inject a partial save/transfer failure. Preserve the successfully saved parts
-  and usable preview; on retry write only the missing parts, with original
-  identities or receipts. Cancel/replace cleans stale or failed temporary data
-  without deleting delivered output or silently switching the requested format.
+- For a single result that must be replaced atomically, exercise interrupted
+  writes with isolated data. Check that consumers retain the previous result or
+  see no new result on a first failure. Verify cleanup and successful recovery.
+  Prefer a regression test that checks the final state even if the implementation
+  changes. Invalid input rejected before writing cannot establish this guarantee.
+- For resumable multi-part delivery, inject a partial transfer failure. Preserve
+  delivered parts and usable previews. Retry only missing parts with their
+  original identities or receipts.
+- On cancellation or replacement, verify that stale or failed temporary data
+  is cleared, late work cannot overwrite the new result, and delivered output
+  and the requested format remain intact.
 - Check platform-specific handoff (save/share/download), unavailable capability
   and honest error/fallback behavior. A rendered preview is not verified
   destination availability.
