@@ -22,7 +22,10 @@ established contracts.
 - **Review:** inspect and report concrete risks by impact; do not edit unless
   authorized. Separate correctness from maintenance or style suggestions.
 
-Read project instructions, callers, tests and contracts. For each finding use
+Read project instructions, callers, tests and contracts. For changes to shared
+abstractions, their use, or cross-module boundaries, identify applicable
+repository-level contracts and checks enforcing them, even outside the diff,
+before claiming compatibility. For each finding use
 **signal → action → proof**: identify a specific cost/failure, choose the smallest
 in-scope improvement (or recommendation), and verify it against relevant evidence.
 Preserve behavior, errors, side effects and order, performance constraints, public
