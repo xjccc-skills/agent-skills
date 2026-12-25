@@ -106,6 +106,11 @@ record separate blinded comparisons of Clean Code, Development Delivery and
 Development Team, measured resource use, positive and negative results, and
 limitations. These pilots are not formal or pooled effectiveness claims.
 
+[Evidence-first lightweight pilot](evals/evidence-first-pilot/README.md) contains
+non-installable CC/DD trial guidance and a separate executable delivery fixture.
+Its initial [quality smoke](evals/evidence-first-pilot/SMOKE.md) is exploratory,
+not measured token evidence; production skills and prior studies remain unchanged.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).

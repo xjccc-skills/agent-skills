@@ -54,3 +54,8 @@ jobs:
 
       - name: Verify versioned V5.1 review intake regressions
         run: python3 -B -m unittest discover -s evals/workflow-v5.1 -p 'test_*.py'
+
+      - name: Verify evidence-first pilot starter and evaluator regressions
+        run: |
+          (cd evals/evidence-first-pilot/starter && python3 -B -m unittest discover -s tests -p 'test_*.py')
+          python3 -B -m unittest discover -s evals/evidence-first-pilot/evaluator -p 'test_*.py'
