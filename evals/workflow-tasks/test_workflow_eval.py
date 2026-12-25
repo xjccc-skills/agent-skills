@@ -149,15 +149,44 @@ class WorkflowTests(unittest.TestCase):
         lineage["observation"]["exit_code"] = 0
         lineage["observation"]["wall_seconds"] = 30
         record.write_text(json.dumps(lineage))
-        trace = study/"receipts"/trial["trial_id"]/"trace.jsonl"
-        report = wf.collect_followup(record, trace)
+        original_trace = study/"receipts"/trial["trial_id"]/"trace.jsonl"
+        with self.assertRaisesRegex(ValueError,"reused solver"):
+            wf.collect_followup(record, original_trace, study, mapping, packet, workspace)
+        trace = self.root/"followup.jsonl"
+        trace.write_text(original_trace.read_text().replace(trial["trial_id"], "new-thread"))
+        def collect():
+            return wf.collect_followup(record, trace, study, mapping, packet, workspace)
+        report = collect()
         self.assertEqual(report["source_artifact_sha256"], lineage["source_artifact_sha256"])
         self.assertIn("metrics", report)
+        self.assertFalse(report["submitted_grade_complete"])
         self.assertNotIn("arm", report)
+        data = wf.fixtures(wf.ROOT,"room-transfer")
+        public = wf._tests(data,"starter/test_public.py")
+        hidden = wf._tests(data,"reviewer/test_hidden.py") | wf._tests(data,"reviewer/test_change.py")
+        lineage["observation"]["quality"] = {"passed":len(public|hidden),"total":len(public|hidden),
+            "serious_errors":0,"evidence":"synthetic"}
+        lineage["stage"].update(artifact_sha256=report["current_artifact_sha256"],
+            test_outcomes={name:"pass" for name in public|hidden},public_passed=len(public),public_total=len(public),
+            hidden_passed=len(hidden),hidden_total=len(hidden),serious_failed_names=[],grade_evidence="synthetic")
+        record.write_text(json.dumps(lineage))
+        self.assertTrue(collect()["submitted_grade_complete"])
+        failed = next(iter(public))
+        lineage["stage"]["test_outcomes"][failed] = "fail"
+        record.write_text(json.dumps(lineage))
+        with self.assertRaisesRegex(ValueError, "totals"):
+            collect()
+        lineage["stage"]["public_passed"] -= 1
+        lineage["observation"]["quality"]["passed"] -= 1
+        record.write_text(json.dumps(lineage))
+        self.assertFalse(collect()["submitted_grade_complete"])
+        (workspace/"api.py").write_text("changed")
+        with self.assertRaisesRegex(ValueError,"artifact changed|artifact mismatch"):
+            collect()
         lineage["host"] = "non-codex"
         record.write_text(json.dumps(lineage))
         with self.assertRaisesRegex(ValueError, "Invalid lineage"):
-            wf.collect_followup(record, trace)
+            collect()
         path = self.root/"coordinator.zip"
         wf.pack(study,wf.ROOT,blind,mapping,path)
         with zipfile.ZipFile(path) as archive:
@@ -165,6 +194,23 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("mapping.private.json", names)
             self.assertIn("results.json", names)
             self.assertFalse(any("trace.jsonl" in n or ".agents" in n for n in names))
+        rubric = self.load(wf.ROOT/"blind-rubric.json")["example_template"]
+        score = dict(rubric, blind_id=packet.name, artifact_sha256=self.load(packet/"artifact.json")["artifact_sha256"],
+                     reviewer_id="R1")
+        score["scores"]["contract"] = 2
+        scores = self.root/"scores.json"
+        scores.write_text(json.dumps([score]))
+        with self.assertRaisesRegex(ValueError,"concrete evidence"):
+            wf.pack(study,wf.ROOT,blind,mapping,self.root/"no-evidence.zip",scores)
+        score["evidence"]["contract"] = {"path":"api.py","evidence":"synthetic observation"}
+        scores.write_text(json.dumps([score]))
+        scored = self.root/"scored.zip"
+        wf.pack(study,wf.ROOT,blind,mapping,scored,scores)
+        with zipfile.ZipFile(scored) as archive:
+            coverage = json.loads(archive.read("blind-review-coverage.json"))[packet.name]
+        self.assertEqual(coverage["reviewer_count"],1)
+        self.assertFalse(coverage["two_reviewers_present"])
+        self.assertEqual(coverage["dimension_coverage"]["contract"],1)
         (packet/"api.py").write_text("changed")
         with self.assertRaisesRegex(ValueError,"Blind packet changed"):
             wf.followup(packet,wf.ROOT,self.root/"changed","maintain")
@@ -213,6 +259,14 @@ class WorkflowTests(unittest.TestCase):
         result=wf.aggregate(study,wf.ROOT)
         # This tests rubric bookkeeping only: it is NOT a real candidate grade.
         self.assertEqual(result["workflow_v3"]["per_arm"][arm]["verified_usable_within_budget"],1)
+        self.assertEqual(result["workflow_v3"]["verified_same_quality_within_budget"]["room-transfer"]["matched_triples"],0)
+        for t in self.load(study/"plan.json")["trials"][1:]:
+            self.observe(study,t,quality)
+            stage["artifact_sha256"] = wf.bundle_digest(wf.candidate_files(study/"workspaces"/t["trial_id"],base,"solve"))
+            wf.write_json(study/"receipts"/t["trial_id"]/"stage.json",stage)
+        comparable = wf.aggregate(study,wf.ROOT)["workflow_v3"]["verified_same_quality_within_budget"]["room-transfer"]
+        self.assertEqual(comparable["matched_triples"],1)
+        self.assertEqual(comparable["measured"]["cost_usd"]["observed_triples"],0)
         (work/"api.py").write_text("altered candidate")
         with self.assertRaisesRegex(ValueError,"artifact changed"):
             wf.aggregate(study,wf.ROOT)

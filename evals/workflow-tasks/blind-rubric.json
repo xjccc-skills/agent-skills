@@ -1,20 +1,61 @@
 {
   "schema_version": 1,
-  "scoring": "Two independent reviewers blind to arm, model, order and usage. Each dimension scored 0..4: 0 broken or no evidence; 1 material defect; 2 meets basic contract with concrete concern; 3 sound with small improvement; 4 sound with specific supporting evidence. Unknown is null, not zero. Keep severity findings separate.",
+  "scoring": "Two independent reviewers blind to arm, model, order and usage. Each dimension scored 0..4: 0 demonstrated broken behavior; 1 material defect; 2 meets basic contract with concrete concern; 3 sound with small improvement; 4 sound with specific supporting evidence. Missing evidence/unknown is null, not zero. Keep severity findings separate.",
   "dimensions": [
-    {"id":"contract","definition":"Public API, input validation, compatibility, stable error semantics and observable behavior."},
-    {"id":"state-effects","definition":"Atomicity, identity/privacy scope, concurrency fences, retries, mutation isolation, preserved side effects."},
-    {"id":"architecture","definition":"Layer ownership, cohesive modules, no unnecessary duplication or temporal coupling, appropriate dependencies."},
-    {"id":"clarity","definition":"Meaningful names and types, readable focused functions, comments justify contracts rather than syntax."},
-    {"id":"regression-evidence","definition":"Focused, reliable tests with concrete negative paths and truthful verification boundaries."},
-    {"id":"maintainability","definition":"Small scoped edits, understandable extension seams and no unrelated rewrites. Assess follow-up performance separately."}
+    {
+      "id": "contract",
+      "definition": "Public API, input validation, compatibility, stable error semantics and observable behavior."
+    },
+    {
+      "id": "state-effects",
+      "definition": "Atomicity, identity/privacy scope, concurrency fences, retries, mutation isolation, preserved side effects."
+    },
+    {
+      "id": "architecture",
+      "definition": "Layer ownership, cohesive modules, no unnecessary duplication or temporal coupling, appropriate dependencies."
+    },
+    {
+      "id": "clarity",
+      "definition": "Meaningful names and types, readable focused functions, comments justify contracts rather than syntax."
+    },
+    {
+      "id": "regression-evidence",
+      "definition": "Focused, reliable tests with concrete negative paths and truthful verification boundaries."
+    },
+    {
+      "id": "maintainability",
+      "definition": "Small scoped edits, understandable extension seams and no unrelated rewrites. Assess follow-up performance separately."
+    }
   ],
-  "rules": ["Do not reward answer length, low LOC, excessive helpers or unverified claims.",
+  "rules": [
+    "Do not reward answer length, low LOC, excessive helpers or unverified claims.",
     "Review source before running any submitted code. Fixed hidden tests run only in separately confined reviewer environment.",
     "Record specific evidence/location and severity for each actionable defect. Missing evidence is unverified.",
     "Lock both original scores independently before adjudication or revealing allocation. Report disagreements separately.",
-    "Do not replace an unavailable or failed review with a successful one; preserve unknown and reason."],
-  "example_template": {"blind_id":null,"artifact_sha256":null,"reviewer_id":null,
-    "scores":{"contract":null,"state-effects":null,"architecture":null,"clarity":null,"regression-evidence":null,"maintainability":null},
-    "findings":[],"evidence":null,"limitations":null}
+    "Do not replace an unavailable or failed review with a successful one; preserve unknown and reason.",
+    "Every scored dimension requires separate {path, evidence}; use null for unknown. Each finding is {severity, path, evidence, recommendation}; missing reviewers are explicitly reported."
+  ],
+  "example_template": {
+    "blind_id": null,
+    "artifact_sha256": null,
+    "reviewer_id": null,
+    "scores": {
+      "contract": null,
+      "state-effects": null,
+      "architecture": null,
+      "clarity": null,
+      "regression-evidence": null,
+      "maintainability": null
+    },
+    "findings": [],
+    "evidence": {
+      "contract": null,
+      "state-effects": null,
+      "architecture": null,
+      "clarity": null,
+      "regression-evidence": null,
+      "maintainability": null
+    },
+    "limitations": null
+  }
 }

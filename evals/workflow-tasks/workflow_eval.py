@@ -20,7 +20,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "executable-tasks"))
 from prepare_three_arm import (ARMS, SKILL_ROOTS, bundle_digest, commit, digest, git,
                                observation_template, skill_bundle, write_files, write_json)
-from codex_telemetry import (collect_all, eligible, markdown, parse_trace, run_metrics, run_status,
+from codex_telemetry import (collect_all, eligible, markdown, parse_trace, run_metrics, run_status, triple_metrics,
                              validate_observation, validate_plan)
 
 ROOT = Path(__file__).resolve().parent
@@ -244,14 +244,14 @@ def open_study(study, root):
     return plan, manifest
 
 
-def candidate_files(work, base, role):
+def candidate_files(work, base, role, paired=False):
     if not work.is_dir() or work.is_symlink():
         raise ValueError("Candidate workspace missing or unsafe")
     fixed = (*PUBLIC, "TASK.txt", *(("CHANGE.md",) if role == "maintain" else ()),
-             *(("CANDIDATE.diff",) if role == "review" else ()))
+             *(("CANDIDATE.diff",) if role == "review" and not paired else ()))
     for name in fixed:
         observed = regular_bytes(work, name)
-        expected = (PROMPTS[role] + COMMON).encode() if name == "TASK.txt" else base[name]
+        expected = (paired_prompt(role) if paired else (PROMPTS[role] + COMMON).encode()) if name == "TASK.txt" else base[name]
         if observed != expected:
             raise ValueError(f"Protected input changed: {name}")
     expected = (*SOURCE, *CANDIDATE_EXTRA, *(("REVIEW.json",) if role == "review" else ()))
@@ -267,7 +267,7 @@ def candidate_files(work, base, role):
     if not all(name in files for name in SOURCE):
         raise ValueError("Missing source file")
     if role == "review":
-        if any(files[name] != base[name] for name in SOURCE) or "test_regression.py" in files:
+        if any(files[name] != base[name] for name in SOURCE) or files.get("test_regression.py") != base.get("test_regression.py"):
             raise ValueError("Review participant changed source/tests")
         if "REVIEW.json" not in files:
             raise ValueError("Review output missing")
@@ -341,6 +341,15 @@ def blind(study, root, output, mapping):
     return sum(row["blind_id"] is not None for row in index)
 
 
+def paired_prompt(role):
+    if role == "review":
+        return (PROMPTS["review"].replace(
+            "The project is a fixed review candidate; CANDIDATE.diff contains the same proposed new modules in every arm. ",
+            "This is an anonymous submitted implementation, not a seeded candidate. ")
+            + COMMON).encode()
+    return (PROMPTS["maintain"].replace("known-good baseline", "anonymous submitted baseline") + COMMON).encode()
+
+
 def followup(packet, root, output, role, record=None):
     if packet.is_symlink() or not packet.is_dir() or (packet.parent / "PREPARING").exists():
         raise ValueError("Unsafe or incomplete blind packet")
@@ -356,10 +365,7 @@ def followup(packet, root, output, role, record=None):
         raise ValueError("Blind packet changed")
     data = fixtures(root, artifact["case"])
     base = {k: data["starter/" + k] for k in PUBLIC}
-    prompt = ("Blind code review of the supplied implementation against README.md. Identify "
-              "specific correctness, regression, maintainability and test risks; no edits. "
-              "Use concrete file locations and separate observed from predicted failures. "
-              if role == "review" else PROMPTS["maintain"])
+    prompt = paired_prompt(role)
     # No assessed treatment or source-trial ID, original guide or solver prompt is copied.
     # A previous solver-added regression test is part of the handed-off source.
     if role == "maintain":
@@ -368,12 +374,12 @@ def followup(packet, root, output, role, record=None):
     if record is not None:
         record = exact_new(record, packet.parent, root, output)
     output.mkdir()
-    write_files(output, {**base, **files, "TASK.txt": (prompt + COMMON).encode()})
+    write_files(output, {**base, **files, "TASK.txt": prompt})
     if record is not None:
         write_json(record, {
             "blind_id": artifact["blind_id"], "case": artifact["case"], "phase": role,
             "source_artifact_sha256": artifact["artifact_sha256"],
-            "prompt_sha256": digest((prompt + COMMON).encode()),
+            "prompt_sha256": digest(prompt),
             "input_bundle_sha256": bundle_digest({**base, **files}),
             "fixed_treatment": "no-tested-skills; verify actual loading separately",
             "host": None, "model": None, "reasoning": None, "budget": None,
@@ -382,7 +388,7 @@ def followup(packet, root, output, role, record=None):
     return artifact["artifact_sha256"]
 
 
-def collect_followup(record, trace):
+def collect_followup(record, trace, study, mapping_file, packet, workspace, root=ROOT):
     """Parse an independently captured follow-up receipt, without arm reveal."""
     lineage = json.loads(regular_bytes(record.parent, record.name))
     expected = {"blind_id", "case", "phase", "source_artifact_sha256", "prompt_sha256",
@@ -398,18 +404,80 @@ def collect_followup(record, trace):
             or not lineage["host"].lower().startswith("codex")):
         raise ValueError("Invalid lineage/host/model controls; unknown actual proof remains unverified")
     validate_observation(lineage["observation"])
-    stage = lineage["stage"]
-    if not isinstance(stage, dict) or set(stage) != set(stage_template()):
-        raise ValueError("Invalid follow-up evidence fields")
-    if stage["artifact_sha256"] is not None and not _hash(stage["artifact_sha256"]):
-        raise ValueError("Invalid follow-up artifact hash")
-    for key in ("unattributed_usage","external_usage"):
-        _usage(stage[key])
+    plan, manifest = open_study(study, root)
+    mapping = json.loads(regular_bytes(mapping_file.parent, mapping_file.name))
+    if (manifest["phase"] != "solve" or mapping["study_id"] != manifest["study_id"]
+            or mapping["plan_sha256"] != manifest["plan_sha256"]):
+        raise ValueError("Source mapping does not belong to frozen solver study")
+    entries = [e for e in mapping["entries"] if e["blind_id"] == lineage["blind_id"]]
+    if len(entries) != 1 or packet.name != lineage["blind_id"]:
+        raise ValueError("Missing or duplicate source mapping")
+    entry = entries[0]
+    trial = next((t for t in plan["trials"] if t["trial_id"] == entry["trial_id"]), None)
+    if trial is None or trial["task_id"] != lineage["case"]:
+        raise ValueError("Source trial mismatch")
+    data = fixtures(root, lineage["case"])
+    base = base_files(data, "solve")
+    source = candidate_files(study / "workspaces" / entry["trial_id"], base, "solve")
+    expected_artifact = {"blind_id": lineage["blind_id"], "case": lineage["case"], "phase": "solve",
+                         "artifact_sha256": bundle_digest(source),
+                         "file_sha256": {name:digest(raw) for name,raw in source.items()}}
+    if (json.loads(regular_bytes(packet, "artifact.json")) != expected_artifact
+            or lineage["source_artifact_sha256"] != expected_artifact["artifact_sha256"]
+            or entry["artifact_sha256"] != expected_artifact["artifact_sha256"]
+            or any(regular_bytes(packet, name) != raw for name,raw in source.items())
+            or any(regular_bytes(packet, name) != base[name] for name in PUBLIC)
+            or regular_bytes(packet, "changes.diff") != patch_text(base, source)):
+        raise ValueError("Frozen source artifact changed")
+    origin = parse_trace(regular_bytes(study, f"receipts/{entry['trial_id']}/trace.jsonl"))
     receipt = parse_trace(regular_bytes(trace.parent, trace.name))
+    # Also reject reuse of any other observed solver trace in the study.
+    for t in plan["trials"]:
+        path = study/"receipts"/t["trial_id"]/"trace.jsonl"
+        if path.exists():
+            previous = parse_trace(regular_bytes(path.parent,path.name))
+            if previous["sha256"] == receipt["sha256"] or set(previous["thread_ids"]) & set(receipt["thread_ids"]):
+                raise ValueError("Follow-up reused solver trace or session")
+    role = lineage["phase"]
+    inputs = {**{name:base[name] for name in PUBLIC}, **source}
+    if role == "maintain":
+        inputs["CHANGE.md"] = data["reviewer/CHANGE.md"]
+    if (lineage["input_bundle_sha256"] != bundle_digest(inputs)
+            or lineage["prompt_sha256"] != digest(paired_prompt(role))):
+        raise ValueError("Frozen follow-up inputs or prompt changed")
+    stage = lineage["stage"]
+    result_hash = None
+    artifact_issue = None
+    try:
+        result_hash = bundle_digest(candidate_files(workspace, inputs, role, paired=True))
+    except (OSError,ValueError) as error:
+        artifact_issue = str(error)
+    quality = lineage["observation"]["quality"]
+    if role == "maintain":
+        grades_verified = validate_stage(stage, data, json.loads(regular_bytes(root,"reviewer-hard-gates.json")),
+                                         lineage["case"], role, quality, result_hash)
+    else:
+        # Seeded candidate keys do not grade arbitrary source review findings.
+        if (set(stage) != set(stage_template()) or quality is not None
+                or any(stage[k] is not None for k in ("test_outcomes","serious_failed_names","public_passed",
+                    "public_total","hidden_passed","hidden_total","reviewer_findings","reviewer_rubric_sha256",
+                    "reviewer_false_positives"))):
+            raise ValueError("Arbitrary paired review requires independently adjudicated qualitative findings, not fixed scores")
+        for key in ("unattributed_usage","external_usage"):
+            _usage(stage[key])
+        grades_verified = False
+    if stage["artifact_sha256"] is not None and stage["artifact_sha256"] != result_hash:
+        raise ValueError("Follow-up graded artifact mismatch")
     status = run_status(lineage["observation"], receipt)
+    controls = all(lineage["observation"][k]["state"]=="verified" for k in
+                   ("controls_evidence","inventory_evidence","load_evidence"))
     return {**lineage, "status":status, "trace":receipt,
+            "source_trace_sha256":origin["sha256"], "current_artifact_sha256":result_hash,
+            "artifact_issue":artifact_issue, "submitted_grade_complete":grades_verified,
+            "evidence_complete_within_declared_controls": bool(grades_verified and controls and status=="completed"
+                and len(origin["thread_ids"])==1 and not origin["errors"]),
             "metrics":run_metrics(lineage["observation"], receipt, status),
-            "claim_scope":"Fixed-treatment paired follow-up; no arm revealed; receipt parsed, quality requires independent review."}
+            "claim_scope":"Fixed-treatment paired follow-up; source/final bytes and submitted grades checked, not independent test execution, actual load or billing. Arbitrary reviewer quality remains descriptive."}
 
 
 def check_studies(studies, root):
@@ -582,9 +650,19 @@ def aggregate(study, root):
         else:
             values = None
         stages.append({"trial_id": tid, "stage": values, "verified_usable_artifact": tid in verified})
+    _, blocks = validate_plan(plan)
+    by_case = {case: [] for case in manifest["cases"]}
+    for (case, repeat), block in blocks.items():
+        if all(tid in verified and tid in records and eligible(records[tid])
+               and records[tid]["metrics"]["wall_seconds"] is not None
+               and records[tid]["metrics"]["wall_seconds"] <= manifest["budget_seconds_per_trial"]
+               for tid in block.values()):
+            by_case[case].append({arm:records[tid] for arm,tid in block.items()})
+    same_quality = {case:{"matched_triples":len(items),"measured":triple_metrics(items)}
+                    for case,items in by_case.items()}
     result["workflow_v3"] = {
         "study_id": manifest["study_id"], "phase": manifest["phase"], "plan_sha256": manifest["plan_sha256"],
-        "stage_records": stages,
+        "stage_records": stages, "verified_same_quality_within_budget": same_quality,
         "per_arm": {arm: {
             "planned": len([row for row in plan["trials"] if row["arm"] == arm]),
             "verified_usable": sum(1 for row in result["trial_records"]
@@ -619,7 +697,7 @@ def aggregate(study, root):
 
 
 def rendered(report):
-    text = markdown(report)
+    text = markdown(report).replace("# Three-arm Codex trial report", "# Process telemetry (control-eligible only; NOT evidence-complete equal-quality cost)")
     stage = report["workflow_v3"]
     lines = ["", "## Workflow v3 evidence coverage",
              f"Study: {stage['study_id']}, phase: {stage['phase']}",
@@ -628,6 +706,17 @@ def rendered(report):
              "|---|" + "---:|" * len(stage["per_arm"]["none"])]
     for arm, metrics in stage["per_arm"].items():
         lines.append("| " + arm + " | " + " | ".join(str(v) for v in metrics.values()) + " |")
+    lines += ["", "## Verified same-quality within-budget matched triples",
+              "Requires all arms complete, same frozen full grade, evidence tied to current artifact, and within budget."]
+    for case, item in stage["verified_same_quality_within_budget"].items():
+        lines.append(f"### {case} — {item['matched_triples']} complete triples")
+        if not item["matched_triples"]:
+            lines.append("Insufficient evidence; no equal-quality cost comparison.")
+            continue
+        lines += ["| Metric | Matched triples | None mean | Full mean | Lean mean |", "|---|---:|---:|---:|---:|"]
+        for key,metric in item["measured"].items():
+            lines.append(f"| {key} | {metric['observed_triples']} | " + " | ".join(
+                "unknown" if metric["means"][arm] is None else f"{metric['means'][arm]:.4g}" for arm in ARMS) + " |")
     return text.rstrip() + "\n" + "\n".join(lines) + "\n"
 
 
@@ -692,11 +781,12 @@ def pack(study, root, blind_root, mapping_file, output, scores=None):
         for filename in [*contents, *[k for k in base if k not in SOURCE], "changes.diff", "artifact.json"]:
             payload["blind/" + name + "/" + filename] = regular_bytes(packet, filename)
         artifacts[name] = entry["artifact_sha256"]
+    rubric = json.loads(regular_bytes(root, "blind-rubric.json"))
+    dimensions = {d["id"] for d in rubric["dimensions"]}
+    reviews = {bid: [] for bid in artifacts}
     if scores is not None:
         raw = regular_bytes(scores.parent, scores.name)
         rows = json.loads(raw)
-        rubric = json.loads(regular_bytes(root, "blind-rubric.json"))
-        dimensions = {d["id"] for d in rubric["dimensions"]}
         if not isinstance(rows, list):
             raise ValueError("Blind scores must be a list")
         seen = set()
@@ -709,14 +799,34 @@ def pack(study, root, blind_root, mapping_file, output, scores=None):
                     or (bid, reviewer) in seen):
                 raise ValueError("Blind score identity mismatch or reused reviewer")
             seen.add((bid, reviewer))
-            values = row["scores"]
+            values, evidence = row["scores"], row["evidence"]
             if not isinstance(values, dict) or set(values) != dimensions or any(
                     v is not None and (not _natural(v) or v > 4) for v in values.values()):
                 raise ValueError("Invalid blind score")
-            if not isinstance(row["findings"], list) or not all(
-                    value is None or isinstance(value, str) for value in (row["evidence"], row["limitations"])):
-                raise ValueError("Invalid blind score evidence")
+            paths = set(json.loads(payload["blind/"+bid+"/artifact.json"])["file_sha256"]) | set(PUBLIC) | {"CHANGE.md","changes.diff","CANDIDATE.diff"}
+            def specific(item):
+                return (isinstance(item, dict) and item.get("path") in paths
+                        and isinstance(item.get("evidence"),str) and bool(item["evidence"].strip()))
+            if (not isinstance(evidence,dict) or set(evidence)!=dimensions
+                    or any((evidence[k] is not None if values[k] is None else
+                            not specific(evidence[k]) or set(evidence[k])!={"path","evidence"})
+                           for k in dimensions)):
+                raise ValueError("Every scored dimension requires concrete evidence; unknown must be null")
+            if (not isinstance(row["findings"], list) or any(
+                    not specific(f) or set(f)!={"severity","path","evidence","recommendation"}
+                    or f["severity"] not in ("major","minor") or not isinstance(f["recommendation"],str)
+                    or not f["recommendation"].strip() for f in row["findings"])
+                    or not (row["limitations"] is None or isinstance(row["limitations"],str))):
+                raise ValueError("Invalid blind score finding evidence")
+            reviews[bid].append(row)
         payload["blind-scores.json"] = raw
+    coverage = {bid:{"reviewer_count":len(rows),"two_reviewers_present":len(rows)>=2,
+                    "dimension_coverage":{k:sum(r["scores"][k] is not None for r in rows) for k in sorted(dimensions)},
+                    "disagreements":{k:sorted({r["scores"][k] for r in rows if r["scores"][k] is not None})
+                                     for k in sorted(dimensions)
+                                     if len({r["scores"][k] for r in rows if r["scores"][k] is not None})>1}}
+                for bid,rows in reviews.items()}
+    payload["blind-review-coverage.json"] = json.dumps(coverage,indent=2).encode()
     # Validation must complete before creating a user-visible output archive.
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for filename, raw in payload.items():
@@ -758,6 +868,9 @@ def main():
     paired_collect = subs.add_parser("collect-followup")
     paired_collect.add_argument("record", type=Path)
     paired_collect.add_argument("trace", type=Path)
+    for name in ("study","mapping","packet","workspace"):
+        paired_collect.add_argument("--"+name, type=Path, required=True)
+    paired_collect.add_argument("--fixtures", type=Path, default=ROOT)
     cross = subs.add_parser("check-studies")
     cross.add_argument("studies", nargs="+", type=Path)
     cross.add_argument("--fixtures", type=Path, default=ROOT)
@@ -783,7 +896,7 @@ def main():
         elif args.action == "followup":
             print(f"Prepared fixed-treatment follow-up of artifact {followup(args.packet, args.fixtures, args.output, args.role, args.record)}.")
         elif args.action == "collect-followup":
-            print(json.dumps(collect_followup(args.record,args.trace), indent=2, ensure_ascii=False))
+            print(json.dumps(collect_followup(args.record,args.trace,args.study,args.mapping,args.packet,args.workspace,args.fixtures), indent=2, ensure_ascii=False))
         elif args.action == "check-studies":
             print(f"{check_studies(args.studies, args.fixtures)} unique planned trials; no pooled model results.")
         elif args.action == "collect":

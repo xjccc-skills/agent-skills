@@ -145,7 +145,7 @@ unified diff、完整源码文件哈希。不含技能/模型/arm/顺序/usage�
 按该 rubric 六维0–4分、具体文件/证据、严重问题、未知/限制，独立锁定两份原始评分
 并记录冲突；分数不能代替固定功能验收、也不能按代码行数给分。缺席评审保留 null。
 `blind-scores.json` 为两人分开录入的模板数组（rubric 中 example_template），
-每条绑定 blind_id + artifact_sha256，reviewer_id 使用匿名固定 ID；只在独立评分锁定后
+每条绑定 blind_id + artifact_sha256，reviewer_id 使用匿名固定 ID。每个非 null 维度必须有各自的 {path,evidence}，0仅明确已证缺陷；未知写 null。findings 结构为 {severity,path,evidence,recommendation}，缺少独立评分保留并输出维度覆盖/评审人数/分歧。只在独立评分锁定后
 揭盲。评审者不接触臂映射或模型利用率。
 
 独立代码审查完成后，只把冻结审查通过的源码拷入一个**新受限、断网、无凭据**的
@@ -197,6 +197,8 @@ python3 -B evals/workflow-tasks/workflow_eval.py followup "../workflow-v3-blind/
 ```sh
 python3 -B evals/workflow-tasks/workflow_eval.py collect-followup \
   "../workflow-v3-lineage-$BLIND_ID.json" '<独立 follow-up raw trace.jsonl>' \
+  --study "$STUDY" --mapping ../workflow-v3-mapping.private.json \
+  --packet "../workflow-v3-blind/$BLIND_ID" --workspace "../workflow-v3-maintain-$BLIND_ID" \
   > "../workflow-v3-followup-result-$BLIND_ID.json"
 ```
 
@@ -205,7 +207,7 @@ python3 -B evals/workflow-tasks/workflow_eval.py collect-followup \
 stage 模板的 external_usage/unattributed_usage 是可选的证据对象：
 `input_tokens, cached_input_tokens, output_tokens, reasoning_output_tokens, visible_tool_items, wall_seconds, cost_usd, evidence`；
 任何无法计量部分为 null，不重复加缓存和推理 token、不把部分已观测用量当总花费。
-独立 followup 的录入是描述性阶段回执，不能直接加入原 v1 单次 solver 汇总；
+独立 followup 需绑定冻结原计划、私有 mapping、源盲包、最终工作区与独立回执；核对原源码、CHANGE、命名测试结果/严重门槛及最终 artifact hash，并拒绝本 solver study 中任何会话或 trace 重用。失败/缺失证据不算完整交付；不同 followup/跨 study 会话仍须协调者核验。任意匿名源码 reviewer 仅描述性独立裁决，不适用固定 seeded-review key。不能直接加入原 v1 单次 solver 汇总；
 用用户私有 mapping 在两人盲评锁定后关联，并先检查各阶段原始会话 ID、模型/档位一致性、
 实际控制加载证据与完整工作量。不能归属的中断用量专列，不能算0。
 多模型/角色比对只可在同 model/effort/phase、同病例和重复编号、相同可用质量的匹配块进行。
@@ -235,7 +237,7 @@ results.json/md（重解析实际原始 CLI 回执，但不自动写入 raw 日�
 
 结果包括每臂 planned、全部评分满分（不等于可靠暴露）、证据齐全可用及其预算内交付、
 已评分未交付、未知评分、过程退出失败/超时、未核验控制、缺失回执、可观测 token/账单覆盖，
-以及配对的每项使用量。配对只含相同任务且三臂实际证据核验完整的块；质量不同或
+以及配对的每项使用量。旧版控制合格表仅过程描述；独立严格表仅纳入同题全分、全部阶段证据与当前代码匹配、预算内的三臂，按每种指标独立匹配，账单未知则 unknown；0 可用匹配块时明确不足。质量不同或
 关键门槛未齐的块不能称等质量省钱。固定角色的单轮计量仍不包含额外 reviewer/repair；
 另报整流程按每个计划试验获得可用产物的概率、实际返工/人审时间、已知用量成本覆盖；
 没有真实透明账单不能从 token 推出费用。若仍都满分，先调整挑战/阶段并保留旧结果，
