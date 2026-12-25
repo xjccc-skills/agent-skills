@@ -90,6 +90,11 @@ independent review and maintenance, balanced multi-model cohorts, and a local
 operator guide. Its offline checks verify curated fixtures and collection tooling;
 model effectiveness still requires isolated prospective trials.
 
+[Workflow evaluation v4](evals/workflow-v4/) adds two distinct multi-module
+lifecycle/migration projects, seeded and clean reviewer controls, and a local
+opt-in candidate regression mutation assessment. It freezes a separate protocol
+and keeps prior v2/v3 evidence unchanged; CI runs only curated fixtures.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).

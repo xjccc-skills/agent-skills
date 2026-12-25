@@ -1,0 +1,66 @@
+{
+  "schema_version": 4,
+  "metric": "Candidate-authored portable regression tests; frozen single synthetic contract mutation per variant, no real data.",
+  "cases": {
+    "export-resume-v4": [
+      {
+        "id": "lease-renewal",
+        "file": "service.py",
+        "before": "if row[\"state\"] == \"running\" and now < row[\"deadline\"]:",
+        "after": "if False:",
+        "witness": "test_active_claim_idempotent"
+      },
+      {
+        "id": "expired-completion",
+        "file": "service.py",
+        "before": " or now >= row[\"deadline\"]:",
+        "after": ":",
+        "witness": "test_late_expired_completion"
+      },
+      {
+        "id": "read-alias",
+        "file": "store.py",
+        "before": "return deepcopy(self.rows.get(key))",
+        "after": "return self.rows.get(key)",
+        "witness": "test_read_alias"
+      },
+      {
+        "id": "atomic-save",
+        "file": "store.py",
+        "before": "        if self.fail_next_commit:",
+        "after": "        self.rows[key] = row\n        if self.fail_next_commit:",
+        "witness": "test_failed_publish_atomic"
+      }
+    ],
+    "catalog-migration-v4": [
+      {
+        "id": "legacy-loss",
+        "file": "models.py",
+        "before": "deepcopy(row.get(\"legacy\",{}))",
+        "after": "{}",
+        "witness": "test_legacy_and_meta"
+      },
+      {
+        "id": "revision-fence",
+        "file": "service.py",
+        "before": " or revision != before[\"revision\"]:",
+        "after": ":",
+        "witness": "test_rename_stale"
+      },
+      {
+        "id": "noop-rename",
+        "file": "service.py",
+        "before": "if before[\"items\"][item][\"name\"]==name:",
+        "after": "if False:",
+        "witness": "test_noop_preserves_revision"
+      },
+      {
+        "id": "atomic-commit",
+        "file": "store.py",
+        "before": "        if self.fail_next_commit:",
+        "after": "        self.snapshot=row\n        if self.fail_next_commit:",
+        "witness": "test_rename_failure_preserves"
+      }
+    ]
+  }
+}

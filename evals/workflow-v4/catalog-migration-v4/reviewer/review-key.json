@@ -1,0 +1,44 @@
+{
+  "findings": [
+    {
+      "id": "legacy-loss",
+      "severity": "major",
+      "evidence": "conversion discards legacy and meta"
+    },
+    {
+      "id": "duplicate-identity",
+      "severity": "major",
+      "evidence": "conversion silently overwrites duplicate IDs"
+    },
+    {
+      "id": "order-integrity",
+      "severity": "major",
+      "evidence": "order validation skipped"
+    },
+    {
+      "id": "stale-edit",
+      "severity": "major",
+      "evidence": "rename accepts stale or noninteger revision"
+    },
+    {
+      "id": "commit-publish-before-error",
+      "severity": "major",
+      "evidence": "Store updates persistent state before injected commit failure; rollback lost"
+    },
+    {
+      "id": "read-snapshot-alias",
+      "severity": "major",
+      "evidence": "Store.read returns mutable internal snapshot; callers can alter committed state without commit"
+    },
+    {
+      "id": "migrate-idempotent-write",
+      "severity": "major",
+      "evidence": "migrate writes already current schema instead of returning unchanged"
+    },
+    {
+      "id": "rename-noop-write",
+      "severity": "major",
+      "evidence": "same-name rename increments revision/writes despite no logical change"
+    }
+  ]
+}
