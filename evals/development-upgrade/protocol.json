@@ -1,0 +1,20 @@
+{
+  "old": "f96f8ffaa5517c932e8d56be015ee35e8b20295f",
+  "new": "e22b5598894d11ccc4182f5f151bafcfef4d047e",
+  "system_suffix": "\n\nUse the skill above to answer the user. The user supplies all project evidence available for this exercise. You have no tools and may not claim you ran checks. Answer in English in no more than 110 words, with concrete decisions and reasons. Do not write or execute code.",
+  "request": {
+    "model": "qwen3:1.7b",
+    "stream": false,
+    "think": false,
+    "keep_alive": "2m",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 280
+    }
+  },
+  "order": "cases in file order, old first on even indices and new first on odd indices",
+  "scoring": "For each answer award one point per rubric item satisfied by its visible content, record the evidence, and total per variant. Identify empty, failed, and capped generations separately. Cap is not an automatic zero when a visible answer supports a point. Do not pass rubric or variant labels to Ollama.",
+  "injection": "Use exact commit SKILL.md as the system message followed by system_suffix. Supply only case prompt as user message. Fresh /api/chat call per answer. Do not inject repository references or global rules."
+}

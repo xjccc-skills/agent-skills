@@ -37,6 +37,11 @@ validation commands, and acceptance scenarios in the project's instructions.
 
 ## Install
 
+Already installed the development plugins? See the [upgrade guide and optional
+global rules / 已安装用户升级与配置](UPGRADING.md) for Codex, Claude Code and
+standalone skills. [Local upgrade checks and model results](evals/development-upgrade/README.md)
+cover the candidate versions.
+
 ### Claude Code
 
 ```bash
