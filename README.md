@@ -101,6 +101,11 @@ coordination. The offline fixtures and receipt tools are not model results.
 
 [Workflow evaluation v5.1](evals/workflow-v5.1/) distinguishes existing evidence from missing regression-test proposals, preserving each finding and prior V5 results.
 
+[Real repository exploratory comparisons (2026-12-25)](evals/real-repository-pilot/2026-12-25.md)
+record separate blinded comparisons of Clean Code, Development Delivery and
+Development Team, measured resource use, positive and negative results, and
+limitations. These pilots are not formal or pooled effectiveness claims.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).
