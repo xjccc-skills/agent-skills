@@ -737,7 +737,8 @@ def aggregate(study, root):
             "process_failed_or_timeout": sum(1 for row in result["trial_records"]
                 if row["trial"]["arm"] == arm and row["status"] in ("failed", "timeout")),
             "known_graded_no_delivery": sum(1 for row in result["trial_records"]
-                if row["trial"]["arm"] == arm and row["observation"]["quality"] is not None
+                if manifest["phase"] in ("solve","maintain") and row["trial"]["arm"] == arm
+                and row["observation"]["quality"] is not None
                 and row["observation"]["quality"]["passed"] < row["observation"]["quality"]["total"]),
             "grade_unknown": sum(1 for row in plan["trials"] if row["arm"] == arm
                 and ((review_resolution.get(row["trial_id"],{}).get("state")!="complete") if manifest["phase"] in ("review","review-clean") else

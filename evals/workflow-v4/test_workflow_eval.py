@@ -300,6 +300,29 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(result[plan["trials"][2]["arm"]]["review_adjudication_absent"],1)
         self.assertEqual(result[plan["trials"][2]["arm"]]["grade_unknown"],1)
 
+    def test_partial_review_unknown_is_not_confirmed_rejection(self):
+        study=self.make(role="review")
+        trial=self.load(study/"plan.json")["trials"][0]
+        data=wf.fixtures(wf.ROOT,trial["task_id"])
+        keys=self.load(wf.ROOT/trial["task_id"]/"reviewer/review-key.json")["findings"]
+        self.observe(study,trial,{"passed":0,"total":len(keys),"serious_errors":None,"evidence":"synthetic unresolved"})
+        work=study/"workspaces"/trial["trial_id"]
+        wf.write_json(work/"REVIEW.json",{"findings":[{"severity":"major","file":"service.py",
+                     "evidence":"unconfirmed possible issue","recommendation":"check"}],"limitations":"pending adjudication"})
+        artifact=wf.bundle_digest(wf.candidate_files(work,wf.base_files(data,"review"),"review"))
+        stage=wf.stage_template()
+        stage.update(artifact_sha256=artifact,grade_evidence="synthetic",reviewer_panel=["r1","r2"],
+                     reviewer_findings=[],reviewer_false_positives=0,
+                     reviewer_rubric_sha256=wf.digest(data["reviewer/review-key.json"]),
+                     reviewer_adjudications=[{"index":0,"verdict":"unknown","core_id":None,
+                                              "evidence":None,"reviewer_ids":[]}])
+        wf.write_json(study/"receipts"/trial["trial_id"]/"stage.json",stage)
+        row=wf.aggregate(study,wf.ROOT)["workflow_v4"]["per_arm"][trial["arm"]]
+        self.assertEqual(row["grade_unknown"],1)
+        self.assertEqual(row["review_adjudication_partial"],1)
+        self.assertEqual(row["known_graded_no_delivery"],0)
+        self.assertEqual(row["review_confirmed_rejected"],0)
+
     def test_maintenance_has_contract_not_hidden_or_reference_tree(self):
         study = self.make(role="maintain")
         trial = self.load(study/"plan.json")["trials"][0]
