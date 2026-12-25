@@ -99,6 +99,8 @@ and keeps prior v2/v3 evidence unchanged; CI runs only curated fixtures.
 readiness evidence, independent Clean Code review, and resource-matched real team
 coordination. The offline fixtures and receipt tools are not model results.
 
+[Workflow evaluation v5.1](evals/workflow-v5.1/) distinguishes existing evidence from missing regression-test proposals, preserving each finding and prior V5 results.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).
