@@ -48,3 +48,6 @@ jobs:
         run: |
           python3 -B evals/workflow-v4/verify_fixtures.py
           python3 -B -m unittest discover -s evals/workflow-v4 -p 'test_*.py'
+
+      - name: Verify curated workflow v5 and three-skill evidence tooling
+        run: python3 -B -m unittest discover -s evals/workflow-v5 -p 'test_*.py'

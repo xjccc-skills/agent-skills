@@ -95,6 +95,10 @@ lifecycle/migration projects, seeded and clean reviewer controls, and a local
 opt-in candidate regression mutation assessment. It freezes a separate protocol
 and keeps prior v2/v3 evidence unchanged; CI runs only curated fixtures.
 
+[Workflow evaluation v5](evals/workflow-v5/) separates Development Delivery
+readiness evidence, independent Clean Code review, and resource-matched real team
+coordination. The offline fixtures and receipt tools are not model results.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).
