@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: "Apply Clean Code and Refactoring principles to maintainability reviews and scoped readability refactors, or when the user requests either approach while implementing or fixing code. Use contract-aware checks and small, verified transformations."
+description: Review code changes for behavioral regressions, broken contracts and concrete maintenance costs. Use for final Clean Code Review, behavior-preserving refactoring or explicit Clean Code requests.
 ---
 
 # Clean Code: make the next change easier
@@ -33,14 +33,16 @@ interfaces and formats unless explicitly changed.
 
 ## Set the review boundary
 
-Start with the requested scope and trace changed behavior to its observable
-result. Compare with the base where available to distinguish regressions from
-existing issues. When attribution is uncertain, say so.
+Start with the most consequential plausible failure in scope. Trace a changed
+path from its caller to the observable result. Use a focused counterexample
+when it can distinguish a defect from expected behavior. Compare against the
+base and prior findings where available. Distinguish new regressions, existing
+issues and resolved findings. Flag uncertain attribution.
 
 Beyond the required scope and contract checks, follow a lead when a specific
 failure, compatibility question or maintenance cost could change the verdict.
-Stop expanding once material questions have answers or the remaining evidence
-is unavailable within scope. Name any gap that limits the conclusion.
+Stop expanding when further checks would repeat existing evidence or the
+remaining evidence is unavailable within scope. Name any material gaps.
 
 For maintenance findings, show which change or diagnosis becomes harder and
 why. A concrete cost can be clear before it recurs. Avoid speculative layers,
@@ -57,9 +59,15 @@ Read only the relevant references:
 - [Concurrency checks](references/concurrency.md): shared mutable state, overlapping
   work, locks or ordering dependencies only.
 
-Inspect the final diff. For edits, run focused verification and applicable
-project checks. In a read-only review, use permitted, non-mutating checks.
-Separate observed results from proposed or unrun checks. Give the location,
-trigger, consequence, evidence and smallest useful fix or test for each finding.
-Distinguish confirmed defects, conditional risks, coverage gaps and optional
-suggestions. If nothing warrants action, state the scope checked and any limits.
+## Close the review
+
+Inspect the final diff and check the actual candidate for deliverables explicitly
+required in scope. Report missing deliverables separately from runtime defects,
+coverage gaps and optional improvements. For edits, run focused verification
+and applicable project checks. In a read-only review, use permitted, non-mutating
+checks. Distinguish observed results from proposed or unrun checks.
+
+Group symptoms by root cause, keeping independent failures distinct. Give the
+location, trigger, consequence, evidence and smallest useful fix or test. Label
+conditional risks. If nothing warrants action, state the scope checked and any
+limits.

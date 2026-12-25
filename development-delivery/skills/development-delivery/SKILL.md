@@ -1,6 +1,6 @@
 ---
 name: development-delivery
-description: Use for implementations, fixes, refactors, readiness reviews, releases, and live incidents. Define observable acceptance, choose evidence for the task, and require Development Delivery plus Clean Code Review before completing changes.
+description: Verify implementations, fixes and refactors against observable acceptance criteria. Use for delivery evidence, readiness decisions, releases and live incidents. Require Development Delivery and Clean Code Review before completing changes.
 ---
 
 # Development Delivery
@@ -35,13 +35,16 @@ authorize external writes; local changes do not authorize publication.
 
 ## Load only relevant risk checks
 
-Use the references that match the risk. Routine, reversible changes with no
-additional risks need no extra reading.
+Scale verification to what can go wrong. For a local, reversible mechanical
+edit that leaves shared contracts, permissions, state and external effects
+unchanged, check the affected entry point, output and final diff directly.
+Keep project requirements and both final reviews.
+Reassess if the scope grows. Read only the references for identified risks.
 
-- [State and effects](references/state-and-effects.md): writes, retries, concurrency, permissions, stale state or restored data.
-- [Compatibility and recovery](references/compatibility-and-recovery.md): schema/version changes, migration, external consumers, irreversible or release operations.
-- [Visible and exported output](references/visible-and-exported-output.md): UI, files, media or share/export behavior.
-- [Incident evidence](references/incident-evidence.md): uncertain fault or isolated recovery.
+- Read [State and effects](references/state-and-effects.md) for durable writes, external effects, retries, concurrency, permissions, stale state or restored data.
+- Read [Compatibility and recovery](references/compatibility-and-recovery.md) for schema or version changes, migrations, external consumers, irreversible operations or releases.
+- Read [Visible and exported output](references/visible-and-exported-output.md) for changes to UI, file output, media or share/export behavior.
+- Read [Incident evidence](references/incident-evidence.md) to isolate a fault or confirm recovery.
 
 Use synthetic data for destructive tests. If evidence is missing, use a safe,
 bounded substitute and name its limit. Never weaken checks, inflate timeouts
@@ -58,8 +61,8 @@ sign-off when required evidence is missing.
 
 ## Final gate for every implementation, fix or refactor
 
-1. **Development Delivery:** validate exact candidate, scope, acceptance, applicable
-   project checks and actual output.
+1. **Development Delivery:** verify the exact candidate against the agreed scope,
+   required deliverables, acceptance criteria, project checks and actual output.
 2. **Clean Code Review:** review correctness, contracts, errors, maintenance and
    unintended changes in the final diff. Use `clean-code` when available or review
    directly and identify that method. Separate defects from style preferences.
@@ -71,9 +74,10 @@ reviews on the final integrated candidate, including the actual entry point
 when its behavior or verification changed.
 
 Mark the change complete only when both reviews and required verification pass.
-Report the result, candidate, both conclusions, key evidence and any material
-gaps or next steps. Distinguish merge, deployment, availability and end-user
-verification.
+In the requested format, report the result once with the candidate, both
+review conclusions, key evidence and material gaps or next steps. Cite shared
+evidence once. Distinguish merge, deployment, availability and end-user
+verification where relevant.
 
 Read [conditional guidance](references/conditional-guidance.md) only for instruction
 maintenance or exposed runtime controls; use [delivery record](references/delivery-record.md)

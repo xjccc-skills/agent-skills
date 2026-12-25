@@ -1,6 +1,6 @@
 ---
 name: development-team
-description: Coordinate a requested development team or parallel work across code owners. Use project evidence to assign roles, integrate changes and resume interrupted work. Keep single-role tasks focused on that role.
+description: Coordinate an explicitly requested development team or independent responsibilities that benefit from parallel work. Assign owners, integrate changes and resume interrupted work.
 ---
 
 # Development Team
@@ -44,13 +44,14 @@ Serialize overlaps and leave unaffected layers alone. Distinguish embedded-page
 behavior from host or bridge lifecycle. Give shared implementations one owner
 and verify each affected target.
 
-For independent investigations, separate evidence boundaries (such as
-authorization/transport versus service receipt); share the affected case's IDs,
-time range and version, assign one investigation owner per boundary, and avoid
-duplicating requests or operating production. Delegate with the goal, permitted
-paths, example, checks and limits. Use one integrator; reviewers get the candidate
-and raw evidence without a prescribed verdict. Disclose self-review when only
-one worker is available.
+Give each participant the shared example, their goal, permitted paths, limits
+and expected evidence. Pass along only guidance that affects their work. One
+coordinator owns integration and cross-role verification. Give reviewers the
+candidate and raw evidence without a prescribed verdict. Disclose self-review.
+
+For independent investigations, assign one owner per evidence boundary, such
+as transport or service receipt. Share safe case IDs, time range and version.
+Avoid duplicate requests and production operations.
 
 The integrator reconciles returned work with the current tree. Recheck any
 assumptions affected by other changes. For changes, exercise the shared
@@ -66,11 +67,12 @@ Before resuming, check current tree, scope, external state and stale evidence.
 
 For every implementation, fix or refactor, complete Development Delivery and
 Clean Code Review on the integrated candidate. If a workflow is unavailable,
-perform its checks directly and disclose the fallback. Verify acceptance and
-actual outputs, and inspect the final diff for correctness, contracts, errors,
-maintenance and scope. Fix confirmed authorized issues and repeat affected
-checks and reviews. Both reviews and required verification must pass before
-completion.
+perform its checks directly and disclose the fallback. Retain any required
+independent review. Verify required deliverables, acceptance and actual
+outputs. Inspect the final diff for correctness, contracts, errors, maintenance
+and scope. Fix confirmed authorized issues and repeat affected checks and
+reviews. Both reviews and required verification must pass before completion.
 
-Report both review outcomes for changes, evidence, gaps and pending decisions.
-Distinguish merge, deployment and availability. Stay within authorization.
+Give one integrated report with evidence, gaps, pending decisions and both
+review outcomes for changes. Distinguish merge, deployment and availability.
+Stay within authorization.

@@ -8,7 +8,7 @@
 | Plugin | Purpose |
 | :----- | :------ |
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
-| [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
+| [**clean-code**](clean-code/) | Review regressions, shared contracts and maintenance costs. Refactor in small, verified steps. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
 | [**creative-director**](creative-director/) | Use [cinetic-native](creative-director/skills/cinetic-native/SKILL.md) for concepts, timed storyboards, production and review with [Leonxlnx’s Cinetic](creative-director/THIRD_PARTY_NOTICES.md). |
 
@@ -22,8 +22,15 @@ and invocation details.
 ## Global development policy
 
 For every implementation, bug fix, or refactor, run Development Delivery and
-Clean Code Review, fix review findings within the authorized scope, and verify
-the final version before delivery.
+Clean Code Review. Fix confirmed findings within scope and repeat affected
+checks and reviews on the final candidate. Scale the investigation to the risk.
+For a local, reversible mechanical edit that leaves shared contracts, permissions,
+state and external effects unchanged, verify the affected entry point, output
+and diff directly.
+
+For read-only work, choose Clean Code for regression or contract reviews and
+Development Delivery for readiness decisions. Coordinate a team when requested
+or when independent work justifies the cost of handoffs and integration.
 
 Keep the complete workflow in the skill. Keep project architecture, permissions,
 validation commands, and acceptance scenarios in the project's instructions.
