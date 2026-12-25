@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "room-transfer": [
+    "test_replay_after_later_transfer",
+    "test_conflict_precedes_stale_and_recipient",
+    "test_replay_after_recipient_leaves",
+    "test_sender_session_fence",
+    "test_conflicting_body_at_current_revision",
+    "test_invalid_bool",
+    "test_storage_commit_failure_atomic",
+    "test_receipt_mutation_isolated",
+    "test_owner_scope",
+    "test_concurrent_revision_fence"
+  ],
+  "receipt-import": [
+    "test_new_scan_fences_late_reply",
+    "test_account_activation_fences_old_proposal",
+    "test_same_owner_new_session_invalidates",
+    "test_bool_and_impossible_date_rejected",
+    "test_returned_proposal_cannot_mutate",
+    "test_exact_save_replay_after_edit",
+    "test_failed_write_preserves_draft_and_proposal",
+    "test_owner_data_isolated"
+  ],
+  "maintenance": {
+    "room-transfer": [
+      "test_note_affects_fingerprint",
+      "test_invalid_note_atomic"
+    ],
+    "receipt-import": [
+      "test_discard_preserves_manual_and_blocks_late_reply",
+      "test_stale_discard_does_not_invalidate_new_job",
+      "test_cannot_discard_saved_or_other_activation"
+    ]
+  }
+}

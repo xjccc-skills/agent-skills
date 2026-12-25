@@ -38,3 +38,8 @@ jobs:
         run: |
           python3 -B evals/executable-tasks/verify_fixtures.py
           python3 -B -m unittest discover -s evals/executable-tasks -p 'test_*.py'
+
+      - name: Verify curated workflow v3 and offline study tooling
+        run: |
+          python3 -B evals/workflow-tasks/verify_fixtures.py
+          python3 -B -m unittest discover -s evals/workflow-tasks -p 'test_*.py'

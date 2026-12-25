@@ -85,6 +85,11 @@ matched no-guide/full/lean trials and collects host-reported Codex token usage
 without calling a model. CI checks known starters and reference fixes, not
 arbitrary model submissions.
 
+[Workflow evaluation v3](evals/workflow-tasks/) adds cross-module fixtures,
+independent review and maintenance, balanced multi-model cohorts, and a local
+operator guide. Its offline checks verify curated fixtures and collection tooling;
+model effectiveness still requires isolated prospective trials.
+
 ## License
 
 The repository's own code is licensed under [MIT](LICENSE).
