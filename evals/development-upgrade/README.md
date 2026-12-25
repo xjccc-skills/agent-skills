@@ -4,6 +4,8 @@
 
 三个插件在两个本地客户端都能从旧版升级，合计 11 个开发技能入口可见。手动安装必须更新整个技能目录。小模型在新版交付题中出现无实测结果却判定通过的错误，仍需对高风险结论逐项核实证据。
 
+另见[多模型对照与 CLI 故障验证](HOST-TRIALS.md)。该轮单列首轮失败和补测，两轮任务组织与计量方式不同。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。
