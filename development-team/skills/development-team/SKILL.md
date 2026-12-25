@@ -14,7 +14,11 @@ read-only except for requested artifacts; approvals and limits travel with every
 assignment. Resolve conflicting target evidence from the actual build; a dependency
 alone is not a platform.
 
-Use one role for a focused task; delegate only independent work where supported.
+Coordinate a team when requested. Otherwise, use one role unless separate
+workstreams can each be verified and the expected benefit justifies handoff
+and integration costs. When edits depend on each other, independent investigation
+or review can still run in parallel where supported.
+
 Load only matching role guidance via the host (or work directly from project
 rules when absent):
 
@@ -30,10 +34,15 @@ rules when absent):
 
 ## Coordinate and integrate
 
-Agree on a shared contract example, including failure/recovery. Assign one writer
-per path, including types/generated files/migrations. Serialize overlaps; keep
-unaffected layers alone. Distinguish embedded-page behavior from host/bridge
-lifecycle. Assign shared implementations one owner and verify each affected target.
+Before dependent edits, settle shared decisions that could force multiple
+owners to redo work. Use a shared example covering success and relevant
+failure or recovery. While a decision is open, continue work that does not
+depend on it.
+
+Assign one writer per path, including types, generated files and migrations.
+Serialize overlaps and leave unaffected layers alone. Distinguish embedded-page
+behavior from host or bridge lifecycle. Give shared implementations one owner
+and verify each affected target.
 
 For independent investigations, separate evidence boundaries (such as
 authorization/transport versus service receipt); share the affected case's IDs,
@@ -43,8 +52,10 @@ paths, example, checks and limits. Use one integrator; reviewers get the candida
 and raw evidence without a prescribed verdict. Disclose self-review when only
 one worker is available.
 
-Reconcile against the current tree and verify the shared example through its
-integrated entry point. A mock alone does not verify the real connection.
+The integrator reconciles returned work with the current tree. Recheck any
+assumptions affected by other changes. For changes, exercise the shared
+example through the integrated entry point. A mock alone cannot verify
+the connection. Use role results as evidence for the final integrated decision.
 
 ## Resume and finish
 
@@ -53,9 +64,13 @@ revision, local changes, decisions, completed checks/evidence, owners, open risk
 and next safe step. Omit secrets and user data. Do not require tracking files.
 Before resuming, check current tree, scope, external state and stale evidence.
 
-Every implementation, fix or refactor requires final Development Delivery and
-Clean Code Review; use existing workflows or verify acceptance/actual outputs
-and inspect final correctness, contracts, errors, maintenance and unintended scope
-directly. Fix confirmed authorized issues and repeat affected checks/reviews.
-Report evidence, gaps and pending decisions; distinguish merge, deployment and
-availability and do not extend authorization. No mandatory full role roster.
+For every implementation, fix or refactor, complete Development Delivery and
+Clean Code Review on the integrated candidate. If a workflow is unavailable,
+perform its checks directly and disclose the fallback. Verify acceptance and
+actual outputs, and inspect the final diff for correctness, contracts, errors,
+maintenance and scope. Fix confirmed authorized issues and repeat affected
+checks and reviews. Both reviews and required verification must pass before
+completion.
+
+Report both review outcomes for changes, evidence, gaps and pending decisions.
+Distinguish merge, deployment and availability. Stay within authorization.

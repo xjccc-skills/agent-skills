@@ -18,9 +18,10 @@ observations, hypotheses and missing evidence.
 - **Local change or preview:** make the smallest effective change; rerun its actual
   entry point with representative and relevant failure/boundary cases. Check
   preserved behavior and side effects. Stop at the requested result, not an invented CI, PR or release.
-- **Readiness:** inspect exact candidate, target, diff, applicable tests and policy
-  gates. Distinguish passed, failed, skipped, pending and inaccessible. Reassess
-  after changes; pre-publish evidence need not include a published artifact.
+- **Readiness:** stay read-only except for explicitly requested artifacts. Check
+  the exact candidate, target, diff, applicable tests and policy gates. Distinguish
+  passed, failed, skipped, pending and inaccessible checks. Reassess after changes.
+  Pre-publish evidence need not include a published artifact.
 - **Release:** verify target, artifact, version, consumer compatibility and
   recovery before risky writes; after an authorized release, verify the actual
   distribution/serving path with a clean consumer or equivalent. Build, tag,
@@ -34,8 +35,8 @@ authorize external writes; local changes do not authorize publication.
 
 ## Load only relevant risk checks
 
-Routine, reversible changes use the route and final gate alone. Add only the
-reference(s) matching the actual risk; do not load the whole reference directory.
+Use the references that match the risk. Routine, reversible changes with no
+additional risks need no extra reading.
 
 - [State and effects](references/state-and-effects.md): writes, retries, concurrency, permissions, stale state or restored data.
 - [Compatibility and recovery](references/compatibility-and-recovery.md): schema/version changes, migration, external consumers, irreversible or release operations.
@@ -46,6 +47,15 @@ Use synthetic data for destructive tests. If evidence is missing, use a safe,
 bounded substitute and name its limit. Never weaken checks, inflate timeouts
 or conceal skipped tests to obtain a pass.
 
+## Check the evidence
+
+Base each material claim on an observed result for the candidate, target and
+scope. A required check or a proposed command cannot establish that it ran.
+When code, inputs, fixtures or the environment change, trace what depends on
+them. Reuse an earlier result only if it still supports the same claim and
+project rules allow it. Mark unsupported claims as unverified and withhold
+sign-off when required evidence is missing.
+
 ## Final gate for every implementation, fix or refactor
 
 1. **Development Delivery:** validate exact candidate, scope, acceptance, applicable
@@ -54,10 +64,16 @@ or conceal skipped tests to obtain a pass.
    unintended changes in the final diff. Use `clean-code` when available or review
    directly and identify that method. Separate defects from style preferences.
 
-Fix confirmed in-scope findings; repeat affected checks and reviews on the final
-candidate. Complete only when both reviews and required verification pass.
-Report result, candidate, both review outcomes, evidence and material gaps with
-next steps; keep merge, deployment, availability and end-user verification distinct.
+The two reviews may use the same applicable evidence. Reach a separate
+conclusion for each, disclose self-review and retain any required independent
+review. Fix confirmed findings within authorization. Repeat affected checks and
+reviews on the final integrated candidate, including the actual entry point
+when its behavior or verification changed.
+
+Mark the change complete only when both reviews and required verification pass.
+Report the result, candidate, both conclusions, key evidence and any material
+gaps or next steps. Distinguish merge, deployment, availability and end-user
+verification.
 
 Read [conditional guidance](references/conditional-guidance.md) only for instruction
 maintenance or exposed runtime controls; use [delivery record](references/delivery-record.md)

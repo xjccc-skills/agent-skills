@@ -31,12 +31,20 @@ in-scope improvement (or recommendation), and verify it against relevant evidenc
 Preserve behavior, errors, side effects and order, performance constraints, public
 interfaces and formats unless explicitly changed.
 
-## Narrow the review
+## Set the review boundary
 
-Check the relevant touched path: meaningful names, focused functions, useful
-comments, cohesive layout, predictable errors, module ownership, boundary
-validation, tests and demonstrated duplication/temporal coupling. Don't impose
-arbitrary limits, speculative layers or unrelated rewrites.
+Start with the requested scope and trace changed behavior to its observable
+result. Compare with the base where available to distinguish regressions from
+existing issues. When attribution is uncertain, say so.
+
+Beyond the required scope and contract checks, follow a lead when a specific
+failure, compatibility question or maintenance cost could change the verdict.
+Stop expanding once material questions have answers or the remaining evidence
+is unavailable within scope. Name any gap that limits the conclusion.
+
+For maintenance findings, show which change or diagnosis becomes harder and
+why. A concrete cost can be clear before it recurs. Avoid speculative layers,
+arbitrary limits and unrelated rewrites.
 
 Read only the relevant references:
 
@@ -49,8 +57,9 @@ Read only the relevant references:
 - [Concurrency checks](references/concurrency.md): shared mutable state, overlapping
   work, locks or ordering dependencies only.
 
-Inspect the final diff; run the smallest meaningful verification and applicable
-project checks. Name tests that could not run and distinguish reported results
-from proposed checks. Report the changed behavior/findings, shortest useful
-location, failure mode, corrective step and evidence. If no actionable issue
-remains, say so after checking relevant categories.
+Inspect the final diff. For edits, run focused verification and applicable
+project checks. In a read-only review, use permitted, non-mutating checks.
+Separate observed results from proposed or unrun checks. Give the location,
+trigger, consequence, evidence and smallest useful fix or test for each finding.
+Distinguish confirmed defects, conditional risks, coverage gaps and optional
+suggestions. If nothing warrants action, state the scope checked and any limits.
