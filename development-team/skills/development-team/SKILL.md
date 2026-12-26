@@ -17,10 +17,11 @@ read-only except for requested artifacts. If working alone, label assignments
 as proposals and do the authorized work yourself. Never claim a handoff occurred
 without evidence.
 
-One coordinator owns integration. Before dependent edits choose one shared
-contract. Trace a concrete input through the actual message to the expected
-consumer result, including a boundary or failure. Resolve conflicting handoffs.
-Independent investigation may proceed meanwhile.
+One coordinator owns integration. Before dependent writes, settle the
+wire format and units with a concrete input, exact message and expected
+consumer output. Include a boundary. Have the receiving owner check the
+example against its reader. Resolve conflicting assumptions before proceeding.
+Independent investigation can run meanwhile.
 
 Give each owner the goal, allowed paths, example, limits and evidence to return.
 One writer per path, including generated files, types and migrations. Serialize
@@ -38,9 +39,12 @@ For incidents share safe IDs, time and version and avoid duplicate operations.
 
 On resume check revision, local changes, scope, decisions, owners, external
 state and evidence. Reconcile uncertain writes before any authorized retry.
-Verify the real integrated entry point against the agreed examples. Isolated
-mocks cannot demonstrate the connection. Reuse permitted evidence only for
-the same candidate, target and outcome. Run required and missing checks.
+Read each returned change and its actual check results. Compare what was
+sent with what was read, including units and types. Run the agreed example
+and a boundary through the integrated entry point. Separate local passes
+cannot establish integration. Route mismatches to the owning writer and
+rerun the failed example on the combined revision. Retain unaffected evidence
+only when allowed. Record any missing response as pending.
 
 For implementation, fixes and refactors, require Development Delivery and
 Clean Code Review on the final candidate. If unavailable, disclose direct checks

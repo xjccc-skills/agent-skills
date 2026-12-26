@@ -18,10 +18,12 @@ edits are authorized. Follow the language idiom and project rules.
   contracts check every affected reader, writer and repository check, including
   those outside the diff. At external boundaries distinguish omitted values,
   valid edge values and invalid types before coercion or defaulting.
-- Fix: reproduce or identify the missing observation. Correct the owning
-  boundary. Check the counterexample, preserved behavior and error path.
-  On feedback, compare the proposed revision with the failed one. If the
-  failing path still returns the same wrong result, revise it before reporting.
+- Fix or rework: turn the observation into a failing example at the public
+  entry point. Derive the expected result from the contract, including the
+  error or absence case. Trace the first wrong value to its owner. Check the
+  same input against both versions, then a nearby valid case. If both
+  versions fail alike, keep the issue open. If the evidence disagrees,
+  explain the discrepancy with a reproducible observation.
 - Refactor: establish a baseline, change one seam at a time and check each
   step. Preserve unrelated code, formats, interfaces, errors, effect order
   and performance constraints. Separate intentional behavior changes.
@@ -33,9 +35,10 @@ for unresolved design questions.
 
 ## Review the final diff
 
-Match required files against actual deliverables. Check that examples parse,
-tests exercise the failure and assertions match the contract. Recheck changed
-dependencies after fixes. Expand only for required scope or unresolved risk.
+Review actual files, including changed examples and tests. Check that a
+regression assertion fails for the original defect and passes on the fix.
+Distinguish a broken test setup from a caught defect. Compare the reviewed
+diff with the revision tested. Check affected consumers after each revision.
 
 Group findings by cause and impact. Give location, trigger, consequence,
 evidence and smallest correction. Separate regressions, existing or resolved

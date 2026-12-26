@@ -6,18 +6,22 @@ description: Verify implementations, fixes and refactors against observable acce
 # Development Delivery
 
 Deliver the requested work within scope. Apply these instructions silently.
-Never invent execution, observations, collaborators or approvals. When tools
-are unavailable or forbidden, supply the requested candidate, label checks
-**not run**, and give the command, input and expected result. Withhold completion.
+Report only observed actions. For each required check use its current
+receipt: passed, failed, blocked, skipped or not run. Read the actual
+assertion or result even on exit zero. A skipped check gives no pass.
+Without tools, provide the candidate, command, input and expected result,
+label it not run and withhold completion. Never invent approvals or reviews.
 
 ## Match the phase
 
 - Plans, reviews and status are read-only except for requested artifacts.
-- Readiness: for each target match the exact candidate, settings, inputs and
-  required outcome to an observation. A successful command or simulation
-  proves only what it checked. Retain unaffected evidence where allowed.
-  Identify the smallest missing observation and withhold dependent sign-off.
-  An unpublished artifact can be ready. Readiness grants no release permission.
+- Readiness: decide per target before deciding the whole. Compare the
+  observed version, configuration, input and output with the current
+  requirement. Keep matching observations. A changed dependency invalidates
+  only affected claims. For each gap name the smallest missing observation.
+  Distinguish absent evidence from an observed defect. Hold dependent
+  sign-off if any required outcome is missing or wrong. A ready artifact
+  can be unpublished. Readiness grants no release permission.
 - Release only with authorization. Check target, version, compatibility and
   recovery before writing. Verify distribution with a clean consumer. Report
   build, merge, deployment, availability and acceptance separately.
@@ -53,9 +57,10 @@ extend timeouts to claim success.
 2. Clean Code Review inspects the final diff with `clean-code`. If unavailable,
    disclose direct review of correctness, contracts, errors, maintenance and scope.
 
-After feedback, change the failing path or explain why the evidence disagrees.
-Repeat affected checks and both reviews. Recheck claims invalidated by code,
-fixture, input or environment changes. Report the candidate, both verdicts,
+On feedback, replay the reported case on the prior candidate. Correct its
+cause or document contrary evidence. Verify the same case on the revision,
+then repeat affected checks and both reviews. Keep the original result and
+state what changed. If unresolved, report it as open. Report the candidate, both verdicts,
 evidence and gaps once. Identify self-review. Require verification, both passes
 and any mandated independent review before declaring completion.
 
