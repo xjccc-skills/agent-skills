@@ -47,6 +47,13 @@ discarded edit. Correct the observed cause without repeating that edit.
 For bounded edits use the [focused repair guide](references/focused-repair.md)
 to limit context, check each result and retest the complete path.
 
+## Repeated behavior
+
+Fix the observed rule in the original parameters. Return executable
+statements. Different syntax with identical failed outputs needs new evidence.
+
+For small independent edits follow the [batch and retry guide](references/batch-retry.md).
+
 ## Local work
 
 Confirm scope, reproduce defects or state gaps, then change minimally.

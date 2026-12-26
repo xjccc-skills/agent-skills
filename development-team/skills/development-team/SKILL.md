@@ -50,6 +50,11 @@ including stale responses arriving after a newer update.
 Freeze verified peers. Check the actual message against the shared
 type and consumer. Test both arrival orders before accepting async work.
 
+## Batch independent edits
+
+Keep each file on its own contract. Reduce the next batch after a
+rejected or incomplete edit. Recheck the integrated caller.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before

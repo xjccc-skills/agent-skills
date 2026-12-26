@@ -43,6 +43,11 @@ when safe. Distinguish missing, zero and equality. Preserve the input range.
 Separate missing, zero and negative inputs before applying defaults.
 Check equality and combined conditions. Use exact integer arithmetic.
 
+## Distinguishing cases
+
+Compare inputs that differ in one condition. Check the exact threshold
+and its neighbor. Preserve zero separately from missing input.
+
 ## Repair checks
 
 Keep passing boundaries. Check null, zero and exact integer arithmetic.
