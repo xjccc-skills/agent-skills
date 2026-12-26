@@ -16,6 +16,8 @@
 
 [R7 自动回归与返工盲测](r7/README.md)用五道新题比较两套指南和宿主检查，分开记录错误放行、原样返工与真正修复。
 
+[R8 定向返工对照](r8/README.md)在五个新故障上比较 7B 模型的修复效果、重试成本、按风险选测和责任人分配。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。

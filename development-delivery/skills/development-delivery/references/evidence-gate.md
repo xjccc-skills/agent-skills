@@ -75,3 +75,23 @@ def check(root, observe, repair):
 - Each round, `observe(key, sample)` must run a fresh, safe test and return `(status, observed_json, log_ref)`, or None for no receipt. The host supplies the true status. Provide `claims` as a zero-argument function returning the current declarations if available. Keep any external evidence separate and current. Never automate production writes here.
 - For actual failures or mismatches, `repair(defects)` gets a copy of the failing inputs, expectations, observations and states. Route only safe details to the authorized writer. Ignore any proposed approval. The loop reruns the entire fixed plan, including earlier passes. Missing or stale evidence alone ends the loop on hold. Do not call an untrusted program as a callback.
 - Store history outside the writable project. On restart use the same trusted plan and pass the last report as `previous`. Refuse acceptance on exceptions, absent results or `result["ready"] != True`. A successful check applies only to the stable revision tested. Review again after later edits. Recheck required external targets separately.
+
+### Select cases and stop repeated failures
+
+Use the full product for interacting state, replacement, permissions or uncertain dependencies. Only choose `independent=True` when the inputs drive separate decisions. It varies one input at a time around the first value of each domain. Keep required joint probes and incident inputs even when reducing optional coverage. For instance, independently calculated weekday and evening flags still need a joint check to catch an accidental dependency in a new implementation.
+
+~~~python
+from repair_loop import examples, focus, run
+
+samples = examples({"day": [2, 5, 6, 7], "hour": [12, 19, 20, 23]},
+                   independent=True, incidents=[{"day": 5, "hour": 20}])
+
+def retest(root, plan, observe, send_for_repair):
+    def repair(defects):
+        send_for_repair(focus(plan, defects))
+    return run(root, plan, observe, repair, retries=2, stop_unchanged=True)
+~~~
+
+`focus` selects the first failure per target. Where possible it adds a second failing example with one different field and a different expectation. Use separate targets for the producer, the reader of a known-good payload and their integration. Give the responsible writer only their redacted evidence. Preserve working peers and their tests. The smaller feedback never alters the plan.
+
+With `stop_unchanged=True` the host still retests a no-op. If all declared file contents and failure details repeat, it holds the result with `stopped="unchanged"` instead of spending another available attempt. This compares consecutive rounds within one invocation. A changed file or failure allows another attempt within budget. At the budget limit, use the last report even if no stop reason was added. Default behavior keeps the original retry budget.
