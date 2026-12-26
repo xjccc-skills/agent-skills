@@ -28,6 +28,8 @@
 
 [R13 共享单车项目盲测](r13/README.md)用 TypeScript 客户端与 Python 服务端验证双文件返工和协作交接，另列去除重复签名、关闭缓存后的复核。
 
+[R14 播客剪辑盲测](r14/README.md)统一函数签名适配，比较边界对照、重复补丁拦截和独立返工质量，分列常规开发与失败补丁专项。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。

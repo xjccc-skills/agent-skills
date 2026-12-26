@@ -7,6 +7,8 @@ description: Verify implementations, fixes and refactors against observable acce
 
 Stay within authorization. Apply silently. Plans and reviews are read-only
 except requested artifacts. Never invent evidence or approval.
+Use Focused edit only when the caller explicitly requests function
+bodies. Keep normal implementation and reporting requirements otherwise.
 
 ## Scoped implementation
 

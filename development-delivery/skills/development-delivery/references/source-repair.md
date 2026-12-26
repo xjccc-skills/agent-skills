@@ -21,3 +21,18 @@ passing results and require an additional pass before replacing a candidate.
 Run fresh project checks and independent acceptance on the integrated result.
 Count a repeated model reply in token and attempt totals even if execution
 was skipped. Report stalled changes and missing checks separately.
+
+## Feedback after rejection
+
+- A bare label or a single sample value in a source field cannot implement
+  a function. Ask for executable statements returning the result for every
+  input. State the available parameters. Keep example outputs separate from
+  the name of the source field.
+- For a rejected local declaration, identify the permitted syntax before
+  requesting new logic. If project rules permit an additional declaration
+  form, test it in isolation, keep assignment and call checks intact, then
+  repeat full acceptance. Record a changed tool policy separately.
+- If an edit gains checks but breaks a control, give the owner both actual
+  observations from that rejected edit. Keep the previous file. On boundary
+  failures, include the exact limit and the adjacent input that must behave
+  differently. Preserve the unit before reasoning about rounding.

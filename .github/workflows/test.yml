@@ -77,3 +77,8 @@ jobs:
         run: |
           (cd evals/development-upgrade/r13 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           python3 -B -m unittest discover -s evals/development-upgrade/r13 -p 'test_*.py'
+
+      - name: Check R14 source edits and independent acceptance without inference
+        run: |
+          (cd evals/development-upgrade/r14 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          python3 -B -m unittest discover -s evals/development-upgrade/r14 -p 'test_*.py'

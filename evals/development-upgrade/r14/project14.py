@@ -31,8 +31,9 @@ def normalize(name, raw):
 
 
 class Project:
-    def __init__(self, folder):
+    def __init__(self, folder, *, allow_local_let=False):
         self.folder = folder
+        self.build_flags = ("--allow-local-let",) if allow_local_let else ()
         for name in ("service", "web"):
             shutil.copytree(HERE / name, folder / name, ignore=shutil.ignore_patterns("build", "__pycache__"))
         self.compiled = None
@@ -50,7 +51,7 @@ class Project:
         if language == "web":
             for dep in ("build.cjs", "package-lock.json"):
                 entries[dep] = (HERE / dep).read_text()
-        return digest(entries)
+        return digest([entries, self.build_flags])
 
     def run(self, operation, samples):
         data = json.dumps([dict(op=operation, **item) for item in samples])
@@ -61,7 +62,7 @@ class Project:
             if key != self.compiled:
                 self.compiled = None
                 self.counts["builds"] += 1
-                invoke([node, str(HERE / "build.cjs"), str(root)], root)
+                invoke([node, str(HERE / "build.cjs"), str(root), *self.build_flags], root)
                 self.compiled = key
             output = invoke([node, "build/cli.js", data], root)
         else:

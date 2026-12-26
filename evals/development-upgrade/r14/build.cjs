@@ -2,6 +2,8 @@
 const ts = require("typescript");
 const path = require("node:path");
 const root = process.argv[2];
+// Opt in only for the separate declaration audit. Assignments stay disallowed.
+const declarations = ts.NodeFlags.Const | (process.argv[3] === "--allow-local-let" ? ts.NodeFlags.Let : 0);
 const fail = message => { console.log(message); process.exit(2); };
 const operators = new Set(["+", "-", "*", "/", "%", ">", ">=", "<", "<=", "==", "===", "!=", "!==", "&&", "||", "??"]);
 const leaves = new Set([ts.SyntaxKind.NullKeyword, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword,
@@ -21,7 +23,7 @@ function check(file) {
       visit(n.right);
     } else if (ts.isPrefixUnaryExpression(n) && [ts.SyntaxKind.ExclamationToken, ts.SyntaxKind.MinusToken].includes(n.operator)) {
       visit(n.operand);
-    } else if (ts.isVariableStatement(n) && (n.declarationList.flags & ts.NodeFlags.Const)) {
+    } else if (ts.isVariableStatement(n) && (n.declarationList.flags & declarations)) {
       for (const d of n.declarationList.declarations) {
         if (!ts.isIdentifier(d.name) || !d.initializer || d.type) fail("expected inferred local constant");
         visit(d.initializer);
