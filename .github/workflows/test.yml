@@ -134,3 +134,9 @@ jobs:
       - name: Verify R20 blind papers, acceptance and paired scoring without inference
         working-directory: evals/development-upgrade/r20
         run: python3 -B -m unittest discover -p 'test_*.py'
+
+      - name: Replay archived R20 scores and verify R21 blind trials offline
+        working-directory: evals/development-upgrade/r21
+        run: |
+          python3 -B ../r20/results/replay.py
+          python3 -B -m unittest discover -p 'test_*.py'

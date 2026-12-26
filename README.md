@@ -19,10 +19,10 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
-[R20 三组盲测与本地批量评分](evals/development-upgrade/r20/README.md)
-compares the same four tasks with no added guidance, pinned main and the
-current candidate. Export isolated chat prompts or run local clients.
-Only an explicit batch run contacts a model.
+[R21 按需加载与本机三组盲测](evals/development-upgrade/r21/README.md)
+covers 20 tasks with anonymous prompts, optional public feedback and offline
+scoring. See the [R20 实测与离线复核](evals/development-upgrade/r20/results/REPORT.md)
+for the previous trial and its receipts.
 
 ## Global development policy
 
