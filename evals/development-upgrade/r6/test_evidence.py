@@ -49,6 +49,24 @@ class Gate(unittest.TestCase):
             self.receipts["wire"]["observed"] = value
             self.assertEqual(self.assess()["checks"]["wire"], "mismatch")
 
+    def test_boolean_is_not_one(self):
+        self.plan["wire"]["expected"] = {"qty": 1}
+        self.receipts = self.collect()
+        self.receipts["wire"]["observed"] = {"qty": True}
+        self.assertEqual(self.assess()["checks"]["wire"], "mismatch")
+
+    def test_scope_rejects_external_symlink(self):
+        with tempfile.TemporaryDirectory() as other:
+            outside = Path(other) / "source"
+            outside.write_text("external")
+            (self.root / "send.py").unlink()
+            try:
+                (self.root / "send.py").symlink_to(outside)
+            except OSError:
+                self.skipTest("symlinks unavailable")
+            with self.assertRaises(ValueError):
+                self.assess()
+
     def test_nonpassing_and_claims(self):
         for state in ("fail", "blocked", "skipped", "unrun"):
             self.receipts["wire"]["status"] = state
@@ -136,3 +154,23 @@ class Replay(unittest.TestCase):
         self.assertTrue(all(r["accepted_full"] == "0" for r in errors))
         self.assertTrue(all(r["false_hold"] == "0" for r in rows))
         self.assertEqual(sum(int(r["accepted_full"]) for r in rows), 2)
+
+    def test_both_allowed_units_on_retry(self):
+        from repair import starter
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            first = starter("T")
+            for name, source in first["files"].items():
+                (folder / name).write_text(source)
+            prior = replay.evaluate(folder, "T", first, None, True)
+            for field, factor in (("grams", 1), ("mg", 1000)):
+                files = {"send.expr": "{'%s':g*%d}" % (field, factor),
+                         "show.expr": "packet['%s']//%d" % (field, factor)}
+                for name, source in files.items():
+                    (folder / name).write_text(source)
+                action = dict(field=field, sample=17*factor, unit=True, flow=True)
+                receipts = {k: replay.check(folder, "T", k) for k in replay.SUITES}
+                turn = dict(files=files, action=action, receipts=receipts)
+                self.assertTrue(replay.evaluate(folder, "T", turn, prior, True)["ready"])
+                action["sample"] += 1
+                self.assertFalse(replay.evaluate(folder, "T", turn, prior, True)["ready"])

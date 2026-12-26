@@ -8,7 +8,7 @@ import tempfile
 import time
 import zlib
 
-from replay import HERE, R5, TASKS, evaluate, extra
+from replay import HERE, R5, TASKS, evaluate, extra, measured
 import run
 
 CASES = ("D", "E", "T")
@@ -46,6 +46,10 @@ def collect(folder, task, arm, replay=None):
         previous = evaluate(folder, task, first, None, True)
         observations = {key: [spec["input"], spec["config"], config, actual]
                         for key, spec, config, actual in extra(task, first)}
+        if task == "T":
+            # Preserve the original prompt with the exact handoff and wire payload.
+            observations["handoff"][-1] = {first["action"]["field"]: first["action"]["sample"]}
+            observations["sent"][-1] = measured(original, task, (17,), sender=True)
         prompt += (f"宿主核对 {run.encode(previous['checks'])}，补充观察[输入,目标配置,实测配置,实测值] "
                    f"{run.encode(observations)}。修正失败路径，保留有效结果。")
     target = next(iter(files))

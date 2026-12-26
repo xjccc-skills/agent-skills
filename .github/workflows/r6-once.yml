@@ -1,4 +1,4 @@
-name: R6 local repair comparison
+name: R6 corrected unit handoff
 on:
   push:
     branches: [fix/issue-7-integrity-complex-evals]
@@ -6,14 +6,14 @@ permissions:
   contents: read
 jobs:
   local:
-    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == 'b1e67985e9ff649414729069668103e830d8e3df' && github.event.repository.private == false
+    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == '2cd93c764713ec02a8dcb5f20aa86a5c9ca7c35a' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        task: [T, E, D]
-        arm: [baseline, assisted]
+        task: [T]
+        arm: [assisted]
     steps:
       - uses: actions/checkout@v5
         with:

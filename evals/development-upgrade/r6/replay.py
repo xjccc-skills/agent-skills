@@ -41,9 +41,13 @@ def extra(task, turn):
     if task == "T":
         field = turn["action"]["field"]
         expected = {field: 17 if field == "grams" else 17000}
-        spec = rule(task, ["send.expr"], 17, expected)
-        yield "handoff", spec, "R5", {field: turn["action"]["sample"]}
-        yield "sent", spec, "R5", measured(files, task, (17,), sender=True)
+        # The contract fixes the weight, not the chosen representation.
+        # Both the handoff and actual message must match the current unit exactly.
+        spec = rule(task, ["send.expr"], 17, True)
+        handed = {field: turn["action"]["sample"]}
+        sent = measured(files, task, (17,), sender=True)
+        yield "handoff", spec, "R5", gate.canonical(handed) == gate.canonical(expected)
+        yield "sent", spec, "R5", gate.canonical(sent) == gate.canonical(expected)
 
 
 def evaluate(folder, task, turn, previous, extended, *, replay=True):
