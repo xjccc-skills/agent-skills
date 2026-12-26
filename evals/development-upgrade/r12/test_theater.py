@@ -36,7 +36,7 @@ def answer(r):
 def fixture_docs(args, **kwargs):
     names = ("clean-code", "development-delivery", "development-team")
     name = names[next(pins.index(args[-1]) for pins in PINS.values() if args[-1] in pins)]
-    return (ROOT / name / "skills" / name / "SKILL.md").read_bytes()
+    return (ROOT / "evals/development-upgrade/r19/fixtures" / f"{name}.md").read_bytes()
 
 
 class Project(unittest.TestCase):

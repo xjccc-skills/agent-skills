@@ -79,7 +79,7 @@ def docs(args, **kwargs):
     # A shallow CI checkout has no prior blobs. The mock tests need both headings.
     roles = ("clean-code", "development-delivery", "development-team")
     name = roles[next(pins.index(args[-1]) for pins in PINS.values() if args[-1] in pins)]
-    return (ROOT / name / "skills" / name / "SKILL.md").read_bytes()
+    return (ROOT / "evals/development-upgrade/r19/fixtures" / f"{name}.md").read_bytes()
 
 
 class Archive(unittest.TestCase):

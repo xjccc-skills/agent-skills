@@ -50,9 +50,9 @@ class Project(unittest.TestCase):
 
 
 def guide(oid):
-    # Offline CI may have a shallow checkout. Use current section names for fixture
-    # replies only. verify11 always requires the actual pinned Git objects.
+    # Offline CI may have a shallow checkout. Use the R19 entry points
+    # frozen at 44192b4 for mock replies only. Real replay still needs pinned blobs.
     names = ("clean-code", "development-delivery", "development-team")
     index = next(pins.index(oid) for pins in PINS.values() if oid in pins)
     name = names[index]
-    return (ROOT / name / "skills" / name / "SKILL.md").read_bytes()
+    return (ROOT / "evals/development-upgrade/r19/fixtures" / f"{name}.md").read_bytes()

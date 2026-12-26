@@ -67,7 +67,7 @@ def fixture(args, **kwargs):
     roles = ("clean-code", "development-delivery", "development-team")
     index = PINS["r16b"].index(args[-1])
     name = roles[index]
-    return (ROOT / name / "skills" / name / "SKILL.md").read_bytes()
+    return (ROOT / "evals/development-upgrade/r19/fixtures" / f"{name}.md").read_bytes()
 
 
 class Driver(unittest.TestCase):

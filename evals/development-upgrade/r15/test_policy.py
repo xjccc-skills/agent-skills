@@ -100,7 +100,7 @@ class Syntax(unittest.TestCase):
 def docs(args, **kwargs):
     names = ("clean-code", "development-delivery", "development-team")
     role = names[next(pins.index(args[-1]) for pins in PINS.values() if args[-1] in pins)]
-    return (ROOT / role / "skills" / role / "SKILL.md").read_bytes()
+    return (ROOT / "evals/development-upgrade/r19/fixtures" / f"{role}.md").read_bytes()
 
 
 class Archive(unittest.TestCase):

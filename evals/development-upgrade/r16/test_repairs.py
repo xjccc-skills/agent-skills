@@ -52,7 +52,7 @@ class Selection(unittest.TestCase):
 def fixture(args, **kwargs):
     roles = ("clean-code", "development-delivery", "development-team")
     name = roles[next(p.index(args[-1]) for p in PINS.values() if args[-1] in p)]
-    return (ROOT / name / "skills" / name / "SKILL.md").read_bytes()
+    return (ROOT / "evals/development-upgrade/r19/fixtures" / f"{name}.md").read_bytes()
 
 
 class Replay(unittest.TestCase):
