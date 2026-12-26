@@ -28,10 +28,20 @@ distinct. Reject a change that loses a passing case. Recheck the joined path.
 Distinguish zero, false and absence. Keep integer calculations exact.
 Check both sides of each limit and the public result.
 
+## Domain checks
+
+Test both sides of a limit. Preserve zero and missing values.
+Use exact integer operations for counts. Avoid invented caps or defaults.
+
 ## Repair checks
 
 Keep passing boundaries. Check null, zero and exact integer arithmetic.
 Fix the first failing operation before changing callers.
+
+## Domain checks
+
+Test both sides of a limit. Preserve zero and missing values.
+Use exact integer operations for counts. Avoid invented caps or defaults.
 
 ## Repair
 

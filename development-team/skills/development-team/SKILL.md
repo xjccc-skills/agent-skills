@@ -33,6 +33,11 @@ Route a remaining error to the first failing owner.
 Test the sender, a known message and the real connection separately.
 Repair the first divergent endpoint. Keep passing peers unchanged.
 
+## Partial delivery
+
+Test each changed file independently. Keep valid work in staging.
+Repair only unresolved files. Retest every caller and the joined path.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before

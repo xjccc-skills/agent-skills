@@ -26,6 +26,11 @@ Use the failing input and its nearest control to locate the branch.
 Write executable function bodies with return, never a sample value.
 Preserve parameter names. Use a different branch for a failing control.
 
+## File repair
+
+Keep names and units. Implement the stated domain without extra
+restrictions or exceptions. Follow the requested source format.
+
 ## Local work
 
 Confirm scope, reproduce defects or state gaps, then change minimally.
@@ -70,6 +75,11 @@ evidence or distinct repair remains. Keep independent checks out of feedback.
 Before another request, [classify the failure](references/source-repair.md)
 and verify that evidence or the repair plan changed. Route tool rejection
 separately from incorrect behavior. Hold ambiguous integration failures.
+
+For [multi-file repairs](references/multi-file-repair.md), keep independent
+improvements outside the accepted baseline. A rejected sibling should not
+erase them. Change representation after a stalled edit only when supported.
+Never change a business rule to fit an implementation.
 
 ## Final review
 
