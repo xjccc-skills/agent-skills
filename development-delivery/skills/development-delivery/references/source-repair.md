@@ -55,3 +55,10 @@ For connected writers, `route` receives independent checks in dependency
 order. On retry revisit only the first failing writer. If all independent
 checks pass but integration fails, investigate the boundary before any new
 edit. Always recheck the integrated result.
+
+If two faults cancel out, a correct endpoint alone can break a previously
+passing integration check. After rollback, retain the independently verified
+file separately. [Restage the endpoint](candidate-guard.md) only after the
+baseline and peer scope match and independent checks pass again. Select the
+next writer using the staged observations. On failed integration restore the
+previous combination. Do not accept the isolated proposal as final evidence.

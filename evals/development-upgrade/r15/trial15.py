@@ -10,7 +10,7 @@ import zlib
 
 from cases15 import GOALS, OWNERS, REPAIRS, TS, probes
 from project15 import HERE, ROOT, Project, normalize, path
-from candidate_guard import compare
+from candidate_guard import compare, restage
 from evidence_gate import canonical, digest
 from patch_feedback import contrast, edit_id
 from retry_policy import classify, next_request, route
@@ -98,18 +98,59 @@ def diagnostic(trace, owner):
     return classify(), ""
 
 
-def run_case(project, task, arm, docs, replay):
+def stage_peer(project, tests, retained, candidate, rows):
+    """Save an endpoint only when it passed alone and its peer still needs a repair."""
+    checks = {name: outcome([r for r in rows if r["target"] == name]) for name in retained}
+    passed = [name for name, report in checks.items() if report and all(report.values())]
+    if len(passed) != 1 or retained[passed[0]] == candidate[passed[0]]:
+        return None
+    owner = passed[0]
+    receipt = dict(scope=peer_scope(project, owner, tests),
+                   artifact=digest(candidate[owner]), checks=checks[owner])
+    return owner, candidate[owner], receipt
+
+
+def peer_scope(project, owner, tests):
+    return digest([owner, path(owner), tests, "units:int", project.fingerprint("service"),
+                   project.fingerprint("web")])
+
+
+def recover_peer(project, tests, saved):
+    owner, code, receipt = saved
+    baseline = project.files("T")
+    local = [x for x in tests if x[0] == owner]
+
+    def observe(source):
+        project.write({owner: source})
+        try:
+            return outcome(project.check(local))
+        finally:
+            project.write(baseline)
+
+    if restage(receipt, peer_scope(project, owner, tests), code, observe):
+        project.write({owner: code})
+        return owner
+    return None
+
+
+def run_case(project, task, arm, docs, replay, *, recover=False):
     tests = probes(task)
     initial = current = project.check(tests)
     calls, turns, seen, requested = [], [], set(), set()
     notes, causes, skipped = {}, {}, []
     new = arm == "r15"
+    saved = None
     stop = "budget"
     for i in range(2 if task in REPAIRS else 3):
         retry = i > 0 or task in REPAIRS
         before = project.files(task)
         stages = []
         checks = {o: [r["passed"] for r in current if r["target"] == o] for o in OWNERS[task]}
+        if saved is not None:
+            restored = recover_peer(project, tests, saved)
+            saved = None
+            if restored:
+                checks[restored] = [True] * len(checks[restored])
         pending = route(OWNERS[task], checks, retry=new and task == "T" and i > 0)
         if not pending:
             stop = "integration_hold"
@@ -156,12 +197,16 @@ def run_case(project, task, arm, docs, replay):
                     notes[k] = trace["errors"].get(k) or next(
                         (a["error"] for a in trace["attempts"] if "error" in a), "换用分支逐项处理边界，勿重复旧逻辑")
         if not stages:
+            project.write(before)
             stop = "no_new_plan"
             break
         receipt = project.check(tests)
         lost = compare(outcome(current), outcome(receipt))["lost"]
         if lost:
+            candidate = project.files(task)
             project.write(before)
+            if task == "T" and new and recover:
+                saved = stage_peer(project, tests, before, candidate, receipt)
             receipt = project.check(tests)
             for owner in pending:
                 causes[owner] = "contract"
@@ -180,13 +225,13 @@ def run_case(project, task, arm, docs, replay):
     return dict(initial=initial, calls=calls, turns=turns, stop=stop, counts=project.counts, suppressed=skipped)
 
 
-def trial(task, arm, replay=None):
+def trial(task, arm, replay=None, *, recover=False):
     docs = [subprocess.check_output(["git", "cat-file", "blob", oid], cwd=ROOT).decode()
             for oid in PINS[arm][:3 if task == "T" else 2]]
     with tempfile.TemporaryDirectory() as tmp:
         project = Project(Path(tmp), expanded=arm == "r15")
         start = time.monotonic_ns()
-        result = run_case(project, task, arm, docs, replay)
+        result = run_case(project, task, arm, docs, replay, recover=recover)
         elapsed = time.monotonic_ns() - start
     return dict(task=task, arm=arm, model=host.MODEL, digest=host.DIGEST, version=VERSION,
                 options=host.OPTIONS, elapsed_ns=elapsed, **result)

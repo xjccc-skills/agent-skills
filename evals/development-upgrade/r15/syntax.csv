@@ -1,0 +1,15 @@
+task,arm,old_project,old_score_or_reason,new_project,new_score_or_reason
+A,r14,passed,111,passed,111
+A,r15,failed,001,failed,001
+B,r14,failed,011,failed,011
+B,r15,passed,111,passed,111
+C,r14,passed,111,passed,111
+C,r15,passed,111,passed,111
+D,r14,rejected,unsupported TypeScript ExpressionStatement,rejected,unsupported TypeScript ExpressionStatement
+D,r15,rejected,unsupported TypeScript CallExpression,failed,110
+R,r14,passed,111,passed,111
+R,r15,rejected,unsupported Python Raise,rejected,unsupported Python Raise
+S,r14,failed,000,failed,000
+S,r15,failed,000,failed,000
+T,r14,passed,111,passed,111
+T,r15,passed,111,passed,111

@@ -82,3 +82,8 @@ jobs:
         run: |
           (cd evals/development-upgrade/r14 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           python3 -B -m unittest discover -s evals/development-upgrade/r14 -p 'test_*.py'
+
+      - name: Check R15 retry decisions and warehouse integration without inference
+        run: |
+          (cd evals/development-upgrade/r15 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          python3 -B -m unittest discover -s evals/development-upgrade/r15 -p 'test_*.py'
