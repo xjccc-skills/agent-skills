@@ -6,14 +6,27 @@ permissions:
   contents: read
 jobs:
   local:
-    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == 'b2e6079fa30a2da63ed684d3f8d1b5cb827b38d4' && github.event.repository.private == false
+    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == 'f99fd492ae7ab353dceb45eb0085d91e3aff8bf5' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        task: [K2, M7, R6, Q4, T9]
-        arm: [R3, candidate]
+        include:
+          - task: M7
+            arm: R3
+          - task: K2
+            arm: candidate
+          - task: R6
+            arm: candidate
+          - task: Q4
+            arm: R3
+          - task: M7
+            arm: candidate
+          - task: R6
+            arm: R3
+          - task: K2
+            arm: R3
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,4 +51,4 @@ jobs:
           trap 'kill "$!" || true' EXIT
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:11434/api/version
           ollama pull qwen2.5-coder:7b 2> "$RUNNER_TEMP/pull.log" || { tail -c 500 "$RUNNER_TEMP/pull.log"; exit 1; }
-          python3 -B "$R4/round2/run.py" "$CASE" "$ARM"
+          python3 -B "$R4/round2/run.py" "$CASE" "$ARM" --repair
