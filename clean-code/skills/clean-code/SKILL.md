@@ -22,8 +22,9 @@ Check shape and meaning independently, including missing and invalid inputs.
 
 Locate the first divergence. Flip one condition to show when the
 output must change. Preserve unrelated fields and working paths.
-Retest both cases. Compare outputs on the same inputs. A cosmetic edit
-with identical failures is no progress. Keep unresolved failures open.
+Retest both cases. Compare by stable check ID, including earlier successes.
+Reject any regression even if the total improves. Keep the last verified
+candidate until a better one passes. Do not count a no-op as a fix.
 
 ## Review
 

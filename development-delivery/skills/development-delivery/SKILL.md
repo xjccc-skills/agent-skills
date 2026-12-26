@@ -36,8 +36,10 @@ receipts over claims. Hold on conflicts, mismatch, blocked or missing checks.
 ## Retry
 
 Pair a failure with a one-condition contrast. Rerun affected checks.
-Compare actual results, including previously passing cases. With no change
-in behavior stop repeating that approach. Keep the failure open.
+Restore the relevant contract and actual failure. For rejected syntax or
+stalled behavior, switch to constrained decisions if supported. Evaluate
+[in isolation](references/candidate-guard.md). Keep earlier passes, require
+a new pass, retest the assembled candidate and hold unresolved checks.
 Never weaken checks or extend timeouts for a pass.
 Without tools report unrun commands, inputs and expectations.
 
@@ -54,7 +56,8 @@ repeat reviews. Report candidate, verdicts, self-review, evidence and gaps.
 
 For a narrow worker send only the relevant instructions and its file,
 allowed operations and checks. Keep authorization and both reviews with
-the coordinator. Load recovery, evidence and retry details when triggered.
+the coordinator. On failure include the rejected proposal, current file,
+permitted operations and relevant recovery, evidence or handoff rules.
 
 - [Phase checks](references/phase-checks.md) for readiness, release, incidents
   or durable writes. Readiness never authorizes release.

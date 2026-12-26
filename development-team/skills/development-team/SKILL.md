@@ -25,8 +25,10 @@ and connected behavior separately. Send failures to the first divergent
 owner with a contrasting example. Hand off the actual field, unit, scale
 and sample. Check reversible conversions exactly and lossy ones against
 the agreed tolerance. Keep the contract even if the producer fails.
-Compare actual outputs before retrying. Preserve working peers and retest affected
-targets and integration. Missing replies stay pending.
+Stage each writer separately. Check its own contract before handoff.
+Share the actual output and any failure alongside the agreed example.
+Retry only unresolved owners. Preserve passing peers, then retest both
+ends and the integrated path. Missing replies stay pending.
 
 ## Acceptance
 
