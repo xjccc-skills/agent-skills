@@ -5,45 +5,33 @@ description: Review code changes for behavioral regressions, broken contracts an
 
 # Clean Code
 
-Follow project idioms. Keep reviews read-only. For authorized changes,
-address a demonstrated failure or maintenance cost in the smallest useful
-step. For a refactor, establish the baseline first and preserve behavior.
+Keep reviews read-only. For an authorized improvement, establish the
+baseline, show a failure or concrete maintenance cost and take the smallest
+useful step consistent with project idioms. Preserve unrelated behavior.
 
-## Follow the change
+## Trace the change
 
-Compare the actual diff and required deliverables with the request. Trace
-a changed input through callers to a consumer. For a reversible mechanical
-edit with no shared contract, state, permissions or external effects, check
-usages, output and required project checks. Stop expanding the review when
-these establish equivalence and no concrete risk remains.
+Compare the diff and deliverables with the request. Follow the affected
+input to a consumer. For a mechanical edit, stop after checking usages,
+output and required project checks if equivalence is clear.
 
-For a behavior change, investigate the most consequential plausible failure
-first. Expand along affected dependencies when evidence reveals a new risk.
+Report a new defect only when a valid trigger yields a newly wrong
+observable result. Compare both versions on that input. Separate existing
+issues, omissions, uncertainty and optional cleanup. When evidence is
+missing, state what to check. Never manufacture a finding.
 
-- At a trust boundary, validate shape and meaning before using typed values.
-  Check serialized types, units and error handling. Preserve untouched fields
-  from the trusted source. Distinguish absence from valid zero or false.
-- Isolate a condition with inputs that should differ in outcome. Check exact
-  limits and neighbors, interacting conditions, and integer precision where
-  relevant. Avoid inventing restrictions to fit one example.
-- For shared state or overlapping work, establish ownership and a possible
-  failure order before adding coordination. Check both arrival orders and
-  the cost of synchronization. See [concurrency](references/concurrency.md).
+## Expand only where needed
 
-## Decide and verify
+- For disputed equivalence or mixed changes, use [regression checks](references/regressions.md).
+- At a trust boundary validate shape, type, units and meaning before use.
+  Preserve untouched values and distinguish absence from zero or false.
+- For overlapping work, establish ownership, feasible order and cost
+  before adding synchronization. Use [concurrency](references/concurrency.md).
+- For design trade-offs choose [principles](references/principles.md) or
+  [examples](references/decision-examples.md). For a planned structural
+  change use [refactoring](references/refactoring.md).
 
-Tie each finding to a trigger, observable consequence and smallest fix
-or test. For maintenance concerns show what the next change would cost
-before adding abstractions. Consult [principles](references/principles.md) or
-[examples](references/decision-examples.md) for trade-offs and
-[refactoring](references/refactoring.md) for uncertain equivalence.
-
-After edits, recheck the failing case, earlier passes and the integrated
-result. Preserve interfaces, formats, errors, effect order and performance
-outside the agreed change. Compare individual checks to detect regressions
-hidden by a higher total.
-
-Report findings by impact and location with evidence. Separate introduced
-defects, existing issues, missing deliverables and unverified risks from
-optional improvements. If nothing actionable remains, state the coverage
-and any gaps. Keep required project checks and independent reviews.
+Report impact, location, trigger, consequence and smallest fix or test.
+If no actionable defect remains, state coverage and gaps. After edits,
+check the failure, previous passes and integrated result. Compare individual
+outcomes. Preserve required project checks and independent reviews.

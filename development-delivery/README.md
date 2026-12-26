@@ -46,6 +46,9 @@ Start with the concise [English workflow](skills/development-delivery/SKILL.md) 
 Routine reversible changes use the selected route and mandatory final gate; load
 only matching checks when risks arise:
 
+- [Coupled limits](skills/development-delivery/references/invariants.md) — precision, final state and rejection.
+- [Readiness evidence](skills/development-delivery/references/decisions.md) — decide which receipts apply.
+- [Failed checks](skills/development-delivery/references/recheck.md) — diagnose the next useful attempt.
 - [State and effects](skills/development-delivery/references/state-and-effects.md) — writes, retries, permission and restored state.
 - [Compatibility and recovery](skills/development-delivery/references/compatibility-and-recovery.md) — migration, versions and rollback.
 - [Visible and exported output](skills/development-delivery/references/visible-and-exported-output.md) — UI, media, multi-part save and sharing.

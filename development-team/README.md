@@ -4,6 +4,10 @@ Use one role for a focused task or ask the coordinator to divide a change among
 the relevant roles. Each folder under `skills/` works on its own. The team
 can work in one session or delegate when the host supports it.
 
+Use [integration checks](skills/development-team/references/integration.md)
+when components exchange data. Load the role guide only if ownership is unclear.
+A focused task can proceed without extra roles or a particular model.
+
 ## Choose an entry
 
 | Skill | Example request |

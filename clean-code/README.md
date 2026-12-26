@@ -8,6 +8,10 @@ The skill deliberately avoids universal line or parameter limits. Those are insp
 
 It independently synthesizes Robert C. Martin's *Clean Code: A Handbook of Agile Software Craftsmanship* (Prentice Hall, 2008) and Martin Fowler's *Refactoring: Improving the Design of Existing Code*, second edition (2018, with Kent Beck). Clean Code helps identify a useful improvement; Refactoring guides small, verified steps that preserve observable behavior. Modern adaptations and original examples are identified explicitly. This is not a chapter-by-chapter summary of either book.
 
+For a suspected regression, use [regression checks](skills/clean-code/references/regressions.md)
+to compare the same supported input before and after the change. Load other
+references only for risks that arise during review.
+
 ## Install
 
 ### Claude Code
