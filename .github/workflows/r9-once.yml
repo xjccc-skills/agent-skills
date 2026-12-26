@@ -1,4 +1,4 @@
-name: R9 local repair comparison
+name: R9 recovery follow-up
 on:
   push:
     branches: [fix/issue-7-integrity-complex-evals]
@@ -6,14 +6,17 @@ permissions:
   contents: read
 jobs:
   local:
-    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == '90c346202bdfa3bd931801e778f07e0eb60af8ee' && github.event.repository.private == false
+    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == '9314d0df02d0091e357342bea6a380d1f3180b9b' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        task: [T, H, D, B, C, A]
-        arm: [r8, r9]
+        include:
+          - {task: H, arm: parts}
+          - {task: D, arm: parts}
+          - {task: F, arm: r9}
+          - {task: F, arm: parts}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,4 +41,4 @@ jobs:
           trap 'kill "$!" || true' EXIT
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:11434/api/version
           ollama pull qwen2.5-coder:7b 2> "$RUNNER_TEMP/pull.log" || { tail -c 500 "$RUNNER_TEMP/pull.log"; exit 1; }
-          python3 -B "$r9/trial9.py" "$CASE" "$ARM"
+          python3 -B "$r9/recovery9.py" "$CASE" "$ARM"

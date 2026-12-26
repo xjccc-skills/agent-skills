@@ -19,11 +19,13 @@ PINS = {
 }
 
 
-def feedback(task, rules, defects, arm):
-    if arm == "r8" or not FIELDS[task]:
+def feedback(task, rules, defects, arm, *, fields=None):
+    if fields is None:
+        fields = FIELDS[task]
+    if arm == "r8" or not fields:
         return trial8.feedback(rules, defects, "r8")
     lines = []
-    pairs = repair_loop.contrasts(rules, defects, fields=FIELDS[task])
+    pairs = repair_loop.contrasts(rules, defects, fields=fields)
     for target, errors in repair_loop.focus(rules, defects).items():
         first = errors[0]
         lines.append(f"{target} {host.encode(first['input'])} 实际{host.encode(first['actual'])}"
@@ -37,7 +39,7 @@ def feedback(task, rules, defects, arm):
                       for r in (a, b)]
             context = host.encode(fixed) + " 固定，" if fixed else ""
             lines.append("契约对照 " + context + "，".join(values))
-    if task in ("D", "H"):
+    if task in ("D", "H", "F"):
         lines.append("先按全部前提决定能否替换，否则保留旧值。仅在所选值为 None 时用默认值。")
     return "\n".join(lines)
 
