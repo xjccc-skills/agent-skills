@@ -8,6 +8,12 @@ description: Verify implementations, fixes and refactors against observable acce
 Stay within authorization. Apply silently. Plans and reviews are read-only
 except requested artifacts. Never invent evidence or approval.
 
+## Scoped implementation
+
+Edit the real function against its callers. Keep the signature and untouched
+fields. Preserve boundaries and missing values. Use the project's language
+and existing dependencies. Return only the requested edit.
+
 ## Local work
 
 Confirm scope, reproduce defects or state gaps, then change minimally.
@@ -37,7 +43,8 @@ receipts over claims. Hold on conflicts, mismatch, blocked or missing checks.
 
 Pair a failure with a one-condition contrast. Rerun affected checks.
 Restore the relevant contract and actual failure. For rejected syntax or
-stalled behavior, switch to constrained decisions if supported. Evaluate
+stalled behavior, change approach. Prefer actual source patches. Continue
+from verified partial edits within one budget. Evaluate
 [in isolation](references/candidate-guard.md). Keep earlier passes, require
 a new pass, retest the assembled candidate and hold unresolved checks.
 Never weaken checks or extend timeouts for a pass.

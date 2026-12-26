@@ -18,6 +18,11 @@ Keep unchanged fields outside the edit. Copy values from the trusted source.
 Compare serialized types, null and zero with the old contract.
 Check shape and meaning independently, including missing and invalid inputs.
 
+## Patch review
+
+Trace public values through the real consumer. Keep zero, false and missing
+distinct. Reject a change that loses a passing case. Recheck the joined path.
+
 ## Repair
 
 Locate the first divergence. Flip one condition to show when the

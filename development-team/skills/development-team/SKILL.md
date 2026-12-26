@@ -16,6 +16,12 @@ messages, units, boundaries, outputs, ownership, authorization and evidence
 before dependent writes. One writer per path including generated files,
 types and migrations. Serialize overlaps.
 
+## Resume a writer
+
+After rollback, restage a verified proposal only if scope and dependencies
+match. Recheck its endpoint in a clean copy. Hand off its actual output,
+then ask only unresolved owners. Retest both endpoints and integration.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before
