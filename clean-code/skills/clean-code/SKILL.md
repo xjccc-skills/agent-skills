@@ -10,14 +10,12 @@ Follow project idioms. Keep reviews read-only unless edits are authorized.
 - Reversible mechanical edit without shared contract, state, permission or
   external effects: compare caller and output before and after. Inspect the
   diff and run required checks. Stop when equivalent.
-- Behavior change: trace a consequential counterexample through the public
-  entry point to each affected reader and writer. Include checks outside the
-  diff. Cross each changed branch with missing, valid boundary and invalid
-  inputs. Exercise both keeping the previous value and accepting a new one.
-- Fix or rework: preserve the failing input and expected observation from
-  the contract. Confirm the old assertion fails for the defect, not setup.
-  Fix its owner. Require the same case and a neighboring valid case to pass
-  on the revision. Keep unresolved failures open, explaining contrary evidence.
+- Behavior change: trace failures through real callers and consumers beyond
+  the diff. Vary independent inputs separately. Cross interacting conditions,
+  including missing, invalid and valid edge values, retention and replacement.
+- Fix or rework: confirm the defect against the contract. Compare the
+  failing input to a nearby success. Fix the first divergent step. Retest
+  both. Explain conflicting evidence and leave unresolved failures open.
 - Refactor: baseline first. Check one seam at a time, preserving formats,
   interfaces, errors, effect order, performance and unrelated work.
 

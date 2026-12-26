@@ -16,10 +16,10 @@ affected by changes. Distinguish failure from missing proof. Read assertions
 even on exit zero. Blocked, skipped or unrun checks cannot pass. Without
 tools give the candidate, command, input and expectation, marked not run.
 
-With a trusted host, [bind checks and enforce retries](references/evidence-gate.md).
-Return failing inputs and actual vs expected results for repair. Rerun
-required checks even if the author skips them. Hold on missing evidence,
-mismatch or exhausted retries. Without a host verify directly.
+[Enforce retests](references/evidence-gate.md) with a trusted host or check
+directly. Send the owner the failing input, expected and actual values.
+Rerun required checks. Hold on gaps or failures. If files and failures
+repeat, stop automatic retries and report the unresolved case.
 
 ## Verify the relevant phase
 
@@ -53,10 +53,10 @@ extend timeouts to claim success.
 2. Clean Code Review checks the same diff with `clean-code`. If unavailable,
    disclose direct review of correctness, contracts, errors, scope and upkeep.
 
-On feedback preserve the failed case. Reproduce, fix or explain conflicting
-evidence, then rerun that case, affected checks and both reviews. Require
-verification, both passes and any mandatory independent review. Report
-candidate, verdicts, self-review, evidence and remaining gaps once.
+On feedback reproduce the original failure, fix or explain conflicts and
+rerun failed and affected checks and both reviews. Require all checks,
+both passes and mandatory independent reviews. Report candidate, verdicts,
+self-review, evidence and gaps once.
 
 For instruction changes or runtime controls see [conditional guidance](references/conditional-guidance.md).
 For handoff see [record](references/delivery-record.md).

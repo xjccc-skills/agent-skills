@@ -6,21 +6,35 @@ from math import prod
 import evidence_gate as gate
 
 
-def examples(axes, *, incidents=(), limit=64):
+def examples(axes, *, incidents=(), limit=64, independent=False):
     """Cross small project-defined boundary domains and retain exact past inputs."""
     gate.require(gate.mapping(axes) and axes and type(limit) is int and limit > 0,
                  "expected named domains and a positive case budget")
     gate.require(all(isinstance(values, list) and values for values in axes.values()),
                  "empty or invalid boundary domain")
-    gate.require(prod(map(len, axes.values())) <= limit, "boundary product exceeds budget")
+    gate.require(type(independent) is bool, "expected a boolean independence decision")
+    if independent:
+        # The first value in each domain defines the common control.
+        count = 1 + sum(len(values) - 1 for values in axes.values())
+    else:
+        count = prod(map(len, axes.values()))
+    gate.require(count <= limit, "boundary cases exceed budget")
     unique = {}
     for sample in incidents:
         gate.require(gate.mapping(sample) and sample.keys() == axes.keys(), "incident fields differ")
         unique[gate.canonical(sample)] = sample
         gate.require(len(unique) <= limit, "incident budget exceeded")
-    for values in product(*axes.values()):
-        sample = dict(zip(axes, values))
-        unique[gate.canonical(sample)] = sample
+    if independent:
+        control = {name: values[0] for name, values in axes.items()}
+        unique[gate.canonical(control)] = control
+        for name, values in axes.items():
+            for value in values[1:]:
+                sample = {**control, name: value}
+                unique[gate.canonical(sample)] = sample
+    else:
+        for values in product(*axes.values()):
+            sample = dict(zip(axes, values))
+            unique[gate.canonical(sample)] = sample
     gate.require(len(unique) <= limit, "combined case budget exceeded")
     return deepcopy(list(unique.values()))
 
@@ -44,10 +58,34 @@ def attempt(root, plan, observe, previous=None, claims=None):
     return dict(report=report, receipts=receipts, failures=failures)
 
 
-def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None):
+def focus(plan, defects):
+    """One counterexample per target, with a nearby contrasting failure when available."""
+    grouped = {}
+    for key, error in defects.items():
+        grouped.setdefault(plan[key]["target"], []).append(error)
+    result = {}
+    for target, errors in grouped.items():
+        first = errors[0]
+        result[target] = [first]
+        a = first["input"]
+        if not gate.mapping(a):
+            continue
+        for other in errors[1:]:
+            b = other["input"]
+            if (gate.mapping(b) and a.keys() == b.keys()
+                    and sum(gate.canonical(a[k]) != gate.canonical(b[k]) for k in a) == 1
+                    and gate.canonical(first["expected"]) != gate.canonical(other["expected"])):
+                result[target].append(other)
+                break
+    return deepcopy(result)
+
+
+def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None, stop_unchanged=False):
     """A repair callback may edit the candidate. Only new observations can clear failures."""
     gate.require(type(retries) is int and retries >= 0, "invalid retry budget")
+    gate.require(type(stop_unchanged) is bool, "expected a boolean retry policy")
     plan = deepcopy(plan)
+    last = None
     history = []
     for index in range(retries + 1):
         reported = claims() if claims is not None else None
@@ -63,5 +101,12 @@ def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None):
                    if v["state"].split()[0] in ("fail", "mismatch")}
         if not defects:
             break
+        if stop_unchanged:
+            files = {name for spec in plan.values() for name in spec["files"]}
+            signature = gate.digest([{name: gate.file_id(root.resolve(), name) for name in files},
+                                     entry["failures"]])
+            if last == signature:
+                return dict(ready=False, history=history, stopped="unchanged")
+            last = signature
         repair(deepcopy(defects))
     return dict(ready=previous["ready"], history=history)

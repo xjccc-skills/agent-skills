@@ -34,11 +34,11 @@ acceptance and `code-reviewer` for the integrated diff.
 On resume reconcile revision, local changes, scope, owners, decisions,
 external state and uncertain writes before retrying. Inspect returned files
 and receipts. Compare the sender's actual output with the agreement, then
-feed it to the real reader. Also test the reader with a contract example
-so paired mistakes cannot cancel out. Check boundaries. Return the failing
-payload, expected value and observation to the responsible owner.
-Repeat failed and affected checks on the combined revision. Reuse only
-permitted matching evidence. Missing responses stay pending.
+feed it to the real reader. Also test the reader on a known-good payload.
+Check boundaries. Return the failing payload, expectation and observation
+to the first failing owner. Preserve working peers. Retest affected targets
+and integration on the combined revision. Reuse only permitted matching
+evidence. Missing responses stay pending.
 
 For implementations, fixes and refactors require Development Delivery and
 Clean Code Review. If unavailable disclose direct review of results, files,
