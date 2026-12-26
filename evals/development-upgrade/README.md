@@ -12,6 +12,8 @@
 
 [R5 隔离项目盲测](r5/README.md)使用五道新题，比较指南改动前后的真实文件、测试回执与返工结果。
 
+[R6 回执检查与返工复测](r6/README.md)回放 R5 的 16 次交付，并用同一免费模型重试三道未达标题。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。
