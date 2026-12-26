@@ -6,13 +6,13 @@ permissions:
   contents: read
 jobs:
   local:
-    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == '99444e2164b9b300bbe5276bf7369d704d4a1062' && github.event.repository.private == false
+    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == '740e9abef381f64f6f42e76d4ce172321f7d4d09' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        task: [K2, M7, R6, Q4, T9]
+        task: [M7, R6, Q4, T9]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,4 +36,4 @@ jobs:
           trap 'kill "$!" || true' EXIT
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:11434/api/version
           ollama pull qwen2.5-coder:1.5b 2> "$RUNNER_TEMP/pull.log" || { tail -c 500 "$RUNNER_TEMP/pull.log"; exit 1; }
-          python3 -B "$R4/round1/run.py" "$RUNNER_TEMP/bundle" "$CASE"
+          python3 -B "$R4/round1/run.py" "$RUNNER_TEMP/bundle" "$CASE" --history "$R4/round1/first.jsonl"

@@ -51,13 +51,25 @@ def collect(bundle, code, arm, history):
     return meta
 
 
+def follow_ups(archive):
+    histories = {task: {} for task in TASKS}
+    for line in archive.read_text(encoding="utf8").splitlines():
+        record = json.loads(line)
+        if "feedback" in record:
+            histories[record["task"]][record["arm"]] = [{
+                "answer": record["receipt"]["message"]["content"],
+                "feedback": record["feedback"],
+            }]
+    return histories
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("bundle", type=Path)
     parser.add_argument("task", choices=TASKS)
-    parser.add_argument("--history", type=Path, help="Only the failed arms, with prior answers and feedback")
+    parser.add_argument("--history", type=Path, help="Locked first-turn JSONL including feedback")
     args = parser.parse_args()
-    histories = json.loads(args.history.read_text(encoding="utf8")) if args.history else None
+    histories = follow_ups(args.history) if args.history else None
     for group in ORDERS[TASKS.index(args.task)]:
         if histories is not None and group not in histories[args.task]:
             continue
