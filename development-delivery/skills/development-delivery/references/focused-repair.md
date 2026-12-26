@@ -18,3 +18,11 @@ verified baseline, send only that owner's evidence and any required wire
 message, then rerun every owner and integration on the new snapshot.
 Do not guess an owner from an integration-only failure. Measure first-pass
 and final completion separately, including stalled and rejected attempts.
+
+When a trial edit fails, keep the current working snapshot separate from
+the candidate. Use `retry_witness` to show one new regression or remaining
+failure with its exact input, active result, proposed result and target.
+Discard the witness on a source, test or upstream change. A compile rejection
+has no observed value. Report its diagnostic instead. Before requesting a
+rewrite check that the host accepts valid local operations in the target
+language. Never turn a host limitation into a product requirement.

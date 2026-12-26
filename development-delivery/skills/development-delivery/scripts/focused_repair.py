@@ -44,3 +44,22 @@ def last_owner(checks):
         for v in checks.values()), "incomplete owner evidence")
     pending = [name for name, flags in checks.items() if not all(flags)]
     return pending[0] if len(pending) == 1 else None
+
+
+def retry_witness(active, proposed):
+    """Compare one isolated candidate against matching public checks only."""
+    examples(active)
+    examples(proposed)
+    require(len(active) == len(proposed), "different test counts")
+    failures = []
+    for current, candidate in zip(active, proposed):
+        require(all(canonical(current[k]) == canonical(candidate[k])
+                    for k in ("target", "sample", "expected")), "different test scope")
+        if not candidate["passed"]:
+            failures.append((current, candidate))
+    if not failures:
+        return None
+    current, candidate = max(failures, key=lambda pair: (
+        pair[0]["passed"], canonical(pair[0]["result"]) != canonical(pair[1]["result"])))
+    return deepcopy(dict(sample=current["sample"], active=current["result"],
+                         proposed=candidate["result"], expected=current["expected"]))

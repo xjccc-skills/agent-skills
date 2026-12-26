@@ -40,8 +40,8 @@ when safe. Distinguish missing, zero and equality. Preserve the input range.
 
 ## Independent failures
 
-Handle each failing condition. Check missing versus zero and equality.
-Check both ends of a range, using exact arithmetic for integer units.
+Separate missing, zero and negative inputs before applying defaults.
+Check equality and combined conditions. Use exact integer arithmetic.
 
 ## Repair checks
 

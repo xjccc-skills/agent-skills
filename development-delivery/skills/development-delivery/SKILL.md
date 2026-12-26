@@ -41,7 +41,8 @@ the required effect. Stop unchanged retries. Check net progress.
 ## Focused contract
 
 Implement every stated case in the original parameters and units.
-Return only executable code. Keep passing behavior.
+Keep passing behavior. On retry distinguish the active code from a
+discarded edit. Correct the observed cause without repeating that edit.
 
 For bounded edits use the [focused repair guide](references/focused-repair.md)
 to limit context, check each result and retest the complete path.

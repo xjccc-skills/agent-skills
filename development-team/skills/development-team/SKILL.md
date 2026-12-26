@@ -47,8 +47,8 @@ including stale responses arriving after a newer update.
 
 ## Last failing file
 
-Keep passing files fixed. Repair the remaining owner against the real
-message, then recheck the producer, consumer and full path.
+Freeze verified peers. Check the actual message against the shared
+type and consumer. Test both arrival orders before accepting async work.
 
 ## Handoff
 
