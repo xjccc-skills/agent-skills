@@ -1,4 +1,4 @@
-name: R11 parcel CLI comparison
+name: R11 retry diagnostic
 on:
   push:
     branches: [fix/issue-7-integrity-complex-evals]
@@ -6,14 +6,13 @@ permissions:
   contents: read
 jobs:
   local:
-    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == 'fc2447cb63500aa58c6559775627bc30ff50ccc2' && github.event.repository.private == false
+    if: github.repository == 'xjccc-skills/agent-skills' && github.event.before == '3fb0732b5f871358822ed12c4a75c4e940573099' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        task: [R, T, D, B, C, A]
-        arm: [r10, r11]
+        task: [A, B, D, R]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -23,7 +22,6 @@ jobs:
         env:
           OLLAMA_HOST: 127.0.0.1:11434
           OLLAMA_NO_CLOUD: "1"
-          ARM: ${{ matrix.arm }}
           CASE: ${{ matrix.task }}
         run: |
           set -eu
@@ -38,4 +36,4 @@ jobs:
           trap 'kill "$!" || true' EXIT
           curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:11434/api/version
           ollama pull qwen2.5-coder:7b 2> "$RUNNER_TEMP/pull.log" || { tail -c 500 "$RUNNER_TEMP/pull.log"; exit 1; }
-          python3 -B "$r11/trial11.py" "$CASE" "$ARM"
+          python3 -B "$r11/retry11.py" "$CASE"
