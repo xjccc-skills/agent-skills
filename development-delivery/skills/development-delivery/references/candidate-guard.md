@@ -53,3 +53,24 @@ using a shared limit across all passes. File formatting, a larger total
 with a previously working case lost, and repeated candidates cannot advance
 the search. Record the starting decision, each test result and the selected
 candidate. This helper does not persist files or infer release readiness.
+
+## Recheck an isolated file after a joint rollback
+
+A trusted host can store a receipt with three entries. Use a scope digest
+covering the owner, path, contract, dependency versions, runtime and test
+plan, an artifact digest of the proposed source, and a nonempty map of
+independent check IDs to boolean results. Recompute the scope from the
+current project. Keep receipts separate from worker responses.
+
+~~~python
+from candidate_guard import restage
+from evidence_gate import digest
+
+receipt = dict(scope=original_scope, artifact=digest(proposal), checks=observed)
+if restage(receipt, current_scope, proposal, rerun_in_clean_copy):
+    stage_for_integration(proposal)
+~~~
+
+The callback must run fresh checks against the supplied file and return the
+same IDs. A mismatch or failed observation prevents reuse. Treat malformed
+receipts and changed check IDs as errors. Verify the assembled project again.

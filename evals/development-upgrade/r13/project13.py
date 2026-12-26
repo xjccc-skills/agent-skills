@@ -101,12 +101,21 @@ class Project:
         self.cache = {}
         install(folder)
 
+    def sources(self, language):
+        # All source and configuration files in these two flat projects.
+        root = self.folder / language
+        inputs = {p.name: p.read_text() for p in root.iterdir() if p.is_file()}
+        if language == "web":
+            for name in ("build.cjs", "package-lock.json"):
+                inputs[name] = (HERE / name).read_text()
+        return digest(inputs)
+
     def run(self, language, items):
         payload = json.dumps(items)
         node = shutil.which("node")
         if language == "web":
             root = self.folder / "web"
-            key = digest({p.name: p.read_text() for p in root.iterdir() if p.is_file()})
+            key = self.sources("web")
             if not self.reuse or self.compiled != key:
                 self.counts["builds"] += 1
                 self.compiled = None
@@ -133,7 +142,7 @@ class Project:
         return results
 
     def check(self, task, probes, *, fresh=True):
-        key = digest([task, files(self.folder, task), probes])
+        key = digest([task, self.sources("web"), self.sources("service"), probes])
         if self.reuse and not fresh and key in self.cache:
             self.counts["cached"] += len(probes)
             return self.cache[key]

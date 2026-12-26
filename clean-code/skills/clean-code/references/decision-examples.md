@@ -60,6 +60,7 @@ return presentUser(user);
 - **Signal:** `null` appears in the interface, but it has one documented meaning: no matching user.
 - **Decision:** retain that contract and handle absence at the caller. Keep database failures on the existing error path; converting every exception to `null` would hide an outage as a missing user.
 - **Proof:** an existing user is returned, a missing user produces the expected not-found outcome, and a database failure remains distinguishable.
+- When an output field is also used in a calculation, check its serialized value separately. A default for arithmetic can erase a missing value on the wire. Exercise zero and absence with the same other inputs and compare both outputs.
 - **Change the decision when:** the sentinel conflates several states that callers must handle differently. Then choose an explicit result type and migrate the affected callers within scope.
 
 ## 5. A one-line defect inside a complex module

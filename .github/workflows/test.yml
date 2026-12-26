@@ -69,3 +69,11 @@ jobs:
           python3 -B -m unittest discover -s evals/development-upgrade/r10 -p 'test_*.py'
           python3 -B -m unittest discover -s evals/development-upgrade/r11 -p 'test_*.py'
           python3 -B -m unittest discover -s evals/development-upgrade/r12 -p 'test_*.py'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exercise cross-language repair and handoff fixtures without inference
+        run: |
+          (cd evals/development-upgrade/r13 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          python3 -B -m unittest discover -s evals/development-upgrade/r13 -p 'test_*.py'
