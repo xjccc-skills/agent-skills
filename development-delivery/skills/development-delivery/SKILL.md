@@ -7,7 +7,7 @@ description: Verify implementations, fixes and refactors against observable acce
 
 Stay within authorization. Apply silently. Plans and reviews are read-only
 except requested artifacts. Never invent evidence or approval.
-Use Focused edit only when the caller explicitly requests function
+Use Focused edit and Source response only when the caller explicitly requests function
 bodies. Keep normal implementation and reporting requirements otherwise.
 
 ## Scoped implementation
@@ -20,6 +20,11 @@ and existing dependencies. Return only the requested edit.
 
 Return the changed body only. Preserve names and passing paths.
 Use the failing input and its nearest control to locate the branch.
+
+## Source response
+
+Write executable function bodies with return, never a sample value.
+Preserve parameter names. Use a different branch for a failing control.
 
 ## Local work
 
@@ -61,6 +66,10 @@ For a [bounded source edit](references/source-repair.md), separate a
 rejected wrapper from a failed assertion. Compare normalized proposals
 before retrying. Change strategy on a repeated failure. Stop when no new
 evidence or distinct repair remains. Keep independent checks out of feedback.
+
+Before another request, [classify the failure](references/source-repair.md)
+and verify that evidence or the repair plan changed. Route tool rejection
+separately from incorrect behavior. Hold ambiguous integration failures.
 
 ## Final review
 

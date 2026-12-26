@@ -28,6 +28,11 @@ Keep both sides on the agreed wire type. Compare a boundary pair
 at each endpoint, then run a fresh message through both together.
 Route a remaining error to the first failing owner.
 
+## Targeted handoff
+
+Test the sender, a known message and the real connection separately.
+Repair the first divergent endpoint. Keep passing peers unchanged.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before

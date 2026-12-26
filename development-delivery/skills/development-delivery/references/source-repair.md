@@ -36,3 +36,22 @@ was skipped. Report stalled changes and missing checks separately.
   observations from that rejected edit. Keep the previous file. On boundary
   failures, include the exact limit and the adjacent input that must behave
   differently. Preserve the unit before reasoning about rounding.
+
+## Decide before another request
+
+Use [retry_policy.py](../scripts/retry_policy.py) with observations from
+trusted tools. Separate malformed responses, syntax or type errors, broken
+wire contracts and incorrect behavior. For format errors request statements
+that implement the function, never a sample label. For compilation failures
+give the diagnostic and supported operations. For a contract failure supply
+the expected field, unit and observed payload. For logic errors contrast the
+failing input with a nearby passing input. Keep held-out probes private.
+
+Use a stable scope for the target file, plan, runtime and actual dependencies.
+Record the key from `next_request` when a request is made. Do not include
+timestamps or unrelated edits. When the same plan and observations recur,
+stop before generating another reply. Keep failed checks unresolved.
+For connected writers, `route` receives independent checks in dependency
+order. On retry revisit only the first failing writer. If all independent
+checks pass but integration fails, investigate the boundary before any new
+edit. Always recheck the integrated result.
