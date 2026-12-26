@@ -11,7 +11,8 @@ Follow project idioms. Review read-only unless edits are authorized.
   effects: compare caller and output, inspect diff, run required checks.
 - Behavior: trace real callers and readers beyond the diff. Vary independent
   inputs separately with joint controls. Cross interacting conditions.
-  Distinguish missing, invalid and valid edge values before coercion.
+  Preserve legacy fields, types, zero and null before adding derived fields.
+  Check shape and meaning independently, including missing and invalid inputs.
 - Repair: locate the first divergence. Flip one condition to show when the
   output must change. Preserve unrelated fields and working paths.
   Retest both cases. Explain conflicts and keep unresolved failures open.

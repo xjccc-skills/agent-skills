@@ -15,6 +15,9 @@ Check callers and equivalence for reversible mechanical edits. Otherwise
 test success, boundaries, failure and preserved behavior at the real entry.
 For recovery separate eligibility, selection and fallback. Replace only
 when every prerequisite holds. Keep valid zero distinct from absence.
+For constrained edits [validate the output](references/output-contract.md)
+before writing. Separate each decision, then test the assembled artifact.
+A valid format or a successful preview cannot prove target acceptance.
 
 Bind each observation to the candidate, target, config, input and expected
 result. Inspect assertions even on exit zero. Reuse only permitted matching

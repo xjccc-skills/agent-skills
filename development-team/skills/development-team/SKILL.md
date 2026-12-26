@@ -20,7 +20,9 @@ On resume reconcile changes, owners, decisions and uncertain effects before
 retrying. Share safe IDs, time and version for incidents. Inspect actual
 files and receipts. Verify sender output, reader with a known-good payload
 and connected behavior separately. Send failures to the first divergent
-owner with a contrasting example. Preserve working peers and retest affected
+owner with a contrasting example. Hand off the actual field, unit, scale
+and sample. A reader must invert the conversion exactly. If the producer
+fails, keep the agreed contract. Preserve working peers and retest affected
 targets and integration. Missing replies stay pending.
 
 Require Development Delivery and Clean Code Review for changes or disclose
