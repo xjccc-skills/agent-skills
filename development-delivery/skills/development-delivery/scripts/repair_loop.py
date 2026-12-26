@@ -110,3 +110,39 @@ def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None, s
             last = signature
         repair(deepcopy(defects))
     return dict(ready=previous["ready"], history=history)
+
+
+def contrasts(plan, defects, *, fields):
+    """Pair an observed defect with a different requirement across one decision input.
+
+    Fields are ordered by project priority. A reference is an expectation only.
+    Match target, config, dependencies and all other inputs, preserving JSON types.
+    """
+    gate.require(isinstance(fields, (tuple, list)) and all(map(gate.label, fields))
+                 and len(set(fields)) == len(fields), "expected ordered distinct field names")
+    gate.require(gate.mapping(defects) and defects.keys() <= plan.keys(), "unknown defect")
+    result = {}
+    for field in fields:
+        groups = {}
+        for key, rule in plan.items():
+            sample = rule["input"]
+            if rule["target"] in result or not gate.mapping(sample) or field not in sample:
+                continue
+            fixed = {k: v for k, v in sample.items() if k != field}
+            group = gate.canonical([rule["target"], rule["config"], sorted(rule["files"]), fixed])
+            groups.setdefault(group, []).append(key)
+        for keys in groups.values():
+            target = plan[keys[0]]["target"]
+            if target in result:
+                continue
+            failed = next((k for k in keys if k in defects), None)
+            if failed is None:
+                continue
+            anchor = plan[failed]
+            for key in keys:
+                other = plan[key]
+                if (gate.canonical(other["input"][field]) != gate.canonical(anchor["input"][field])
+                        and gate.canonical(other["expected"]) != gate.canonical(anchor["expected"])):
+                    result[target] = dict(field=field, failed=failed, reference=key)
+                    break
+    return result

@@ -5,26 +5,21 @@ description: Review code changes for behavioral regressions, broken contracts an
 
 # Clean Code
 
-Follow project idioms. Keep reviews read-only unless edits are authorized.
+Follow project idioms. Review read-only unless edits are authorized.
 
-- Reversible mechanical edit without shared contract, state, permission or
-  external effects: compare caller and output before and after. Inspect the
-  diff and run required checks. Stop when equivalent.
-- Behavior change: trace failures through real callers and consumers beyond
-  the diff. Vary independent inputs separately. Cross interacting conditions,
-  including missing, invalid and valid edge values, retention and replacement.
-- Fix or rework: confirm the defect against the contract. Compare the
-  failing input to a nearby success. Fix the first divergent step. Retest
-  both. Explain conflicting evidence and leave unresolved failures open.
-- Refactor: baseline first. Check one seam at a time, preserving formats,
-  interfaces, errors, effect order, performance and unrelated work.
+- Mechanical, reversible, no shared contract, state, permissions or external
+  effects: compare caller and output, inspect diff, run required checks.
+- Behavior: trace real callers and readers beyond the diff. Vary independent
+  inputs separately with joint controls. Cross interacting conditions.
+  Distinguish missing, invalid and valid edge values before coercion.
+- Repair: locate the first divergence. Flip one condition to show when the
+  output must change. Preserve unrelated fields and working paths.
+  Retest both cases. Explain conflicts and keep unresolved failures open.
+- Refactor: establish a baseline. Preserve formats, errors, interfaces,
+  effect order and performance. Read [refactoring](references/refactoring.md)
+  for uncertain equivalence and [concurrency](references/concurrency.md) for overlap.
 
-Read [refactoring](references/refactoring.md) for uncertain equivalence,
-[concurrency](references/concurrency.md) for overlap, [principles](references/principles.md)
-or [examples](references/decision-examples.md) for unresolved design decisions.
-
-Review the actual tested diff, examples, tests and affected consumers.
-A changed dependency needs current evidence. Report findings by cause with
-location, trigger, impact, evidence and smallest correction. Separate new,
-existing and resolved issues from missing coverage or artifacts. Name concrete
-maintenance costs and unrun checks. Keep clean reviews brief.
+Review the actual tested diff with current evidence. Report concrete
+regressions and maintenance costs by location, trigger, impact and smallest
+fix. Separate existing issues, resolved findings and gaps. For unresolved
+choices see [principles](references/principles.md) or [examples](references/decision-examples.md).
