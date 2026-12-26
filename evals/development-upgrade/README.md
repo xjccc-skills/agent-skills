@@ -32,6 +32,8 @@
 
 [R15 仓库拣货盲测](r15/README.md)检验受限语法兼容、失败分类、请求前去重和跨端定向返工。
 
+[R16 数字图书馆交叉盲测](r16/README.md)对三款本地模型分别比较双文件完整修复、返工策略与集成检查成本。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。

@@ -38,11 +38,6 @@ Use exact integer operations for counts. Avoid invented caps or defaults.
 Keep passing boundaries. Check null, zero and exact integer arithmetic.
 Fix the first failing operation before changing callers.
 
-## Domain checks
-
-Test both sides of a limit. Preserve zero and missing values.
-Use exact integer operations for counts. Avoid invented caps or defaults.
-
 ## Repair
 
 Locate the first divergence. Flip one condition to show when the

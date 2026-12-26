@@ -87,3 +87,9 @@ jobs:
         run: |
           (cd evals/development-upgrade/r15 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           python3 -B -m unittest discover -s evals/development-upgrade/r15 -p 'test_*.py'
+
+      - name: Verify R16 staged file repairs and paired grading without inference
+        run: |
+          (cd evals/development-upgrade/r16 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+          python3 -B -m unittest discover -s evals/development-upgrade/r16 -p 'test_*.py'
+          (cd evals/development-upgrade/r16 && python3 -B metrics16.py | diff -u totals.csv -)
