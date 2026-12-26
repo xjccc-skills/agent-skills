@@ -80,10 +80,20 @@ def focus(plan, defects):
     return deepcopy(result)
 
 
-def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None, stop_unchanged=False):
+def same_results(before, after):
+    """Compare keyed observations on a fixed test plan, ignoring files and trace IDs."""
+    gate.require(gate.mapping(before) and before and gate.mapping(after) and before.keys() == after.keys(),
+                 "expected identical nonempty sets of check IDs")
+    return gate.canonical(before) == gate.canonical(after)
+
+
+def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None,
+        stop_unchanged=False, stop_equivalent=False):
     """A repair callback may edit the candidate. Only new observations can clear failures."""
     gate.require(type(retries) is int and retries >= 0, "invalid retry budget")
     gate.require(type(stop_unchanged) is bool, "expected a boolean retry policy")
+    gate.require(type(stop_equivalent) is bool, "expected a boolean outcome policy")
+    prior_results = None
     plan = deepcopy(plan)
     last = None
     history = []
@@ -101,6 +111,12 @@ def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None, s
                    if v["state"].split()[0] in ("fail", "mismatch")}
         if not defects:
             break
+        if stop_equivalent:
+            results = {k: [state.split()[0], entry["receipts"].get(k, {}).get("observed")]
+                       for k, state in previous["checks"].items()}
+            if prior_results is not None and same_results(prior_results, results):
+                return dict(ready=False, history=history, stopped="equivalent")
+            prior_results = results
         if stop_unchanged:
             files = {name for spec in plan.values() for name in spec["files"]}
             signature = gate.digest([{name: gate.file_id(root.resolve(), name) for name in files},

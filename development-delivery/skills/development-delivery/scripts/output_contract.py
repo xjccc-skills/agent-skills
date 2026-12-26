@@ -31,3 +31,10 @@ def decode(text, fields, *, limit=8192):
                     f"{key}: invalid choices")
             require(value in choices, f"{key}: unknown choice")
     return data
+
+
+def preserve(original, changes):
+    """Combine host-owned fields with separate, already validated derived fields."""
+    require(mapping(original) and mapping(changes) and original.keys().isdisjoint(changes),
+            "invalid fields or attempted overwrite")
+    return {**original, **changes}

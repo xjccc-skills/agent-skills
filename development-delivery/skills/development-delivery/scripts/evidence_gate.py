@@ -111,6 +111,20 @@ def verify(plan, receipts, root, previous=None, claims=None):
             "epochs": {key: value["epoch"] for key, value in scopes.items()}}
 
 
+def reconcile(plan, receipts, root, *, claims, previous=None):
+    """Derive per-target decisions from host evidence, retaining conflicts for review."""
+    report = verify(plan, receipts, root, previous)
+    require(mapping(claims) and claims.keys() <= plan.keys()
+            and all(isinstance(v, str) and v in {"ok", "bad", "unknown"} for v in claims.values()),
+            "invalid decision claims")
+    decisions = {key: "ok" if state == "pass" else "bad" if state in {"fail", "mismatch"} else "unknown"
+                 for key, state in report["checks"].items()}
+    conflicts = {key: {"reported": value, "verified": decisions[key]}
+                 for key, value in claims.items() if value != decisions[key]}
+    return dict(report=report, decisions=decisions, conflicts=conflicts,
+                ready=report["ready"] and not conflicts)
+
+
 def read(path):
     obj = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique)
     canonical(obj)

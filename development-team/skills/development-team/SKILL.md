@@ -16,14 +16,19 @@ messages, units, boundaries, outputs, ownership, authorization and evidence
 before dependent writes. One writer per path including generated files,
 types and migrations. Serialize overlaps.
 
+## Handoff
+
 On resume reconcile changes, owners, decisions and uncertain effects before
 retrying. Share safe IDs, time and version for incidents. Inspect actual
 files and receipts. Verify sender output, reader with a known-good payload
 and connected behavior separately. Send failures to the first divergent
 owner with a contrasting example. Hand off the actual field, unit, scale
-and sample. A reader must invert the conversion exactly. If the producer
-fails, keep the agreed contract. Preserve working peers and retest affected
+and sample. Check reversible conversions exactly and lossy ones against
+the agreed tolerance. Keep the contract even if the producer fails.
+Compare actual outputs before retrying. Preserve working peers and retest affected
 targets and integration. Missing replies stay pending.
+
+## Acceptance
 
 Require Development Delivery and Clean Code Review for changes or disclose
 direct verification and review of contracts, errors and upkeep. Give required
