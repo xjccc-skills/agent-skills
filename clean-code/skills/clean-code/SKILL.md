@@ -33,6 +33,11 @@ Check both sides of each limit and the public result.
 Test both sides of a limit. Preserve zero and missing values.
 Use exact integer operations for counts. Avoid invented caps or defaults.
 
+## Exact edges
+
+Check exact multiples and both neighbors. Scale integers before rounding
+when safe. Distinguish missing, zero and equality. Preserve the input range.
+
 ## Repair checks
 
 Keep passing boundaries. Check null, zero and exact integer arithmetic.

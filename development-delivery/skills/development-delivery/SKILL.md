@@ -31,6 +31,12 @@ Preserve parameter names. Use a different branch for a failing control.
 Keep names and units. Implement the stated domain without extra
 restrictions or exceptions. Follow the requested source format.
 
+## Adaptive edits
+
+For bounded pure results, prefer a direct expression when supported.
+On rejection fix the source form. On wrong output change the decision.
+Use the observed failure, not the model name. Stop unchanged retries.
+
 ## Local work
 
 Confirm scope, reproduce defects or state gaps, then change minimally.

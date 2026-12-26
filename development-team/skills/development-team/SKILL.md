@@ -38,6 +38,12 @@ Repair the first divergent endpoint. Keep passing peers unchanged.
 Test each changed file independently. Keep valid work in staging.
 Repair only unresolved files. Retest every caller and the joined path.
 
+## Independent retries
+
+Reopen failed owners with independent local evidence even if a peer
+is blocked. Use the agreed wire type. Recheck the entire live chain,
+including stale responses arriving after a newer update.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before

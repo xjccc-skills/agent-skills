@@ -22,3 +22,16 @@ On a further failure ask for explicit branches and the closest control.
 Do not restrict answers to preselected business formulas. For stateful
 work stay with source edits and direct observations. Keep the budget,
 record all requests and stop when no new evidence or approach remains.
+
+For three to five files with deterministic checks, use
+[bounded_repair.py](../scripts/bounded_repair.py). Try the full combination
+first, then omit each file in turn and check singletons within the budget.
+This bounded search can miss intermediate subsets. Hold a blocked chain
+without discarding a verified peer. Share actual wire samples only as
+observations, never as replacements for the declared contract.
+
+Use expression mode only for pure scalar results. For a rejected expression,
+request a plain body. For wrong behavior require explicit branches with a
+contrasting observation. Count consecutive attempts with unchanged evidence
+per owner. Stop after two stalls on the same failure class unless the scope
+or evidence changes. Do not use a format failure to infer faulty behavior.
