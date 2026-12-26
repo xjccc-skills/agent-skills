@@ -95,3 +95,43 @@ def retest(root, plan, observe, send_for_repair):
 `focus` selects the first failure per target. Where possible it adds a second failing example with one different field and a different expectation. Use separate targets for the producer, the reader of a known-good payload and their integration. Give the responsible writer only their redacted evidence. Preserve working peers and their tests. The smaller feedback never alters the plan.
 
 With `stop_unchanged=True` the host still retests a no-op. If all declared file contents and failure details repeat, it holds the result with `stopped="unchanged"` instead of spending another available attempt. This compares consecutive rounds within one invocation. A changed file or failure allows another attempt within budget. At the budget limit, use the last report even if no stop reason was added. Default behavior keeps the original retry budget.
+
+### Explain why a branch should change
+
+For state recovery separate three decisions. First check every replacement
+condition, then select the incoming or previous value, then apply the
+fallback only when the selected value is absent. Include a legal zero,
+a missing value and distinct old and new values in the plan. An accepted
+zero must survive both retention and replacement.
+
+Use `contrasts(plan, defects, fields=[...])` inside a trusted repair callback.
+Order field names by the decisions to isolate. The helper returns at most
+one pair of plan keys per target. One key must be a current failure. The
+other is a **contract reference**. It can be a passing, failing or untested
+case. Do not describe its expectation as an observation. The target,
+configuration, dependency set and all other input fields must match.
+Only the selected input and the expected result differ. Preserve the first
+observed failure even if the contrast involves another failure.
+
+~~~python
+from repair_loop import contrasts
+
+def explain_recovery(plan, defects):
+    pairs = contrasts(plan, defects, fields=["committed", "revision", "value"])
+    for target, pair in pairs.items():
+        failed = pair["failed"]
+        reference = pair["reference"]
+        yield {
+            "target": target, "changed_field": pair["field"],
+            "failed_input": plan[failed]["input"],
+            "observed": defects[failed]["actual"],
+            "expected": plan[failed]["expected"],
+            "reference_input": plan[reference]["input"],
+            "reference_expected": plan[reference]["expected"],
+        }
+~~~
+
+Use the same immutable project plan throughout the run. With no matching
+pair keep the original failure and identify the missing control. Do not
+invent a result or relax the full retest. Use only public, redacted cases
+for feedback. Keep independent scoring probes outside this plan.

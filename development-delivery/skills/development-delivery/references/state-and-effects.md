@@ -26,3 +26,28 @@ Inject a lost reply after a local test receiver accepts an action, duplicate/lat
 requests, restored old data and revoked authorization. Verify durable records and
 receiver effect counts, not only UI labels. Exercise restart and recovery without
 touching real services, secrets or user data.
+
+## Restoring a previous value
+
+Check whether the proposed replacement is complete, applicable, current
+and present under the actual contract. Hold other inputs fixed and flip one
+condition at a time. Verify both the accepted replacement and the retained
+previous value. Apply a default only when the selected value is unavailable.
+Test zero, false and empty data wherever valid. Include a distinct nonzero
+replacement to reveal reversed conditions. For trusted test plans see the
+[comparison helper](evidence-gate.md).
+
+If a repair repeats a reversed branch, ask the owner for the four decisions
+separately before drafting the patch. For a single value where only null
+means absent, the following worksheet is sufficient.
+
+| Decision | Evidence required |
+|---|---|
+| When may the replacement take effect? | A pair where one condition flips eligibility |
+| Which field carries the incoming value? | A qualifying replacement, including zero |
+| Which field is the prior value? | A rejected update with a different prior value |
+| What is the default? | No usable selected value |
+
+Resolve the first conflict with the contract. Verify the actual selected
+value through the reader after the change. Never substitute this policy for
+explicit clears, partial merges, conflicting writers or uncertain effects.
