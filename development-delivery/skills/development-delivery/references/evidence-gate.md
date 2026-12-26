@@ -51,3 +51,27 @@ python3 "$GATE" plan.json --previous ../report.json --receipts ../receipts2.json
 A pending check needs fresh evidence even when files are unchanged. Dropping a check or changing the pending target, input or expected behavior rejects the retry. A changed configuration or dependency invalidates that specific receipt. A matching prior pass may be carried forward only if allowed. For a genuinely revised requirement start a separate reviewed plan and retain the previous failure.
 
 The program compares trusted artifacts. It cannot authenticate receipts, discover missing requirements, detect hidden file dependencies, or make a host pass the prior report. Keep policy, history, tests and evidence out of the model's writable scope. A matching report grants no merge or release authority and cannot replace project verification or required reviews.
+
+## Enforce retests in a trusted Python host
+
+For a repeatable local check, put this skill's scripts directory on the trusted import path. The [repair loop](../scripts/repair_loop.py) takes project callbacks. Define the relevant axes from the changed branch or incident, including values that must stay distinct. Supply independent expectations from the contract. This example covers a fallback where a valid replacement can be zero.
+
+~~~python
+from repair_loop import examples, run
+
+def check(root, observe, repair):
+    cases = examples({"old": [None, 0, 8], "new": [None, 0, 4]},
+                     incidents=[{"old": 9, "new": 0}])
+    plan = {}
+    for i, sample in enumerate(cases):
+        value = sample["old"] if sample["new"] is None else sample["new"]
+        plan[f"replace/{i}"] = dict(target="local", config="v1", files=["replace.py"],
+                                     input=sample, expected=value)
+    result = run(root, plan, observe, repair, retries=1)
+    return result
+~~~
+
+- Keep case IDs stable on resume. The Cartesian product and the union with incidents each default to at most 64 cases. Excess raises an error. Split large domains into separately required plans. The helper cannot infer valid values or business rules from a diff.
+- Each round, `observe(key, sample)` must run a fresh, safe test and return `(status, observed_json, log_ref)`, or None for no receipt. The host supplies the true status. Provide `claims` as a zero-argument function returning the current declarations if available. Keep any external evidence separate and current. Never automate production writes here.
+- For actual failures or mismatches, `repair(defects)` gets a copy of the failing inputs, expectations, observations and states. Route only safe details to the authorized writer. Ignore any proposed approval. The loop reruns the entire fixed plan, including earlier passes. Missing or stale evidence alone ends the loop on hold. Do not call an untrusted program as a callback.
+- Store history outside the writable project. On restart use the same trusted plan and pass the last report as `previous`. Refuse acceptance on exceptions, absent results or `result["ready"] != True`. A successful check applies only to the stable revision tested. Review again after later edits. Recheck required external targets separately.

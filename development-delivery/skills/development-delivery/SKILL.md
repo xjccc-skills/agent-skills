@@ -16,9 +16,10 @@ affected by changes. Distinguish failure from missing proof. Read assertions
 even on exit zero. Blocked, skipped or unrun checks cannot pass. Without
 tools give the candidate, command, input and expectation, marked not run.
 
-With host receipts use the optional [evidence check](references/evidence-gate.md)
-when applicable. Otherwise verify directly. Hold dependent sign-off for
-any mismatch or gap and name the smallest missing check.
+With a trusted host, [bind checks and enforce retries](references/evidence-gate.md).
+Return failing inputs and actual vs expected results for repair. Rerun
+required checks even if the author skips them. Hold on missing evidence,
+mismatch or exhausted retries. Without a host verify directly.
 
 ## Verify the relevant phase
 

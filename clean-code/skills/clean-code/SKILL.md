@@ -12,7 +12,8 @@ Follow project idioms. Keep reviews read-only unless edits are authorized.
   diff and run required checks. Stop when equivalent.
 - Behavior change: trace a consequential counterexample through the public
   entry point to each affected reader and writer. Include checks outside the
-  diff. Separate missing, valid boundary and invalid inputs before coercion.
+  diff. Cross each changed branch with missing, valid boundary and invalid
+  inputs. Exercise both keeping the previous value and accepting a new one.
 - Fix or rework: preserve the failing input and expected observation from
   the contract. Confirm the old assertion fails for the defect, not setup.
   Fix its owner. Require the same case and a neighboring valid case to pass

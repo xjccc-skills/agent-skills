@@ -59,3 +59,8 @@ jobs:
         run: |
           (cd evals/evidence-first-pilot/starter && python3 -B -m unittest discover -s tests -p 'test_*.py')
           python3 -B -m unittest discover -s evals/evidence-first-pilot/evaluator -p 'test_*.py'
+
+      - name: Check receipt handling and offline repair regressions
+        run: |
+          python3 -B -m unittest discover -s evals/development-upgrade/r6 -p 'test_evidence.py'
+          python3 -B -m unittest discover -s evals/development-upgrade/r7 -p 'test_*.py'
