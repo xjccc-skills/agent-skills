@@ -43,7 +43,9 @@ After installation, ask for the bounded change or review you want, for example:
 
 In a review, check the candidate for explicitly required deliverables. Report omissions separately from runtime defects and optional improvements. Keep the candidate unchanged unless edits are authorized.
 
-The concise entry selects the pass and requires signal → action → proof. Load only the principle, example, refactoring or concurrency guidance that the touched contract actually requires. No runtime, API key, or external service is required.
+Choose review depth from the behavior at risk. A local rename can stop after confirming equivalent usage, output and required checks. A one-line change to a shared state transition warrants checking the relevant execution orders. Compare individual outcomes after a fix so a higher pass count cannot hide an earlier success that now fails.
+
+Load only the principle, example, refactoring or concurrency guidance that the touched contract requires. No runtime, API key, or external service is required to read the skill.
 
 ## License
 

@@ -33,7 +33,11 @@ Keep the full workflow in the skill and use one global invocation requirement:
 Keep project-specific architecture, permissions, compatibility, checks, and
 acceptance requirements in the project's instructions. Read the
 [conditional guidance](skills/development-delivery/references/conditional-guidance.md)
-for instruction maintenance or available reasoning/Persistent controls.
+for instruction maintenance and host settings. Users and hosts choose models,
+budgets and concurrency. A failed check determines the next action. For
+example, correct the target language after a parser rejection, isolate
+the first changed outcome after an assertion failure, and revisit the
+hypothesis if the same failures persist.
 
 ## Workflow and optional records
 

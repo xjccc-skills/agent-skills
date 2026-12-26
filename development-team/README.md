@@ -69,7 +69,13 @@ Give the team a goal, allowed changes and an observable example. Share a
 checkpoint in the conversation or an existing project record when pausing.
 Include the revision, local work, verified outcomes, open risks and next step.
 The coordinator checks those facts on resume. It creates no required tracking
-files, background service or fixed set of workers.
+files, background service or fixed set of workers. Role selection depends on
+work and available capabilities. The host decides which model runs each role.
+
+For example, if a sender and reader each pass independently but the new payload
+fails in transit, inspect their connection before requesting either rewrite.
+See the [worked example](skills/development-team/references/roles.md) for
+a case where a passing round trip hides errors in both components.
 
 Project instructions still govern acceptance, commands and permissions.
 Keep existing Development Delivery and Clean Code Review requirements.

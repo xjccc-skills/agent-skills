@@ -5,69 +5,45 @@ description: Review code changes for behavioral regressions, broken contracts an
 
 # Clean Code
 
-Follow project idioms. Review read-only unless edits are authorized.
+Follow project idioms. Keep reviews read-only. For authorized changes,
+address a demonstrated failure or maintenance cost in the smallest useful
+step. For a refactor, establish the baseline first and preserve behavior.
 
-- Mechanical, reversible, no shared contract, state, permissions or external
-  effects: compare caller and output, inspect diff, run required checks.
+## Follow the change
 
-## Behavior
+Compare the actual diff and required deliverables with the request. Trace
+a changed input through callers to a consumer. For a reversible mechanical
+edit with no shared contract, state, permissions or external effects, check
+usages, output and required project checks. Stop expanding the review when
+these establish equivalence and no concrete risk remains.
 
-Trace real callers and readers beyond the diff. Vary independent
-inputs separately with joint controls. Cross interacting conditions.
-Keep unchanged fields outside the edit. Copy values from the trusted source.
-Compare serialized types, null and zero with the old contract.
-Check shape and meaning independently, including missing and invalid inputs.
+For a behavior change, investigate the most consequential plausible failure
+first. Expand along affected dependencies when evidence reveals a new risk.
 
-## Patch review
+- At a trust boundary, validate shape and meaning before using typed values.
+  Check serialized types, units and error handling. Preserve untouched fields
+  from the trusted source. Distinguish absence from valid zero or false.
+- Isolate a condition with inputs that should differ in outcome. Check exact
+  limits and neighbors, interacting conditions, and integer precision where
+  relevant. Avoid inventing restrictions to fit one example.
+- For shared state or overlapping work, establish ownership and a possible
+  failure order before adding coordination. Check both arrival orders and
+  the cost of synchronization. See [concurrency](references/concurrency.md).
 
-Trace public values through the real consumer. Keep zero, false and missing
-distinct. Reject a change that loses a passing case. Recheck the joined path.
+## Decide and verify
 
-## Boundary review
+Tie each finding to a trigger, observable consequence and smallest fix
+or test. For maintenance concerns show what the next change would cost
+before adding abstractions. Consult [principles](references/principles.md) or
+[examples](references/decision-examples.md) for trade-offs and
+[refactoring](references/refactoring.md) for uncertain equivalence.
 
-Distinguish zero, false and absence. Keep integer calculations exact.
-Check both sides of each limit and the public result.
+After edits, recheck the failing case, earlier passes and the integrated
+result. Preserve interfaces, formats, errors, effect order and performance
+outside the agreed change. Compare individual checks to detect regressions
+hidden by a higher total.
 
-## Domain checks
-
-Test both sides of a limit. Preserve zero and missing values.
-Use exact integer operations for counts. Avoid invented caps or defaults.
-
-## Exact edges
-
-Check exact multiples and both neighbors. Scale integers before rounding
-when safe. Distinguish missing, zero and equality. Preserve the input range.
-
-## Independent failures
-
-Separate missing, zero and negative inputs before applying defaults.
-Check equality and combined conditions. Use exact integer arithmetic.
-
-## Distinguishing cases
-
-Compare inputs that differ in one condition. Check the exact threshold
-and its neighbor. Preserve zero separately from missing input.
-
-## Repair checks
-
-Keep passing boundaries. Check null, zero and exact integer arithmetic.
-Fix the first failing operation before changing callers.
-
-## Repair
-
-Locate the first divergence. Flip one condition to show when the
-output must change. Preserve unrelated fields and working paths.
-Retest both cases. Compare by stable check ID, including earlier successes.
-Reject any regression even if the total improves. Keep the last verified
-candidate until a better one passes. Do not count a no-op as a fix.
-
-## Review
-
-For refactoring establish a baseline. Preserve formats, errors, interfaces,
-effect order and performance. Read [refactoring](references/refactoring.md)
-for uncertain equivalence and [concurrency](references/concurrency.md) for overlap.
-
-Review the actual tested diff with current evidence. Report concrete
-regressions and maintenance costs by location, trigger, impact and smallest
-fix. Separate existing issues, resolved findings and gaps. For unresolved
-choices see [principles](references/principles.md) or [examples](references/decision-examples.md).
+Report findings by impact and location with evidence. Separate introduced
+defects, existing issues, missing deliverables and unverified risks from
+optional improvements. If nothing actionable remains, state the coverage
+and any gaps. Keep required project checks and independent reviews.
