@@ -103,3 +103,13 @@ jobs:
           python3 -B totals.py | diff -u totals.csv -
           python3 -B compare_orders.py | diff -u orders.csv -
           python3 -B diagnose.py | diff -u examples.csv -
+
+      - name: Check R17 three-file completion and replay accounting without inference
+        working-directory: evals/development-upgrade/r17
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          python3 -B -m unittest discover -p 'test_*.py'
+          python3 -B totals17.py | diff -u totals.csv -
+          python3 -B compare17.py | diff -u orders.csv -
+          python3 -B stall17.py | diff -u stalled.csv -

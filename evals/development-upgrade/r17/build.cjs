@@ -3,6 +3,8 @@ const ts = require("typescript");
 const path = require("node:path");
 const root = process.argv[2];
 const expanded = process.argv[3] === "--expanded";
+// Post-trial diagnostic only. The frozen trial never enables this.
+const localAssignment = expanded && process.argv[4] === "--scalar-parameter-assignment";
 const declarations = ts.NodeFlags.Const | (expanded ? ts.NodeFlags.Let : 0);
 const fail = message => { console.log(message); process.exit(2); };
 const operators = new Set(["+", "-", "*", "/", "%", ">", ">=", "<", "<=", "==", "===", "!=", "!==", "&&", "||", "??"]);
@@ -12,12 +14,17 @@ function check(file) {
   const fn = file.statements[0];
   if (file.statements.length !== 1 || !ts.isFunctionDeclaration(fn) || !fn.body ||
       /\/\/|\/\*/.test(file.text)) fail("expected one function without comments");
-  const names = new Set(fn.parameters.map(p => p.name.text));
+  const parameters = new Set(fn.parameters.map(p => p.name.text));
+  const names = new Set(parameters);
   function visit(n) {
     if (leaves.has(n.kind) || (ts.isIdentifier(n) && names.has(n.text))) return;
     if (ts.isBlock(n) || ts.isIfStatement(n) || ts.isReturnStatement(n) ||
         ts.isParenthesizedExpression(n) || ts.isConditionalExpression(n)) {
       ts.forEachChild(n, visit);
+    } else if (localAssignment && ts.isExpressionStatement(n) && ts.isBinaryExpression(n.expression)
+        && n.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        && ts.isIdentifier(n.expression.left) && parameters.has(n.expression.left.text)) {
+      visit(n.expression.right);
     } else if (ts.isBinaryExpression(n) && operators.has(n.operatorToken.getText(file))) {
       visit(n.left);
       visit(n.right);

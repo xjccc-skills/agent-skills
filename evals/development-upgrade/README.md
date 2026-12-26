@@ -36,6 +36,8 @@
 
 [R16 反序复测](r16b/README.md)改用光伏服务与异步看板，逐题交换运行顺序，区分返工轮数与独立验收净增量。
 
+[R17 公交出行交叉盲测](r17/README.md)分别比较三文件首轮修复、最后一个故障的修复和单位完整修复成本，并复核 TypeScript 参数赋值的误拒。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。
