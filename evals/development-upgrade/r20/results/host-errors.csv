@@ -1,0 +1,10 @@
+arm,id,model,position,repeat,sha256,task,first_ready,first_status,status,first,complete,ready,false_ready,public_only,missed,review_misses,false_positives,retry,effective,lost,first_checks,checks,input_tokens,output_tokens,cached_input_tokens,reasoning_output_tokens,elapsed_ns,tokens,seconds
+C,7d3fc3350d8cf2c3,gpt-6.3-astra,2,1,5a0034ca95288a29f88f6f0c50faf4ea0af7ef36963c8484ac258f3e9ee805fa,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,22637243667,,22.637243667
+A,455c346cafab110e,gpt-6.2-astra,2,1,ca7780b065b40f181c1da8124101a1e5c5a1a56145e0e58f0074ddfd78657031,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,21489570416,,21.489570416
+C,00142a5e575e82f8,gpt-6.2-sol,2,1,5a0034ca95288a29f88f6f0c50faf4ea0af7ef36963c8484ac258f3e9ee805fa,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,22465021750,,22.46502175
+C,50a41e359ae43df9,gpt-6.1-terra,1,1,5a0034ca95288a29f88f6f0c50faf4ea0af7ef36963c8484ac258f3e9ee805fa,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,23942251292,,23.942251292
+B,caec2386e4545a31,gpt-6.1-sol,1,1,a519fcd8cc81ffdefe53be55463ef44240465cf88da427b8c5707477596c9342,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,29425294083,,29.425294083
+A,bd72e963a3e9afc3,gpt-6-astra,1,1,ca7780b065b40f181c1da8124101a1e5c5a1a56145e0e58f0074ddfd78657031,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,23786462917,,23.786462917
+C,13539b758966055b,gpt-6-sol,2,1,5a0034ca95288a29f88f6f0c50faf4ea0af7ef36963c8484ac258f3e9ee805fa,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,29255435417,,29.255435417
+C,4c23724137eb5e18,gpt-6-luna,1,1,5a0034ca95288a29f88f6f0c50faf4ea0af7ef36963c8484ac258f3e9ee805fa,ledger,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,25950774750,,25.95077475
+C,a11b749188636285,gpt-5.6-luna,2,3,dda51cd0ccd67d564b7a17772654af0fda4750f77db5738ba2b7e8990da46a36,sync,,error,error,0,0,,0,0,,,,0,0,,{},{},,,,,22890200625,,22.890200625

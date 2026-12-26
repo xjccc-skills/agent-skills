@@ -1,0 +1,76 @@
+{
+  "smoke": {
+    "config": {
+      "effort": "high",
+      "environment": {
+        "version": "codex-cli 0.178.0"
+      },
+      "host": "codex",
+      "models": [
+        "gpt-6.3-astra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6.1-sol",
+        "gpt-6-astra",
+        "gpt-6-sol",
+        "gpt-6-luna",
+        "gpt-5.6-luna"
+      ],
+      "repeats": 1,
+      "retry": true,
+      "seed": "c67bbc3f73e76283",
+      "tasks": [
+        "sync"
+      ]
+    },
+    "fingerprint": "04854eca6f283308369b9717e740d57e749c34901a4373a59475953caf5017b5",
+    "reports": {
+      "summary.csv": "33b71275ad5c2df9807efd3187498682376e48aaea5b8868b60a563f48da3ba0",
+      "totals.csv": "2c517d0434e4c5694e81f0f3f21d601e72742cc5e65b8d4b9b096c9d7208ea16",
+      "paired.csv": "8c6cb8badd0d582cb7b3130bf984d319e0782babfffd64fe5f12690c4a2ffb42"
+    }
+  },
+  "full": {
+    "config": {
+      "effort": "high",
+      "environment": {
+        "version": "codex-cli 0.178.0"
+      },
+      "host": "codex",
+      "models": [
+        "gpt-6.3-astra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6.1-sol",
+        "gpt-6-astra",
+        "gpt-6-sol",
+        "gpt-6-luna",
+        "gpt-5.6-luna"
+      ],
+      "repeats": 3,
+      "retry": true,
+      "seed": "e7e47292ba98657e",
+      "tasks": [
+        "sync",
+        "ledger",
+        "migration",
+        "review"
+      ]
+    },
+    "fingerprint": "88baa9798313ebf5ffe615348ccecc9fef7c73513d84dad86a883e3b059f70bb",
+    "reports": {
+      "summary.csv": "a9388ac5146836775d28607b7f84316b589988af8632409cb4eb7c16f8bb7d0e",
+      "totals.csv": "2896f7d111979197e0f26ee3b86a31b4b108ee3d8c0d23fe65bd180f13542ecf",
+      "paired.csv": "cdcf2b52cde50b2b1b23deae680a30064f369fbfb5c3bacd45424ed427cc5f3a"
+    }
+  },
+  "artifacts": {
+    "calls.jsonl": "dc6f4dee783cb42adb0657e3cb0cdb1ff7949081d2d751134fa3f689772fe553",
+    "paired.csv": "f52a8df0f920224af71c0a0919ed6d0a773b33efd730da5aad2e41a209948b11",
+    "breakdown.csv": "1ed7962c2a87d999b7863115df4fafc8ef8eaa3e8db9b366e9593c5685fb1bf4",
+    "exceptions.csv": "9b4f38aed8eefa2396a0c4ea0ca35a3620a51925c7ebcd9e6f309ccb7ba4bd16",
+    "host-errors.csv": "48d1eea0f867bf34516260109b485b1927d1b6710211e8eedde0b32a7b55a20e"
+  }
+}

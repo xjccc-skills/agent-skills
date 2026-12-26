@@ -1,0 +1,4 @@
+# The archived plan binds source and receipt bytes across checkouts.
+*.py text eol=lf
+results/*.jsonl text eol=lf
+results/*.csv text eol=lf
