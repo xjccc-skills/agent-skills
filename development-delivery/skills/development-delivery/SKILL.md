@@ -38,6 +38,14 @@ result only when paired trials on similar work support it. On rejection
 fix the source form. On wrong output identify the changed input and
 the required effect. Stop unchanged retries. Check net progress.
 
+## Focused contract
+
+Implement every stated case in the original parameters and units.
+Return only executable code. Keep passing behavior.
+
+For bounded edits use the [focused repair guide](references/focused-repair.md)
+to limit context, check each result and retest the complete path.
+
 ## Local work
 
 Confirm scope, reproduce defects or state gaps, then change minimally.

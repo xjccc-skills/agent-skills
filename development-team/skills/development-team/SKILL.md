@@ -45,6 +45,11 @@ the same round only for a separate, reproducible local defect that can
 be fixed without the pending result. Recheck the entire live chain,
 including stale responses arriving after a newer update.
 
+## Last failing file
+
+Keep passing files fixed. Repair the remaining owner against the real
+message, then recheck the producer, consumer and full path.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before

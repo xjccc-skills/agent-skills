@@ -38,6 +38,11 @@ Use exact integer operations for counts. Avoid invented caps or defaults.
 Check exact multiples and both neighbors. Scale integers before rounding
 when safe. Distinguish missing, zero and equality. Preserve the input range.
 
+## Independent failures
+
+Handle each failing condition. Check missing versus zero and equality.
+Check both ends of a range, using exact arithmetic for integer units.
+
 ## Repair checks
 
 Keep passing boundaries. Check null, zero and exact integer arithmetic.
