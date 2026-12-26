@@ -55,3 +55,8 @@ only when a handoff or incident record helps. The workflow does not authorize
 external writes or releases by itself.
 
 MIT — see [LICENSE](../LICENSE).
+
+## Optional evidence check
+
+For repeatable checks across revisions, see the [local evidence guide](skills/development-delivery/references/evidence-gate.md).
+The host supplies the plan and test receipts. The offline checker can hold acceptance on stale results, missing regressions or mismatched messages. The regular workflow needs no extra setup.

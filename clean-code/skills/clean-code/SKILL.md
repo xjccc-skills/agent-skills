@@ -5,42 +5,27 @@ description: Review code changes for behavioral regressions, broken contracts an
 
 # Clean Code
 
-Apply the guidance to the requested artifact. Keep reviews read-only unless
-edits are authorized. Follow the language idiom and project rules.
+Follow project idioms. Keep reviews read-only unless edits are authorized.
 
-## Check the change
+- Reversible mechanical edit without shared contract, state, permission or
+  external effects: compare caller and output before and after. Inspect the
+  diff and run required checks. Stop when equivalent.
+- Behavior change: trace a consequential counterexample through the public
+  entry point to each affected reader and writer. Include checks outside the
+  diff. Separate missing, valid boundary and invalid inputs before coercion.
+- Fix or rework: preserve the failing input and expected observation from
+  the contract. Confirm the old assertion fails for the defect, not setup.
+  Fix its owner. Require the same case and a neighboring valid case to pass
+  on the revision. Keep unresolved failures open, explaining contrary evidence.
+- Refactor: baseline first. Check one seam at a time, preserving formats,
+  interfaces, errors, effect order, performance and unrelated work.
 
-- Local, reversible mechanical edit with no shared contract, permission, state
-  or external effect at risk: compare the caller and output before and after,
-  inspect the exact diff and run required checks. Stop once equivalence holds.
-- Behavior change: trace a plausible high-impact failure from input to the
-  consumer. Pick a counterexample that fails on the old behavior. For shared
-  contracts check every affected reader, writer and repository check, including
-  those outside the diff. At external boundaries distinguish omitted values,
-  valid edge values and invalid types before coercion or defaulting.
-- Fix or rework: turn the observation into a failing example at the public
-  entry point. Derive the expected result from the contract, including the
-  error or absence case. Trace the first wrong value to its owner. Check the
-  same input against both versions, then a nearby valid case. If both
-  versions fail alike, keep the issue open. If the evidence disagrees,
-  explain the discrepancy with a reproducible observation.
-- Refactor: establish a baseline, change one seam at a time and check each
-  step. Preserve unrelated code, formats, interfaces, errors, effect order
-  and performance constraints. Separate intentional behavior changes.
+Read [refactoring](references/refactoring.md) for uncertain equivalence,
+[concurrency](references/concurrency.md) for overlap, [principles](references/principles.md)
+or [examples](references/decision-examples.md) for unresolved design decisions.
 
-Use [refactoring](references/refactoring.md) for structural changes or uncertain
-equivalence, [concurrency](references/concurrency.md) for ordering or overlap,
-[principles](references/principles.md) or [examples](references/decision-examples.md)
-for unresolved design questions.
-
-## Review the final diff
-
-Review actual files, including changed examples and tests. Check that a
-regression assertion fails for the original defect and passes on the fix.
-Distinguish a broken test setup from a caught defect. Compare the reviewed
-diff with the revision tested. Check affected consumers after each revision.
-
-Group findings by cause and impact. Give location, trigger, consequence,
-evidence and smallest correction. Separate regressions, existing or resolved
-issues, missing artifacts and coverage gaps. For maintenance name the concrete
-cost. State material limits, including unrun checks. A clean review can be brief.
+Review the actual tested diff, examples, tests and affected consumers.
+A changed dependency needs current evidence. Report findings by cause with
+location, trigger, impact, evidence and smallest correction. Separate new,
+existing and resolved issues from missing coverage or artifacts. Name concrete
+maintenance costs and unrun checks. Keep clean reviews brief.

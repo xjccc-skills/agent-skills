@@ -5,65 +5,58 @@ description: Verify implementations, fixes and refactors against observable acce
 
 # Development Delivery
 
-Deliver the requested work within scope. Apply these instructions silently.
-Report only observed actions. For each required check use its current
-receipt: passed, failed, blocked, skipped or not run. Read the actual
-assertion or result even on exit zero. A skipped check gives no pass.
-Without tools, provide the candidate, command, input and expected result,
-label it not run and withhold completion. Never invent approvals or reviews.
+Work within authorization. Apply silently. Plans, reviews and status are
+read-only except for requested artifacts. Never invent results or approvals.
 
-## Match the phase
+## Evidence
 
-- Plans, reviews and status are read-only except for requested artifacts.
-- Readiness: decide per target before deciding the whole. Compare the
-  observed version, configuration, input and output with the current
-  requirement. Keep matching observations. A changed dependency invalidates
-  only affected claims. For each gap name the smallest missing observation.
-  Distinguish absent evidence from an observed defect. Hold dependent
-  sign-off if any required outcome is missing or wrong. A ready artifact
-  can be unpublished. Readiness grants no release permission.
-- Release only with authorization. Check target, version, compatibility and
-  recovery before writing. Verify distribution with a clean consumer. Report
-  build, merge, deployment, availability and acceptance separately.
-- Incidents: trace one case by safe ID, time and version. Distinguish current
-  recovery from cause. Verify failure through recovery after an authorized fix.
+For each required target compare candidate, config, input and expected
+outcome with the actual observation. Keep valid evidence. Recheck claims
+affected by changes. Distinguish failure from missing proof. Read assertions
+even on exit zero. Blocked, skipped or unrun checks cannot pass. Without
+tools give the candidate, command, input and expectation, marked not run.
 
-## Implement and verify
+With host receipts use the optional [evidence check](references/evidence-gate.md)
+when applicable. Otherwise verify directly. Hold dependent sign-off for
+any mismatch or gap and name the smallest missing check.
 
-Confirm requirements, constraints and permissions as scope changes. For a fix
-reproduce the issue or state the evidence gap. Make the smallest effective
-change. Run mandatory checks. Inspect the final entry point's output and effects.
-Reuse permitted tests that already exercised that candidate, target and outcome.
+## Verify the relevant phase
 
-For a reversible mechanical edit without shared contract, permission, state
-or external effects, verify affected uses and output then go to final review.
-For behavior changes cover success, boundaries, failure and preserved behavior.
-When replacing durable data, test interruption after writing starts in isolation.
-Observe what a reader sees during failure and afterwards, with and without
-prior data. Check error propagation, cleanup, cancellation and successful retry.
+- Local: confirm scope. Reproduce defects or state the gap. Change minimally.
+  Run mandatory checks and observe the real entry point. Reuse tests only
+  where permitted and covering this outcome. For reversible mechanical edits
+  without shared contract, state, permissions or external effects, check uses
+  and equivalence then review. Otherwise cover success, boundaries, failure
+  and preserved behavior.
+- Readiness: assess each target before the whole. Unpublished can be ready.
+  Readiness grants no release authority.
+- Authorized release: verify target, version, compatibility and recovery
+  first. Check distribution with a clean consumer. Report build, merge,
+  deployment, availability and acceptance separately.
+- Incident: trace one safe ID, time and version through failure and recovery.
+  Distinguish cause from current health.
 
 Read only affected guidance: [output](references/visible-and-exported-output.md)
-for UI, files, media or sharing, [state](references/state-and-effects.md) for
-writes, retries, permissions or overlap, [compatibility](references/compatibility-and-recovery.md)
-for consumers, migrations or releases, [incidents](references/incident-evidence.md)
-for fault isolation. Use synthetic data for destructive checks. If blocked,
-try a safe bounded substitute and state its limits. Never weaken checks or
+for UI, files or sharing, [state](references/state-and-effects.md) for retries,
+permissions or overlap, [compatibility](references/compatibility-and-recovery.md)
+for migration or releases, [incidents](references/incident-evidence.md) for tracing.
+For durable writes interrupt synthetic data mid-write with and without prior
+data. Check reader visibility during and after failure, propagation, cleanup,
+cancellation and retry. Disclose substitute limits. Never weaken checks or
 extend timeouts to claim success.
 
-## Final gate for every implementation, fix or refactor
+## Final review for implementations, fixes and refactors
 
-1. Development Delivery checks scope, required artifacts, acceptance, project
-   checks and observed results on the integrated candidate.
-2. Clean Code Review inspects the final diff with `clean-code`. If unavailable,
-   disclose direct review of correctness, contracts, errors, maintenance and scope.
+1. Development Delivery verifies scope, artifacts, mandatory checks and
+   observed acceptance on the integrated revision.
+2. Clean Code Review checks the same diff with `clean-code`. If unavailable,
+   disclose direct review of correctness, contracts, errors, scope and upkeep.
 
-On feedback, replay the reported case on the prior candidate. Correct its
-cause or document contrary evidence. Verify the same case on the revision,
-then repeat affected checks and both reviews. Keep the original result and
-state what changed. If unresolved, report it as open. Report the candidate, both verdicts,
-evidence and gaps once. Identify self-review. Require verification, both passes
-and any mandated independent review before declaring completion.
+On feedback preserve the failed case. Reproduce, fix or explain conflicting
+evidence, then rerun that case, affected checks and both reviews. Require
+verification, both passes and any mandatory independent review. Report
+candidate, verdicts, self-review, evidence and remaining gaps once.
 
-For instruction maintenance or exposed runtime controls see [conditional guidance](references/conditional-guidance.md).
+For instruction changes or runtime controls see [conditional guidance](references/conditional-guidance.md).
 For handoff see [record](references/delivery-record.md).
 [中文流程](references/workflow.zh-CN.md) and [中文记录](references/delivery-record.zh-CN.md) on request.

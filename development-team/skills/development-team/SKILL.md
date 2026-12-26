@@ -5,55 +5,45 @@ description: Coordinate an explicitly requested development team or independent 
 
 # Development Team
 
-Coordinate when requested or when independently verifiable work outweighs
-handoff cost. Otherwise keep a change and its tests with one owner. In plans
-name the real entry point and expected value and meaning at the consumer.
+Coordinate on request or when independent work justifies handoff cost.
+Otherwise keep changes and tests together. Plan against the actual entry
+point and consumer expectation. Reviews and plans stay read-only except
+for requested artifacts. Working alone, propose assignments honestly and
+perform authorized work without inventing collaborators.
 
 ## Assign
 
-Use the request, project rules, current tree and active build to identify
-targets. A dependency alone establishes no target. Planning and review stay
-read-only except for requested artifacts. If working alone, label assignments
-as proposals and do the authorized work yourself. Never claim a handoff occurred
-without evidence.
+One coordinator integrates. Identify targets from request, project rules,
+tree and active build. Dependencies alone do not establish targets.
+Distinguish embedded content from host behavior. For incidents share safe
+IDs, time and version. Avoid duplicate operations.
 
-One coordinator owns integration. Before dependent writes, settle the
-wire format and units with a concrete input, exact message and expected
-consumer output. Include a boundary. Have the receiving owner check the
-example against its reader. Resolve conflicting assumptions before proceeding.
-Independent investigation can run meanwhile.
+Before dependent writes agree on a concrete input, exact message with
+units and types, expected output and boundary. Resolve conflicts first.
+Independent investigation can proceed. Assign goals, permitted paths,
+examples, constraints and required evidence. One writer per path including
+generated files, types and migrations. Serialize overlaps.
 
-Give each owner the goal, allowed paths, example, limits and evidence to return.
-One writer per path, including generated files, types and migrations. Serialize
-overlap. Use applicable roles when available, otherwise follow project rules:
-
-- `feature-architect` for contracts, `backend-builder` for services,
-  `frontend-builder` for web and `client-builder` for native targets.
-- `ui-reviewer` checks visible states, `qa-verifier` checks acceptance,
-  `code-reviewer` inspects the integrated diff.
-
-Separate embedded content from host behavior. Check each affected target.
-For incidents share safe IDs, time and version and avoid duplicate operations.
+Use available roles or project equivalents: `feature-architect` for contracts,
+`backend-builder` for services, `frontend-builder` for web, `client-builder`
+for native targets, `ui-reviewer` for visible states, `qa-verifier` for
+acceptance and `code-reviewer` for the integrated diff.
 
 ## Integrate
 
-On resume check revision, local changes, scope, decisions, owners, external
-state and evidence. Reconcile uncertain writes before any authorized retry.
-Read each returned change and its actual check results. Compare what was
-sent with what was read, including units and types. Run the agreed example
-and a boundary through the integrated entry point. Separate local passes
-cannot establish integration. Route mismatches to the owning writer and
-rerun the failed example on the combined revision. Retain unaffected evidence
-only when allowed. Record any missing response as pending.
+On resume reconcile revision, local changes, scope, owners, decisions,
+external state and uncertain writes before retrying. Inspect returned files
+and receipts. Compare the sender's actual output with the agreement, then
+feed it to the real reader. Verify the example and boundary on each target.
+Isolated passes cannot prove integration. Return mismatches to the owner.
+Repeat failed and affected checks on the combined revision. Reuse only
+permitted matching evidence. Missing responses stay pending.
 
-For implementation, fixes and refactors, require Development Delivery and
-Clean Code Review on the final candidate. If unavailable, disclose direct checks
-of artifacts, actual results, diff, contracts, errors, maintenance and scope.
-Fix authorized findings and repeat affected checks and reviews. Provide the
-current diff and raw evidence to independent reviewers without prescribing a
-verdict. If required review is missing, mark the candidate pending.
-
-Report once with both verdicts, self-review, evidence, gaps and next owner.
-Record material handoff decisions in chat or an approved location without
-secrets or personal data. Require all checks and reviews to pass. Keep merge,
-deployment and availability separate and within authorization.
+For implementations, fixes and refactors require Development Delivery and
+Clean Code Review. If unavailable disclose direct review of results, files,
+contracts, errors, scope and upkeep. Give independent reviewers the final
+diff and raw evidence without prescribing conclusions. Fix authorized issues
+and repeat affected checks and reviews. Require all mandatory passes.
+Report both verdicts, self-review, evidence, gaps, decisions and next owner
+once in an approved location without secrets or personal data. Keep merge,
+deployment and availability separate and authorized.
