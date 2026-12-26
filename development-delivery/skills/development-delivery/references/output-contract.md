@@ -43,3 +43,24 @@ writes, authorization and safe execution belong to the project.
   Record conflicting claims alongside the actual status.
 - Compare outcomes on the same inputs after a retry. Changes to whitespace
   or parentheses alone do not establish progress.
+
+## Keep unchanged fields outside the worker schema
+
+Only expose the derived fields to the writer. For flat scalar records,
+combine the validated decision with a snapshot of the protected fields.
+
+~~~python
+from output_contract import decode, preserve
+
+derived = decode(raw_response, {"visible": {"type": "boolean"}})
+candidate = preserve({"count": source["count"]}, derived)
+~~~
+
+Overlapping keys raise an error even when both values look equal. The
+merge is shallow. Check the serialized result with the actual consumer.
+Do not copy sensitive fields into a response outside their allowed scope.
+
+When a parser rejects a candidate, show the owner the redacted candidate,
+the exact diagnostic and the permitted names and operations. Distinguish
+the rejected text from the version still on disk. After changing strategy,
+retest the original failure and every previously passing control.

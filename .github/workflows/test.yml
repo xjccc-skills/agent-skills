@@ -67,3 +67,4 @@ jobs:
           python3 -B -m unittest discover -s evals/development-upgrade/r8 -p 'test_*.py'
           python3 -B -m unittest discover -s evals/development-upgrade/r9 -p 'test_*.py'
           python3 -B -m unittest discover -s evals/development-upgrade/r10 -p 'test_*.py'
+          python3 -B -m unittest discover -s evals/development-upgrade/r11 -p 'test_*.py'

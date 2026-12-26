@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from parcel11 import OWNERS, check, install, path, public, render, schema
+from parcel11 import ROOT, OWNERS, check, install, path, public, render, schema
 from score11 import score
 from trial11 import PINS, host, trial
 
@@ -37,7 +37,8 @@ class Project(unittest.TestCase):
                 self.assertTrue(all(r["passed"] for r in check(folder, public(task))))
                 self.assertEqual(score(folder, task), "111")
 
-    def test_both_schemas(self):
+    @patch("trial11.subprocess.check_output", side_effect=lambda args, **kw: guide(args[-1]))
+    def test_both_schemas(self, _mock):
         for task, owners in OWNERS.items():
             for arm in PINS:
                 with self.subTest(task=task, arm=arm):
@@ -46,3 +47,12 @@ class Project(unittest.TestCase):
                         row = trial(task, arm)
                     self.assertEqual(row["stopped"], "passed")
                     self.assertEqual(len(row["turns"]), 1)
+
+
+def guide(oid):
+    # Offline CI may have a shallow checkout. Use current section names for fixture
+    # replies only. verify11 always requires the actual pinned Git objects.
+    names = ("clean-code", "development-delivery", "development-team")
+    index = next(pins.index(oid) for pins in PINS.values() if oid in pins)
+    name = names[index]
+    return (ROOT / name / "skills" / name / "SKILL.md").read_bytes()

@@ -81,10 +81,18 @@ def focus(plan, defects):
 
 
 def same_results(before, after):
-    """Compare keyed observations on a fixed test plan, ignoring files and trace IDs."""
+    """Compare typed outcomes keyed by check ID. Omit trace IDs and file hashes."""
     gate.require(gate.mapping(before) and before and gate.mapping(after) and before.keys() == after.keys(),
                  "expected identical nonempty sets of check IDs")
     return gate.canonical(before) == gate.canonical(after)
+
+
+def repeated_attempt(before, after, *, previous_rejections, rejections):
+    """An identical rollback can coexist with a cosmetic edit by another writer."""
+    for errors in (previous_rejections, rejections):
+        gate.require(gate.mapping(errors) and all(map(gate.label, errors.values())),
+                     "expected rejection reasons keyed by writer")
+    return same_results(before, after) and previous_rejections == rejections
 
 
 def run(root, plan, observe, repair, *, retries=1, claims=None, previous=None,

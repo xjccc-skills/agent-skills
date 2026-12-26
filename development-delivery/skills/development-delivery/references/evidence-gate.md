@@ -135,3 +135,53 @@ Use the same immutable project plan throughout the run. With no matching
 pair keep the original failure and identify the missing control. Do not
 invent a result or relax the full retest. Use only public, redacted cases
 for feedback. Keep independent scoring probes outside this plan.
+
+## Reconcile worker claims with receipts
+
+When workers use a three-state vocabulary, keep their original claims and
+the host's decision separately. Call the Python helper with receipts from
+the actual observed snapshot. Never rebuild an old scope from today's files.
+
+~~~python
+from evidence_gate import reconcile
+
+review = reconcile(plan, receipts, root, claims={"packet": "ok", "display": "unknown"})
+for key, decision in review["decisions"].items():
+    record(key, decision, review["report"]["checks"][key], review["conflicts"].get(key))
+if not review["ready"]:
+    hold_for_review()
+~~~
+
+A matching pass yields `ok`. A matching failure or a pass contradicted by
+the observed value yields `bad`. Stale, missing, blocked and skipped checks
+yield `unknown`; keep the exact reason in the report. A conflict blocks
+the combined decision even if all observations pass. Use the outer
+`ready` for this decision. A correctly classified report can still describe
+a failed product. Check any required worker responses separately. An absent
+claim supplies no evidence.
+
+## Stop a retry with identical observations
+
+Use `run(..., stop_equivalent=True)` for deterministic checks on a fixed
+plan. After retesting, the host compares the status and typed observation
+of every check, including earlier successes. Trace IDs, file contents and
+self-reports are excluded. When a further retry is available but nothing
+observable changed, the loop returns `stopped="equivalent"` and keeps the
+failure open. Both stop policies default to off. If both are enabled,
+observable equivalence takes precedence.
+
+A changed result can be a regression. Check which failures cleared and
+which new cases failed. A partial improvement never counts as acceptance.
+For volatile targets, missing observations or a new test plan, investigate
+the evidence before deciding to stop or switch approaches. Identical sampled
+outputs do not establish equivalence on untested inputs.
+
+For a host that stages multiple writers, compare rollbacks as well. After
+a complete retest use `repeated_attempt(before, after,
+previous_rejections=old_errors, rejections=new_errors)`. Pass typed outcomes
+keyed by stable check IDs. Exclude trace IDs and file hashes from those
+values. Rejections are maps of writer names to stable nonempty reasons, or
+empty maps when no candidate was rejected. If both maps and all outcomes
+repeat, stop that approach even if another writer edited the file. A new
+rejection reason warrants fresh diagnosis. Keep the failure open in either
+case. This helper does not skip the retest or switch writers automatically.
