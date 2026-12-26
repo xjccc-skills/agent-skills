@@ -24,6 +24,8 @@
 
 [R11 按结果返工与证据核对](r11/README.md)实测包裹分拣项目，分列模型原判、核验后结论和独立返工专项。
 
+[R12 剧院项目盲测](r12/README.md)按修复结果比较两组，单列程序试选的贡献、额外检查、回退与返工成本。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。

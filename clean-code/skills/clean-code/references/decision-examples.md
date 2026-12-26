@@ -106,3 +106,12 @@ against the old contract on each input.
 ## Applying these examples
 
 Record the task boundary, the relevant signal, the chosen change or deliberate retention, and the observed verification result. The proofs above are acceptance checks to run on the actual code; reading an example does not establish that they passed. For a review, propose the check and distinguish confirmed behavior from an untested concern.
+
+## Comparing two repairs
+
+Suppose an importer originally accepts a valid zero but drops two optional
+columns. A proposed fix preserves both columns and starts discarding zero.
+The passing count rises from one to two while the original behavior breaks.
+Keep the previous candidate and use the zero case as a control on the next
+attempt. A replacement should preserve the original behavior and resolve at
+least one observed failure. Complete the remaining repairs before sign-off.

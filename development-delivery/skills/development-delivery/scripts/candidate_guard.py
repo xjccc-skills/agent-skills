@@ -33,3 +33,30 @@ def alternatives(decisions, choices, *, limit):
             if canonical(value) != canonical(decisions[key]):
                 yield {**decisions, key: value}
                 count += 1
+
+
+def refine(decisions, choices, baseline, evaluate, *, limit):
+    """Try unseen single edits around each improvement on a fixed, isolated plan.
+
+    The host evaluates a fresh copy and returns all boolean outcomes, or None
+    for an invalid candidate. A caller must retest the returned choice jointly.
+    """
+    compare(baseline, baseline)
+    require(type(limit) is int and limit > 0, "invalid candidate budget")
+    best, outcomes = None, dict(baseline)
+    seen = set()
+    while len(seen) < limit and not all(outcomes.values()):
+        start = decisions if best is None else best
+        for proposal in alternatives(start, choices, limit=limit):
+            key = canonical(proposal)
+            if key in seen:
+                continue
+            seen.add(key)
+            result = evaluate(dict(proposal))
+            if result is not None and compare(outcomes, result)["keep"]:
+                best, outcomes = proposal, dict(result)
+            if len(seen) >= limit or all(outcomes.values()):
+                break
+        if best is None or canonical(best) == canonical(start):
+            break
+    return dict(choice=best, checks=outcomes, attempts=len(seen))
