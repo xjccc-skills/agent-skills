@@ -1,0 +1,1 @@
+Add API.cancel(job). Queued/running becomes terminal cancelled, clears deadline/result, retains attempt and request. Done/cancelled unchanged; missing KeyError; stale completion rejected and subsequent claim returns cancelled. Failure rolls back. Preserve every original contract.

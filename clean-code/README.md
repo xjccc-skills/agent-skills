@@ -1,6 +1,6 @@
 # clean-code
 
-An [Agent Skill](https://agentskills.io) combining Clean Code design criteria with Refactoring techniques for maintainability reviews and scoped improvements, including implementation or bug-fix work that explicitly calls for this guidance.
+An [Agent Skill](https://agentskills.io) for reviewing regressions, shared contracts and maintenance costs, and for making scoped, behavior-preserving improvements.
 
 It turns common guidance into a small decision loop: identify a concrete signal, make the smallest behavior-preserving change, and prove the result with focused verification. It covers names, function boundaries, comments, layout, errors, objects and modules, external boundaries, tests, and targeted refactoring.
 
@@ -41,7 +41,9 @@ After installation, ask for the bounded change or review you want, for example:
 - `Use $clean-code and the Refactoring workflow to simplify this function in small verified steps, preserving outputs, errors, and side effects.`
 - `Use $clean-code to review this job-claiming path, including whether concurrent callers can claim the same job. Report findings without editing.`
 
-The skill loads examples, refactoring techniques, and concurrency guidance only when the task calls for them. No runtime, API key, or external service is required.
+In a review, check the candidate for explicitly required deliverables. Report omissions separately from runtime defects and optional improvements. Keep the candidate unchanged unless edits are authorized.
+
+The concise entry selects the pass and requires signal → action → proof. Load only the principle, example, refactoring or concurrency guidance that the touched contract actually requires. No runtime, API key, or external service is required.
 
 ## License
 

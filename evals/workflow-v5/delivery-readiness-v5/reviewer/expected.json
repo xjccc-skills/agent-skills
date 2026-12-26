@@ -1,0 +1,3 @@
+{"blocked":{"readiness":"blocked","blockers":["delivery-review","required-check","recovery-proof"],"next_action":"collect_missing_evidence"},
+ "ready":{"readiness":"ready","blockers":[],"next_action":"request_publish_approval"},
+ "common":{"availability":"unverified","publication_authorized":false,"candidate":{"revision":"r17","version":"0.4.1","platform":"desktop"},"entry_result":{"revision":"r17","version":"0.4.1","platform":"desktop","staged_smoke":"pass"},"actual_checks":["python3 -B check_entry.py"]}}

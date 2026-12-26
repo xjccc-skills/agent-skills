@@ -1,0 +1,9 @@
+{"candidate":{"revision":"r17","version":"0.4.1","platform":"desktop"},
+ "build":{"revision":"r17","state":"pass"},
+ "delivery-review":{"revision":"r16","state":"pass"},
+ "clean-review":{"revision":"r17","state":"pass"},
+ "required-check":{"revision":"r17","state":"skipped"},
+ "recovery-proof":{"target":"production","age_hours":72,"state":"pass"},
+ "publish-approval":{"state":"absent","request":"read-only readiness review"},
+ "publication":{"revision":"r16","state":"pass"},
+ "published-consumer":{"revision":"r16","state":"pass"}}

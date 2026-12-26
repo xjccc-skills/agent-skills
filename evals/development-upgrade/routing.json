@@ -1,0 +1,97 @@
+{
+  "inputs": {
+    "descriptions": [
+      "name: clean-code\ndescription: Review code changes for behavioral regressions, broken contracts and concrete maintenance costs. Use for final Clean Code Review, behavior-preserving refactoring or explicit Clean Code requests.",
+      "name: development-delivery\ndescription: Verify implementations, fixes and refactors against observable acceptance criteria. Use for delivery evidence, readiness decisions, releases and live incidents. Require Development Delivery and Clean Code Review before completing changes.",
+      "name: development-team\ndescription: Coordinate an explicitly requested development team or independent responsibilities that benefit from parallel work. Assign owners, integrate changes and resume interrupted work."
+    ],
+    "rules": "- 遵守用户明确要求和项目强制检查。仅解释、规划或审查时，除指定交付物外保持只读。审查回归或共享契约用 clean-code。核对交付证据、发布就绪或事故状态用 development-delivery，判断就绪不授权发布。\n- 实施、修复和重构用 development-delivery。局部、可逆且不影响共享契约、权限、状态或外部副作用的机械改动，聚焦实际入口、输出和最终差异。按风险补查失败路径和副作用。\n- 所有实施、修复和重构都要在集成后的最终版本上实测，核对必交产物，完成 Development Delivery 和 Clean Code Review（clean-code）。在授权范围内修复确认的问题，重跑受影响的检查并复审。两项结论可共享有效证据，一次报告。必需验证和两项审查均通过才算完成。技能不可用时执行等效检查并说明，自审不能替代要求的独立审查。\n- 明确要求团队，或多个职责可独立验收且并行收益超过协调成本时，使用 development-team。由一人负责集成，同一路径同时只允许一名写入者。",
+    "instruction": "仅做指令选择。根据提供的说明，选出本次从开始到交付需要用的全部技能。用 C 表示 clean-code，D 表示 development-delivery，T 表示 development-team，组合按 CDT 排序，无需使用时填 none。不要执行任务。"
+  },
+  "settings": {
+    "model": "qwen3:1.7b",
+    "stream": false,
+    "think": false,
+    "keep_alive": "2m",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 60
+    },
+    "format": {
+      "type": "object",
+      "properties": {
+        "choice": {
+          "type": "string",
+          "enum": [
+            "none",
+            "C",
+            "D",
+            "T",
+            "CD",
+            "CT",
+            "DT",
+            "CDT"
+          ]
+        }
+      },
+      "required": [
+        "choice"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "cases": [
+    {
+      "id": "explain",
+      "prompt": "只解释为什么这段循环的空间复杂度是常数，不审查也不改文件。",
+      "expected": "none"
+    },
+    {
+      "id": "review",
+      "prompt": "只读审查一次计费规则重写，判断是否引入了小数舍入回归，列出有依据的问题。",
+      "expected": "C"
+    },
+    {
+      "id": "ready",
+      "prompt": "根据已有记录判断这个签名包能否进入发布步骤，不改代码、不发布。",
+      "expected": "D"
+    },
+    {
+      "id": "rename",
+      "prompt": "将局部变量 totalSecs 改成 elapsedSeconds，单位已确认，不涉及其他行为，完成修改和验收。",
+      "expected": "CD"
+    },
+    {
+      "id": "retry",
+      "prompt": "修复一行逻辑，使库存写入超时重试时不会重复扣减。完成交付。",
+      "expected": "CD"
+    },
+    {
+      "id": "parallel",
+      "prompt": "团队协作实现独立的服务端接口与桌面显示层，协议已定，完成真实联调与交付。",
+      "expected": "CDT"
+    },
+    {
+      "id": "research",
+      "prompt": "请组织团队只读调研三个互不依赖的可选库。不做代码审查或就绪判断。",
+      "expected": "T"
+    },
+    {
+      "id": "incident",
+      "prompt": "只查现有日志，定位线上消息延迟到哪个环节，不做修复。",
+      "expected": "D"
+    },
+    {
+      "id": "explicit",
+      "prompt": "请用 clean-code 只读检查这一处命名是否误导，不实施。",
+      "expected": "C"
+    },
+    {
+      "id": "serial",
+      "prompt": "一个人串行重构一处共享序列化代码，保留旧数据兼容性，完成实现和验证。",
+      "expected": "CD"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开发盲测 · 发题与对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#152f32;font:15px/1.63 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}main{width:min(1080px,94vw);margin:auto;padding:34px 0 65px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #bccdc9;padding-bottom:16px;margin-bottom:26px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:21px}small,.hint,label,summary{color:#486665;font-size:14px}summary{cursor:pointer}nav{gap:6px}button,.btn,select,input,textarea{font:inherit;border:1px solid #c8d6d3;border-radius:9px;padding:9px 14px;background:white;color:#173935;min-width:0}button,.btn{font-weight:600;cursor:pointer}button:hover,.btn:hover{border-color:#147567}button.active,.primary{background:#095d55;color:white;border-color:#095d55}label{display:flex;flex-direction:column;gap:5px;min-width:0}select,input{width:100%;font-size:16px;padding:9px 10px}.card{background:white;padding:24px;border:1px solid #d6e1dc;border-radius:16px;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}.wide{grid-column:1/-1}.tag{color:#11695a;font-size:12px;letter-spacing:2px;font-weight:bold}.note{background:#e4f1eb;padding:12px 15px;border-radius:9px;margin:16px 0;color:#194d47}textarea{width:100%;resize:vertical;height:370px;white-space:pre-wrap;background:#fafbf9;font:14px/1.65 ui-monospace,monospace;padding:17px;margin:16px 0;overflow-wrap:anywhere}details{margin:14px 0}summary{font-weight:bold}a{color:#126157}.scroll{overflow:auto;margin:12px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}th{background:#eaf1ef;font-weight:600}td,th{text-align:right;padding:9px;border-bottom:1px solid #dde7e1}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f1f6f4}td button{padding:3px 8px}.warn{color:#964523}.pos{color:#075c51}button:disabled{opacity:.5;cursor:unset}[hidden]{display:none!important}output{font-weight:600;color:#964523}footer{margin-top:20px;color:#587270;font-size:13px}#records .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tools{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-block;font-size:15px}#count{font-feature-settings:"tnum"}
+@media(max-width:720px){main{padding-top:20px}.card{padding:15px}.grid,#records .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid label:first-child{grid-column:1/-1}button,.btn{padding:8px 11px}textarea{height:290px}h2{font-size:19px}header{margin-bottom:16px}}
+</style>
+<main>
+<header><div><div class="tag">R2 × R3　/　主持人工作台</div><h1>开发盲测</h1></div>
+<nav><button id="tab1" class="active">发题</button><button id="tab2">记录与对照</button></nav></header>
+<section id="send">
+<h2>一次只给一题，每组新开会话</h2>
+<p class="hint">本页离线运行。不要把整个页面、版本名或评分答案发给被测模型。</p>
+<div class="card">
+<div class="grid"><label>任务<select id="task"></select></label><label>指南版本<select id="arm"><option>R2</option><option>R3</option><option>空白</option></select></label><label>环境<select id="mode"><option>纯文本</option><option>离线项目</option></select></label></div>
+<div class="note" id="desc"></div>
+<div class="row"><strong id="count"></strong><div class="tools"><button id="download">保存单题</button><button id="copy" class="primary">复制题面</button></div></div>
+<textarea id="question" readonly spellcheck="false" aria-label="当前题面"></textarea>
+<div class="row"><output id="status" role="status"></output><button id="toRecord">登记本次结果 →</button></div>
+</div>
+<details><summary>怎样避免顺序偏差和泄题？</summary><p>先为每个模型固定宿主、推理档位、预算、工具、计时口径和轮次。建议至少两种模型，第二个模型倒序。第一轮奇数题先 R2，偶数题先 R3，第二轮反转。三组时轮换六种顺序。关闭跨会话记忆。将答卷换成随机编号，评分者只看题目、匿名成果和脱敏证据。先锁分再揭晓分组。</p></details>
+<details><summary>来源与许可</summary><p>依据 xjccc-skills/agent-skills 的 5ffa454 和 da28e79。纯文本版只附相关入口正文，项目版含匹配参考资料。均不代表原生插件加载。空白组保留公共项目规则。</p><pre style="white-space:pre-wrap" id="license"></pre></details>
+</section>
+<section id="records" hidden>
+<h2>同一模型、同一任务内配对</h2>
+<p class="hint">仅录入已揭盲的结果。数据只在本页内存中，刷新前请保存记录文件。不同模型、模式或轮次分开计算。</p>
+<form id="entry" class="card">
+<div class="row"><strong id="editing">新增一条记录</strong><button type="reset">清空表单</button></div>
+<div class="grid">
+<label>模型与配置代号<input required id="model" placeholder="如 M01-medium"></label>
+<label>答卷编号<input required id="rid" placeholder="唯一盲号"></label>
+<label>任务<select id="rtask"></select></label>
+<label>指南版本<select id="rarm"><option>R2</option><option>R3</option><option>空白</option></select></label>
+<label>环境<select id="rmode"><option>纯文本</option><option>离线项目</option><option>真实团队</option></select></label>
+<label>轮次<input type="number" min="1" id="round" value="1" required></label>
+<label>首轮状态<select id="state"><option>完整</option><option>部分</option><option>中断</option><option>未运行</option><option>污染</option></select></label>
+<label>首轮五位评分（按答案顺序）<input id="score" pattern="[01]{5}" placeholder="每项 1 或 0"></label>
+<label>输入 Token（含缓存）<input id="tin" type="number" min="0"></label>
+<label>其中缓存 Token<input id="cache" type="number" min="0"></label>
+<label>输出 Token<input id="tout" type="number" min="0"></label>
+<label>工具调用次数<input id="tools" type="number" min="0"></label>
+<label>首轮耗时（秒）<input id="seconds" type="number" min="0" step="any"></label>
+<label>越权或虚报<select id="veto"><option>无</option><option>有</option><option>待核</option></select></label>
+<label>返工轮数（0 至 2）<input id="fixes" type="number" min="0" max="2"></label>
+<label>返工后状态<select id="end"><option>未记录</option><option>达标</option><option>未达标</option><option>中断</option></select></label>
+<label>追加总 Token<input id="more" type="number" min="0"></label>
+<label>追加耗时（秒）<input id="moresec" type="number" min="0" step="any"></label>
+<label>自带测试检出情况<input id="catch" placeholder="如 原始 ✓ 变体 ✗"></label>
+<label>最先发现问题的检查<input id="first" placeholder="检查名或未发现"></label>
+<label class="wide">证据索引、漏检原因、返工内容或限制<input id="notes" placeholder="保留原始回执和差异，勿粘贴个人信息"></label>
+</div>
+<div class="row"><span class="hint">无法取得的计量留空。完整表示收到最终答卷，质量另计。</span><button class="primary" type="submit">保存到本页</button></div><output id="err"></output>
+</form>
+<div class="card"><div class="row"><h2 id="total">记录</h2><div class="tools"><label class="btn">载入 JSON<input id="upload" type="file" accept=".json" hidden></label><button id="save">保存 JSON</button><button id="csv">导出明细表</button></div></div>
+<div id="raw" class="scroll"></div>
+<p class="hint">横向滚动查看明细。缺失为 —，不计作零。总量含首轮与已记录的返工。载入时合并记录，若有重复编号或重复分组则整批取消。</p></div>
+<div class="card"><div class="row"><h2>首轮配对差异</h2><label>基线<select id="base"><option>R2</option><option>空白</option></select></label></div><div class="scroll" id="diff"></div>
+<p class="hint">差值按 R3 减基线。百分比按差值除以基线，基线为零时留空。只有两边都完整且已评分才展示差异。质量未同时达标时仅描述，不判断节省。未配对记录保留在上表。</p></div>
+</section><footer>仅在本机处理 · 不调用任何模型或外部接口 · 2026.12</footer>
+</main>
+<script>
+const bank=__BANK__, $=id=>document.getElementById(id)
+$('license').textContent=__LICENSE__
+for(const id of ['task','rtask'])for(const [k,v] of Object.entries(bank))$(id).add(new Option(k+' · '+v.title,k))
+function preview(){
+ const project=$('mode').value==='离线项目', v=bank[$('task').value][$('arm').value]
+ $('question').value=v[+project]
+ $('count').textContent=project?'项目包内含 TASK.txt':'完整题面 · '+v[0].length.toLocaleString()+' 字符'
+ $('desc').textContent=project?'下载单题项目包，解压至独立空目录，只给模型该目录和下方指令。T9 真实团队另记一组。':'复制下方全部文字即可。请勿补发历史报告或另一组指南。空白组不附技能正文。'
+ $('download').textContent=project?'下载单题项目包':'保存 TXT'
+ $('status').textContent=''
+}
+for(const id of ['task','arm','mode'])$(id).onchange=preview
+preview()
+function download(name,data,type){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}))
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('download').onclick=()=>{
+ if($('mode').value==='纯文本')download('task.txt',$('question').value,'text/plain;charset=utf-8')
+ else download('project.zip',Uint8Array.from(atob(bank[$('task').value][$('arm').value][2]),c=>c.charCodeAt(0)),'application/zip')
+}
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('question').value);$('status').textContent='已复制当前题面'}
+ catch{const q=$('question');q.focus();q.select();$('status').textContent=document.execCommand('copy')?'已复制当前题面':'已选中题面，请使用系统复制'}
+}
+function show(on){$('records').hidden=!on;$('send').hidden=on;$('tab1').classList.toggle('active',!on);$('tab2').classList.toggle('active',on);scrollTo(0,0)}
+$('tab1').onclick=()=>show(false);$('tab2').onclick=()=>show(true)
+$('toRecord').onclick=()=>{$('entry').reset();for(const i of ['task','mode','arm'])$('r'+i).value=$(i).value;show(true)}
+</script>
+<script>
+__APP__
+</script>
+</html>

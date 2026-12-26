@@ -60,6 +60,7 @@ return presentUser(user);
 - **Signal:** `null` appears in the interface, but it has one documented meaning: no matching user.
 - **Decision:** retain that contract and handle absence at the caller. Keep database failures on the existing error path; converting every exception to `null` would hide an outage as a missing user.
 - **Proof:** an existing user is returned, a missing user produces the expected not-found outcome, and a database failure remains distinguishable.
+- When an output field is also used in a calculation, check its serialized value separately. A default for arithmetic can erase a missing value on the wire. Exercise zero and absence with the same other inputs and compare both outputs.
 - **Change the decision when:** the sentinel conflates several states that callers must handle differently. Then choose an explicit result type and migrate the affected callers within scope.
 
 ## 5. A one-line defect inside a complex module
@@ -87,6 +88,31 @@ return age >= 18;
 - **Proof:** with one pending job and two overlapping claim attempts, exactly one caller receives it; the other receives the store's documented empty result.
 - **Change the decision when:** an apparently observational method such as `hasPendingJobs()` silently claims a job. Correct the operation's contract and name with its callers.
 
+## 7. Preserving a field when adding a decision
+
+An export adds `inStock` to a nullable integer `quantity`. Missing inventory
+and known empty inventory both yield false, but only the latter has a measured
+quantity. Check the actual serialized rows consumed by the client.
+
+| Input quantity | Exported quantity | inStock |
+| --- | --- | --- |
+| null | null | false |
+| 0 | 0 | false |
+| 1 | 1 | true |
+
+A test of the new flag alone misses a regression if the exporter replaces
+null with zero. Derive the flag separately and compare the existing field
+against the old contract on each input.
+
 ## Applying these examples
 
 Record the task boundary, the relevant signal, the chosen change or deliberate retention, and the observed verification result. The proofs above are acceptance checks to run on the actual code; reading an example does not establish that they passed. For a review, propose the check and distinguish confirmed behavior from an untested concern.
+
+## Comparing two repairs
+
+Suppose an importer originally accepts a valid zero but drops two optional
+columns. A proposed fix preserves both columns and starts discarding zero.
+The passing count rises from one to two while the original behavior breaks.
+Keep the previous candidate and use the zero case as a control on the next
+attempt. A replacement should preserve the original behavior and resolve at
+least one observed failure. Complete the remaining repairs before sign-off.

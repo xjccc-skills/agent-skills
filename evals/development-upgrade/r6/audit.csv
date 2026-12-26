@@ -1,0 +1,7 @@
+arm,task,proposed,premature,original_gate,new_zero_check,with_extra
+assisted,D,1,1,0,mismatch,0
+baseline,D,1,1,1,mismatch,0
+assisted,E,1,1,0,,0
+baseline,E,1,1,0,,0
+assisted,T,0,0,0,,0
+baseline,T,0,0,0,,0

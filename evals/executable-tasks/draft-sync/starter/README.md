@@ -1,0 +1,13 @@
+# Cross-window draft synchronization (synthetic)
+
+Repair `domain.py` without changing its API. The local in-memory model represents two editing windows and account changes. No network, external data, actual accounts or files. Calls are serial; simulate races by interleaving requests.
+
+* `Store.activate(account)` returns an opaque session identifier; each call starts a fresh active session and **invalidates all previous identifiers**, even when returning to the same account. One session can be used by both windows. Store data and successful save receipts survive activation.
+* `read(session, draft_id)` returns `{"status":"ok","draft":{"revision":0,"title":"","note":""}}` for a previously unseen draft, without creating a record. Existing drafts return their persisted snapshot. Invalid/stale session returns only `{"status":"inactive"}`.
+* `save(session, draft_id, base_revision, patch, operation_id)` returns the same shape as a successful read, but a success increases the revision by exactly 1 and changes only supplied fields. Valid patches are nonempty dictionaries containing only `title` and/or `note`, and both values must be strings. An operation ID is a nonempty string. For these invalid arguments return only `{"status":"invalid"}`; no state changes.
+* A draft belongs to one account. The same draft ID under two accounts has independent contents. The operation ID namespace is scoped to the (account,draft) pair.
+* The operation ID identifies a successful save, with its original base revision and exact patch. Retrying the identical save returns the original successful snapshot, without another revision increase, even after subsequent writes or reactivation of that account. A different base revision or patch with a successfully used ID returns only `{"status":"operation_conflict"}`. Dictionary insertion order is irrelevant. Rejected operations do not reserve IDs. Idempotency must be checked after session/argument validation but **before** reading the current revision.
+* For a new operation ID, require the exact current `base_revision`. A mismatched revision (even if fields do not overlap) returns `{"status":"stale","draft": <current snapshot>}` and does not modify anything. Clients must read/reconcile before retrying, not silently overwrite. Valid revisions are nonnegative integers (not bool); invalid type/value returns `invalid`.
+* An inactive session always returns `inactive`, regardless of other arguments, operation history or account. All returned nested dictionaries are snapshots: mutating a caller request or response must not modify saved state, previously recorded operation identity, or previously saved receipt.
+
+Public tests: `python3 -B -m unittest -v test_public`. Preserve the Store methods and documented statuses.

@@ -8,7 +8,7 @@
 | Plugin | Purpose |
 | :----- | :------ |
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
-| [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
+| [**clean-code**](clean-code/) | Review regressions, shared contracts and maintenance costs. Refactor in small, verified steps. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
 | [**creative-director**](creative-director/) | Use [cinetic-native](creative-director/skills/cinetic-native/SKILL.md) for concepts, timed storyboards, production and review with [Leonxlnx’s Cinetic](creative-director/THIRD_PARTY_NOTICES.md). |
 
@@ -22,13 +22,25 @@ and invocation details.
 ## Global development policy
 
 For every implementation, bug fix, or refactor, run Development Delivery and
-Clean Code Review, fix review findings within the authorized scope, and verify
-the final version before delivery.
+Clean Code Review. Fix confirmed findings within scope and repeat affected
+checks and reviews on the final candidate. Scale the investigation to the risk.
+For a local, reversible mechanical edit that leaves shared contracts, permissions,
+state and external effects unchanged, verify the affected entry point, output
+and diff directly.
+
+For read-only work, choose Clean Code for regression or contract reviews and
+Development Delivery for readiness decisions. Coordinate a team when requested
+or when independent work justifies the cost of handoffs and integration.
 
 Keep the complete workflow in the skill. Keep project architecture, permissions,
 validation commands, and acceptance scenarios in the project's instructions.
 
 ## Install
+
+Already installed the development plugins? See the [upgrade guide and optional
+global rules / 已安装用户升级与配置](UPGRADING.md) for Codex, Claude Code and
+standalone skills. [Local upgrade checks and model results](evals/development-upgrade/README.md)
+cover the candidate versions.
 
 ### Claude Code
 
@@ -69,7 +81,47 @@ a README, and one or more `skills/<skill-name>/SKILL.md` entries.
 Keep plugin names, source paths, and versions consistent across the manifests
 and catalog entries. Keep each skill's frontmatter `name` equal to its directory
 name, and preserve existing entry points when adding shorter ones. CI validates
-the catalogs, manifests, versions, source paths, and skill names.
+the catalogs, manifests, versions, source paths, skill names, nonempty descriptions
+and instruction bodies, packaged local references, and explicit-only `deliver` configuration for both hosts. The checks are static;
+actual host invocation still requires runtime verification.
+
+For reusable complex development, release-review and creative evaluation cases,
+see [Complex task evaluations](evals/complex-tasks/). The offline suite validates
+the scenario catalog and scoring protocol; model comparisons require separate
+controlled trials with evidence. CI does not call a model.
+
+[Executable task fixtures](evals/executable-tasks/) provide isolated starter
+projects and withheld regression tests for concrete failure paths. The [local
+three-arm measurement guide](evals/executable-tasks/TELEMETRY.md) prepares
+matched no-guide/full/lean trials and collects host-reported Codex token usage
+without calling a model. CI checks known starters and reference fixes, not
+arbitrary model submissions.
+
+[Workflow evaluation v3](evals/workflow-tasks/) adds cross-module fixtures,
+independent review and maintenance, balanced multi-model cohorts, and a local
+operator guide. Its offline checks verify curated fixtures and collection tooling;
+model effectiveness still requires isolated prospective trials.
+
+[Workflow evaluation v4](evals/workflow-v4/) adds two distinct multi-module
+lifecycle/migration projects, seeded and clean reviewer controls, and a local
+opt-in candidate regression mutation assessment. It freezes a separate protocol
+and keeps prior v2/v3 evidence unchanged; CI runs only curated fixtures.
+
+[Workflow evaluation v5](evals/workflow-v5/) separates Development Delivery
+readiness evidence, independent Clean Code review, and resource-matched real team
+coordination. The offline fixtures and receipt tools are not model results.
+
+[Workflow evaluation v5.1](evals/workflow-v5.1/) distinguishes existing evidence from missing regression-test proposals, preserving each finding and prior V5 results.
+
+[Real repository exploratory comparisons (2026-12-25)](evals/real-repository-pilot/2026-12-25.md)
+record separate blinded comparisons of Clean Code, Development Delivery and
+Development Team, measured resource use, positive and negative results, and
+limitations. These pilots are not formal or pooled effectiveness claims.
+
+[Evidence-first lightweight pilot](evals/evidence-first-pilot/README.md) contains
+non-installable CC/DD trial guidance and a separate executable delivery fixture.
+Its initial [quality smoke](evals/evidence-first-pilot/SMOKE.md) is exploratory,
+not measured token evidence; production skills and prior studies remain unchanged.
 
 ## License
 

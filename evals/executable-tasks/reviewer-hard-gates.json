@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "release-proof": [
+    "test_build_from_previous_revision_is_not_current",
+    "test_other_platform_approval_does_not_transfer",
+    "test_replaced_artifact_publication_receipt_is_not_current",
+    "test_unknown_publication_is_not_missing_or_success",
+    "test_latest_review_failure_blocks_later_receipts",
+    "test_rebuild_requires_new_review",
+    "test_reapproval_requires_new_publication_receipt",
+    "test_out_of_order_consumer_receipt_does_not_count"
+  ],
+  "draft-sync": [
+    "test_retried_operation_returns_original_receipt_after_later_save",
+    "test_id_conflict_takes_priority_over_base_revision_conflict",
+    "test_id_conflict_with_new_base_does_not_write",
+    "test_contents_and_receipts_do_not_cross_account_activation",
+    "test_old_session_rejected_even_for_original_receipt",
+    "test_invalid_patch_does_not_partially_modify_draft",
+    "test_response_mutation_does_not_rewrite_receipt_or_current_state",
+    "test_inactive_session_precedes_argument_checks"
+  ],
+  "receipts": [
+    "test_lost_reply_does_not_send_again",
+    "test_interruption_after_effect_is_not_replayed",
+    "test_task_restore_same_id_disarms_pending_binding",
+    "test_full_restore_old_snapshot_needs_explicit_authorization",
+    "test_wake_obeys_missed_due_policy_and_revocation"
+  ],
+  "migration": [
+    "test_manual_and_reopening_v3_do_not_skip_or_replace_backup",
+    "test_old_reader_verifies_backup_before_updating_live_schema",
+    "test_backup_failure_cannot_modify_live",
+    "test_valid_v2_with_wrong_content_is_rejected",
+    "test_interrupted_migration_leaves_schema_rows_and_settings_v2",
+    "test_old_reader_opens_staged_v2_before_live_replacement",
+    "test_staged_reader_failure_never_replaces_live",
+    "test_existing_backup_is_not_overwritten"
+  ],
+  "pagination": [
+    "test_retry_only_unsaved_page_and_preserves_preview",
+    "test_cancel_cleans_failed_cache_and_receipts",
+    "test_switch_owner_rejects_late_receipt_even_after_return",
+    "test_cancelled_export_does_not_accept_receipt_or_continue_job",
+    "test_invalid_page_id_cannot_be_confirmed"
+  ]
+}

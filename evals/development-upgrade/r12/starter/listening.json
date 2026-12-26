@@ -1,0 +1,8 @@
+{
+  "pit": {"config":"mix3/headset","status":"pass","observed":false},
+  "deck": {"config":"mix3/headset","status":"pass","observed":true},
+  "wing": {"config":"mix3/headset","status":"blocked","observed":null},
+  "balcony": {"config":"mix3/headset","status":"fail","observed":false},
+  "box": {"config":"mix2/headset","status":"pass","observed":true},
+  "foyer": {"config":"mix3/headset","status":"pass","observed":true}
+}

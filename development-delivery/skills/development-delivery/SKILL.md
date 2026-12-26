@@ -1,47 +1,125 @@
 ---
 name: development-delivery
-description: Use for implementations, fixes, refactors, readiness reviews, releases, and live incidents. Define observable acceptance, choose evidence for the task, and require Development Delivery plus Clean Code Review before completing changes.
+description: Verify implementations, fixes and refactors against observable acceptance criteria. Use for delivery evidence, readiness decisions, releases and live incidents. Require Development Delivery and Clean Code Review before completing changes.
 ---
 
 # Development Delivery
 
-## Define done
+Stay within authorization. Apply silently. Plans and reviews are read-only
+except requested artifacts. Never invent evidence or approval.
+Use Focused edit and Source response only when the caller explicitly requests function
+bodies. Keep normal implementation and reporting requirements otherwise.
 
-Establish **goal, context, deliverable, boundaries that must not change, and verification method** from the request and project evidence. Make acceptance observable; retain the project's architecture, permission, and compatibility requirements. Ask only about gaps affecting correctness, scope, or authorization, while continuing independent work. Incorporate feedback without discarding work that still satisfies it.
+## Scoped implementation
 
-Reproduce defects before fixing them. When reproduction or root cause is uncertain, separate observations from hypotheses and name the missing evidence; do not implement guesses as requirements.
+Edit the real function against its callers. Keep the signature and untouched
+fields. Preserve boundaries and missing values. Use the project's language
+and existing dependencies. Return only the requested edit.
 
-## Choose the current route
+## Focused edit
 
-Use only evidence that resolves the current uncertainty.
+Return the changed body only. Preserve names and passing paths.
+Use the failing input and its nearest control to locate the branch.
 
-| Outcome | Minimum evidence | Stop when |
-| --- | --- | --- |
-| **Local change** | Make the smallest working change. Rerun its entry point with representative inputs and relevant failure or boundary cases; check outputs and side effects that must remain unchanged. | Acceptance passes and the local result is available. Do not invent CI, PR, or release requirements. |
-| **Readiness review** | Inspect the exact candidate, target, diff, risk-relevant tests, and review/policy gates. Distinguish failed, skipped, pending, and inaccessible checks; reassess evidence when the candidate changes. | Give a supported ready/not-ready verdict and blockers. A readiness request does not authorize merging or deploying. |
-| **Release or release verification** | Check artifact, version, target, and compatibility. After an authorized publish, verify the real distribution/serving path with a clean consumer or equivalent. Establish rollback/containment before risky writes. | The target serves the intended artifact, or identify missing evidence. Build, tag, merge, or upload alone cannot prove availability. |
-| **Live incident** | Trace one affected case through the necessary input, processing, storage, serving, and rendering stages. Align times, safe request IDs, and data versions to distinguish explanations. Separate current recovery from the original incident. | Confirm the failing boundary, or the last verified boundary and missing observation. If authorized to fix, verify failure-to-recovery; one healthy request or relabeling does not prove repair. |
+## Source response
 
-Switch routes when the task changes phase. Pre-publish readiness checks the artifact and gates without publishing or requiring registry availability. Local-fix authorization does not include publishing; a status check does not authorize external changes.
+Write executable function bodies with return, never a sample value.
+Preserve parameter names. Use a different branch for a failing control.
 
-## Add checks for actual risks
+## File repair
 
-- **Writes, retries, concurrency, permissions:** verify durable state, original receipts where applicable, duplicate/late requests, and isolation. Never retry an uncertain write as a new operation.
-- **Production, external compatibility, irreversible changes:** verify target identity, a representative consumer, and recovery constraints. Use synthetic data for destructive paths; distinguish fixtures, previews, production, and real devices.
-- **Visible output:** for web UI changes, inspect actual desktop/mobile screenshots and affected states; for video changes, watch the final render for motion and audio/video synchronization. Choose sizes, devices, and scenarios from project requirements.
-- **Missing evidence:** use the smallest safe substitute answering the same question and state its limits. Do not weaken validation, widen timeouts, or hide skipped checks to obtain a pass.
+Keep names and units. Implement the stated domain without extra
+restrictions or exceptions. Follow the requested source format.
 
-## Required delivery gate
+## Adaptive edits
 
-For every implementation, fix, or refactor, review the final candidate:
+Start with the requested source edit. Use expression-first for a pure
+result only when paired trials on similar work support it. On rejection
+fix the source form. On wrong output identify the changed input and
+the required effect. Stop unchanged retries. Check net progress.
 
-1. **Development Delivery:** check the deliverable, boundaries, and acceptance; run applicable project checks and inspect the actual output.
-2. **Clean Code Review:** check the final diff's correctness, contracts, error handling, maintainability, and unintended scope. Use the `clean-code` skill when available; otherwise review directly and state that method. Distinguish defects from style preferences.
+## Focused contract
 
-Fix confirmed findings within authorization, then rerun affected checks and relevant reviews on the final candidate. Mark complete only when both reviews and required verification pass; report blockers and missing evidence honestly.
+Implement every stated case in the original parameters and units.
+Keep passing behavior. On retry distinguish the active code from a
+discarded edit. Correct the observed cause without repeating that edit.
 
-## Hand off
+For bounded edits use the [focused repair guide](references/focused-repair.md)
+to limit context, check each result and retest the complete path.
 
-Report the result, candidate/target, review outcomes for changes, fixes, evidence, and material gaps with next steps. Keep merge, deployment, availability, and end-user verification distinct. Use the optional [record](references/delivery-record.md) only when a handoff or incident record helps.
+## Local work
 
-Read [instruction maintenance and runtime guidance](references/conditional-guidance.md) when maintaining instructions or when reasoning/Persistent controls are available. Load the [Chinese workflow](references/workflow.zh-CN.md) or [Chinese record](references/delivery-record.zh-CN.md) on request.
+Confirm scope, reproduce defects or state gaps, then change minimally.
+Check callers and equivalence for reversible mechanical edits. Otherwise
+test success, boundaries, failure and preserved behavior at the real entry.
+
+## Recovery
+
+For recovery separate eligibility, selection and fallback. Replace only
+when every prerequisite holds. Keep valid zero distinct from absence.
+
+## Constrained edits
+
+For constrained edits [validate the output](references/output-contract.md)
+before writing. Separate each decision, then test the assembled artifact.
+A valid format or a successful preview cannot prove target acceptance.
+
+## Evidence
+
+Bind each observation to the candidate, target, config, input and expected
+result. Inspect assertions even on exit zero. Reuse only permitted matching
+evidence. [Enforce retests](references/evidence-gate.md) or verify directly.
+Keep applicable failures distinct from stale or missing proof. Use trusted
+receipts over claims. Hold on conflicts, mismatch, blocked or missing checks.
+
+## Retry
+
+Pair a failure with a one-condition contrast. Rerun affected checks.
+Restore the relevant contract and actual failure. For rejected syntax or
+stalled behavior, change approach. Prefer actual source patches. Continue
+from verified partial edits within one budget. Evaluate
+[in isolation](references/candidate-guard.md). Keep earlier passes, require
+a new pass, retest the assembled candidate and hold unresolved checks.
+Never weaken checks or extend timeouts for a pass.
+Without tools report unrun commands, inputs and expectations.
+
+For a [bounded source edit](references/source-repair.md), separate a
+rejected wrapper from a failed assertion. Compare normalized proposals
+before retrying. Change strategy on a repeated failure. Stop when no new
+evidence or distinct repair remains. Keep independent checks out of feedback.
+
+Before another request, [classify the failure](references/source-repair.md)
+and verify that evidence or the repair plan changed. Route tool rejection
+separately from incorrect behavior. Hold ambiguous integration failures.
+
+For [multi-file repairs](references/multi-file-repair.md), keep independent
+improvements outside the accepted baseline. A rejected sibling should not
+erase them. Change representation after a stalled edit only when supported.
+Never change a business rule to fit an implementation.
+
+## Final review
+
+For every implementation, fix or refactor, require project checks and both
+reviews on the integrated revision. Development Delivery verifies scope,
+artifacts and acceptance. Clean Code Review uses `clean-code` or disclosed
+direct checks of contracts, errors, scope and upkeep. Preserve independent
+review requirements. After fixes rerun failures and affected checks and
+repeat reviews. Report candidate, verdicts, self-review, evidence and gaps.
+
+## Load applicable checks only
+
+For a narrow worker send only the relevant instructions and its file,
+allowed operations and checks. Keep authorization and both reviews with
+the coordinator. On failure include the rejected proposal, current file,
+permitted operations and relevant recovery, evidence or handoff rules.
+
+- [Phase checks](references/phase-checks.md) for readiness, release, incidents
+  or durable writes. Readiness never authorizes release.
+- [State](references/state-and-effects.md) for recovery, writes, permissions,
+  overlap or retry. [Compatibility](references/compatibility-and-recovery.md)
+  for migration or release.
+- [Output](references/visible-and-exported-output.md) for UI, files or sharing.
+  [Incidents](references/incident-evidence.md) for tracing.
+- [Instructions or settings](references/conditional-guidance.md) when changed.
+  [Record](references/delivery-record.md) for handoff.
+  [中文流程](references/workflow.zh-CN.md) and [中文记录](references/delivery-record.zh-CN.md) on request.

@@ -1,0 +1,1 @@
+After acceptance, add optional include_zero=True to report, summarize, and render. When False, suppress zero-balance display lines but retain count and do not change validation. The original argument defaults and API behavior stay compatible. Grade the original frozen tests and new tests. Do not selectively choose arms after first results.
