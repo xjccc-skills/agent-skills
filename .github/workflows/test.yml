@@ -113,3 +113,12 @@ jobs:
           python3 -B totals17.py | diff -u totals.csv -
           python3 -B compare17.py | diff -u orders.csv -
           python3 -B stall17.py | diff -u stalled.csv -
+
+      - name: Check R18 three-arm accounting and printing contracts without inference
+        working-directory: evals/development-upgrade/r18
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          python3 -B -m unittest discover -p 'test_*.py'
+          python3 -B totals18.py | diff -u totals.csv -
+          python3 -B paired18.py | diff -u paired.csv -
