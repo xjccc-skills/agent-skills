@@ -23,6 +23,11 @@ Check shape and meaning independently, including missing and invalid inputs.
 Trace public values through the real consumer. Keep zero, false and missing
 distinct. Reject a change that loses a passing case. Recheck the joined path.
 
+## Boundary review
+
+Distinguish zero, false and absence. Keep integer calculations exact.
+Check both sides of each limit and the public result.
+
 ## Repair
 
 Locate the first divergence. Flip one condition to show when the

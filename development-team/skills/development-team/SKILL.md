@@ -22,6 +22,12 @@ After rollback, restage a verified proposal only if scope and dependencies
 match. Recheck its endpoint in a clean copy. Hand off its actual output,
 then ask only unresolved owners. Retest both endpoints and integration.
 
+## Paired checks
+
+Keep both sides on the agreed wire type. Compare a boundary pair
+at each endpoint, then run a fresh message through both together.
+Route a remaining error to the first failing owner.
+
 ## Handoff
 
 On resume reconcile changes, owners, decisions and uncertain effects before

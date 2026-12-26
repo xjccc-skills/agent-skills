@@ -14,6 +14,11 @@ Edit the real function against its callers. Keep the signature and untouched
 fields. Preserve boundaries and missing values. Use the project's language
 and existing dependencies. Return only the requested edit.
 
+## Focused edit
+
+Return the changed body only. Preserve names and passing paths.
+Use the failing input and its nearest control to locate the branch.
+
 ## Local work
 
 Confirm scope, reproduce defects or state gaps, then change minimally.
@@ -49,6 +54,11 @@ from verified partial edits within one budget. Evaluate
 a new pass, retest the assembled candidate and hold unresolved checks.
 Never weaken checks or extend timeouts for a pass.
 Without tools report unrun commands, inputs and expectations.
+
+For a [bounded source edit](references/source-repair.md), separate a
+rejected wrapper from a failed assertion. Compare normalized proposals
+before retrying. Change strategy on a repeated failure. Stop when no new
+evidence or distinct repair remains. Keep independent checks out of feedback.
 
 ## Final review
 
