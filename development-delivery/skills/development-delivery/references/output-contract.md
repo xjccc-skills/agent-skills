@@ -30,3 +30,16 @@ decision = decode(raw_response, fields)
 
 The helper checks shape only. Range checks, meaning, external evidence, atomic
 writes, authorization and safe execution belong to the project.
+
+## When a valid reply still fails
+
+- Give the worker the permitted operations and boundary rules up front. Test
+  the two endpoints independently, especially for half-open ranges.
+- For an unchanged field, prefer copying the original value in the trusted
+  adapter if the contract permits. Otherwise compare the serialized value and
+  type on every input, including null and zero.
+- When the host owns observations, use the [evidence check](evidence-gate.md)
+  for each target. Keep a failed observation distinct from missing evidence.
+  Record conflicting claims alongside the actual status.
+- Compare outcomes on the same inputs after a retry. Changes to whitespace
+  or parentheses alone do not establish progress.

@@ -20,6 +20,8 @@
 
 [R9 恢复对照与入口精简](r9/README.md)将五道新题与上一轮播放器恢复题分开计分，比较同一免费 7B 模型的实际用量、漏检和返工。
 
+[R10 多文件盲测](r10/README.md)在图书馆预约项目中比较完整文件与分字段输出，记录工具拒绝、执行错误和实际修复。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。

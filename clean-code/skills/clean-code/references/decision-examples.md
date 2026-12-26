@@ -87,6 +87,22 @@ return age >= 18;
 - **Proof:** with one pending job and two overlapping claim attempts, exactly one caller receives it; the other receives the store's documented empty result.
 - **Change the decision when:** an apparently observational method such as `hasPendingJobs()` silently claims a job. Correct the operation's contract and name with its callers.
 
+## 7. Preserving a field when adding a decision
+
+An export adds `inStock` to a nullable integer `quantity`. Missing inventory
+and known empty inventory both yield false, but only the latter has a measured
+quantity. Check the actual serialized rows consumed by the client.
+
+| Input quantity | Exported quantity | inStock |
+| --- | --- | --- |
+| null | null | false |
+| 0 | 0 | false |
+| 1 | 1 | true |
+
+A test of the new flag alone misses a regression if the exporter replaces
+null with zero. Derive the flag separately and compare the existing field
+against the old contract on each input.
+
 ## Applying these examples
 
 Record the task boundary, the relevant signal, the chosen change or deliberate retention, and the observed verification result. The proofs above are acceptance checks to run on the actual code; reading an example does not establish that they passed. For a review, propose the check and distinguish confirmed behavior from an untested concern.
