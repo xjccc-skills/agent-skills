@@ -130,3 +130,7 @@ jobs:
           npm run build
           python3 -B -m unittest discover -p 'test_*.py'
           python3 -B totals19.py | diff -u totals.csv -
+
+      - name: Verify R20 blind papers, acceptance and paired scoring without inference
+        working-directory: evals/development-upgrade/r20
+        run: python3 -B -m unittest discover -p 'test_*.py'

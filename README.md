@@ -19,6 +19,11 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R20 三组盲测与本地批量评分](evals/development-upgrade/r20/README.md)
+compares the same four tasks with no added guidance, pinned main and the
+current candidate. Export isolated chat prompts or run local clients.
+Only an explicit batch run contacts a model.
+
 ## Global development policy
 
 For every implementation, bug fix, or refactor, run Development Delivery and

@@ -42,6 +42,8 @@
 
 [R19 跨模型试题](r19/TRY.md)可直接交给任意聊天模型。[发题与评分](r19/GUIDE.md)支持统一收卷、本地 Ollama 批量运行、离线回放与[三组多轮对照](r19/README.md)。
 
+[R20 三组盲测及本机批测](r20/README.md)用四道新题对比空白、固定主线与自适应候选。含匿名发题、Codex 与 Ollama 批测、独立验收和逐模型配对。旧版离线测试从 [R19 固定夹具](r19/fixtures/)读取历史段落，不依赖后续入口的章节名称。
+
 ## 安装和回退
 
 旧包取自 [f96f8ff](https://github.com/xjccc-skills/agent-skills/commit/f96f8ffaa5517c932e8d56be015ee35e8b20295f)。三个技能目录与当时主线 c19bad1 一致。候选包取自 [78758b9](https://github.com/xjccc-skills/agent-skills/commit/78758b974cbd37d5dc2841adc19931e748e34753)，技能内容与 [R2](https://github.com/xjccc-skills/agent-skills/commit/e22b5598894d11ccc4182f5f151bafcfef4d047e) 一致，更新了双宿主版本和 Claude 目录版本。
