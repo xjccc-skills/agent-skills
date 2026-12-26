@@ -122,3 +122,11 @@ jobs:
           python3 -B -m unittest discover -p 'test_*.py'
           python3 -B totals18.py | diff -u totals.csv -
           python3 -B paired18.py | diff -u paired.csv -
+
+      - name: Verify R19 portable paper and local model runner without inference
+        working-directory: evals/development-upgrade/r19
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          python3 -B -m unittest discover -p 'test_*.py'
+          python3 -B totals19.py | diff -u totals.csv -

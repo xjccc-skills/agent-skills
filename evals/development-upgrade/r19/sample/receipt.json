@@ -1,0 +1,13 @@
+{
+  "name": "Qwen2.5 Coder 1.5B Instruct GGUF",
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "engine": "0.3.38",
+  "prompt_sha256": "c8ca620b03207601987911f9bfd576dc76347cc455b5984706796d22ff6f9d4e",
+  "elapsed_ns": 22126883938,
+  "usage": {
+    "prompt_tokens": 929,
+    "completion_tokens": 195,
+    "total_tokens": 1124
+  },
+  "finish_reason": "stop"
+}

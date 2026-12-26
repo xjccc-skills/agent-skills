@@ -1,0 +1,2 @@
+answer,task,unwrapped,groups,missed,fixed,public_pass,rejected
+answer.txt,invalid,,,,,,Markdown fence around JSON (use --allow-fence for separate diagnostics)

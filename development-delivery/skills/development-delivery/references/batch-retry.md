@@ -1,6 +1,6 @@
 # Small independent edits
 
-Use only where the coordinator knows the caller and complete local contract.
+This is an opt-in strategy. Use only where the coordinator knows the caller and complete local contract.
 Keep coupled types and migrations together. For independent work try a small
 batch, then reduce its size if the first result is incomplete, malformed or
 fails local verification. Adapt to observations, never the model's name.

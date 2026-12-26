@@ -1,0 +1,3 @@
+answer,task,unwrapped,groups,missed,fixed,public_pass,rejected
+answer.txt,A,1,00000,5,0,0,target (signature mismatch) | deficit (signature mismatch) | duration (signature mismatch) | fits (signature mismatch)
+answer.txt,B,1,00000,5,0,0,usage (invalid Python update or syntax) | energy (invalid Python update or syntax) | parking (invalid Python update or syntax) | balance (invalid Python update or syntax)

@@ -85,6 +85,11 @@ the catalogs, manifests, versions, source paths, skill names, nonempty descripti
 and instruction bodies, packaged local references, and explicit-only `deliver` configuration for both hosts. The checks are static;
 actual host invocation still requires runtime verification.
 
+For a quick cross-model comparison, give each fresh chat only the
+[standalone coding task](evals/development-upgrade/r19/TRY.md).
+The [moderator guide](evals/development-upgrade/r19/GUIDE.md) covers grading,
+local Ollama batches and separate multi-turn trials.
+
 For reusable complex development, release-review and creative evaluation cases,
 see [Complex task evaluations](evals/complex-tasks/). The offline suite validates
 the scenario catalog and scoring protocol; model comparisons require separate

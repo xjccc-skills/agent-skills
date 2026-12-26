@@ -52,7 +52,9 @@ to limit context, check each result and retest the complete path.
 Fix the observed rule in the original parameters. Return executable
 statements. Different syntax with identical failed outputs needs new evidence.
 
-For small independent edits follow the [batch and retry guide](references/batch-retry.md).
+Keep routine edits together when they fit. Try the optional
+[batch and retry guide](references/batch-retry.md) for independent edits
+when comparable runs show better completion for the extra calls.
 
 ## Local work
 

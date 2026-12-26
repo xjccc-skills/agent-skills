@@ -25,3 +25,11 @@ class Station(unittest.TestCase):
                 p.write({k: normalize(k, "return " + FIX[k])[0] for k in names})
                 self.assertTrue(all(x["passed"] for x in p.check(probes(task))))
                 self.assertEqual(score(p, task), "11111")
+
+    def test_extra_inputs_on_reference(self):
+        from sweep19 import inspect
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Project(Path(tmp))
+            project.write({k: normalize(k, "return "+v)[0] for k, v in FIX.items()})
+            self.assertEqual(inspect(project, "A"), dict(cases=720, failed=0, first=""))
+            self.assertEqual(inspect(project, "B"), dict(cases=960, failed=0, first=""))
