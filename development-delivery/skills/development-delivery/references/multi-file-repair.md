@@ -30,8 +30,20 @@ This bounded search can miss intermediate subsets. Hold a blocked chain
 without discarding a verified peer. Share actual wire samples only as
 observations, never as replacements for the declared contract.
 
-Use expression mode only for pure scalar results. For a rejected expression,
+Default to the requested source format. The optional expression-first
+planner in `bounded_repair.plan` is for pure scalar results with supporting
+paired evidence. Keep the ordinary file repair strategy otherwise. For a rejected expression,
 request a plain body. For wrong behavior require explicit branches with a
 contrasting observation. Count consecutive attempts with unchanged evidence
 per owner. Stop after two stalls on the same failure class unless the scope
 or evidence changes. Do not use a format failure to infer faulty behavior.
+
+Before a behavior retry, check whether the first failing pair hides a
+different error in that same function. For scalar checks use
+`retry_examples` on public observations only. Preserve the original
+control and add at most one distinct failure, such as an underestimate
+after an overestimate. Keep observed values separate from expected values.
+For null versus zero, name the changed input and its expected effect.
+Do not send hidden acceptance tests, host instructions or coordination
+notes as worker code. Measure both net checks gained and completed tasks.
+Splitting one edit into two successful rounds can inflate the round rate.

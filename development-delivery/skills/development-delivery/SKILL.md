@@ -33,9 +33,10 @@ restrictions or exceptions. Follow the requested source format.
 
 ## Adaptive edits
 
-For bounded pure results, prefer a direct expression when supported.
-On rejection fix the source form. On wrong output change the decision.
-Use the observed failure, not the model name. Stop unchanged retries.
+Start with the requested source edit. Use expression-first for a pure
+result only when paired trials on similar work support it. On rejection
+fix the source form. On wrong output identify the changed input and
+the required effect. Stop unchanged retries. Check net progress.
 
 ## Local work
 

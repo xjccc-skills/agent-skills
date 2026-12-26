@@ -93,3 +93,13 @@ jobs:
           (cd evals/development-upgrade/r16 && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
           python3 -B -m unittest discover -s evals/development-upgrade/r16 -p 'test_*.py'
           (cd evals/development-upgrade/r16 && python3 -B metrics16.py | diff -u totals.csv -)
+
+      - name: Check R16B async state and crossover results without inference
+        working-directory: evals/development-upgrade/r16b
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          python3 -B -m unittest discover -p 'test_*.py'
+          python3 -B totals.py | diff -u totals.csv -
+          python3 -B compare_orders.py | diff -u orders.csv -
+          python3 -B diagnose.py | diff -u examples.csv -

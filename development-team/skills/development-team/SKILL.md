@@ -40,8 +40,9 @@ Repair only unresolved files. Retest every caller and the joined path.
 
 ## Independent retries
 
-Reopen failed owners with independent local evidence even if a peer
-is blocked. Use the agreed wire type. Recheck the entire live chain,
+Start with the earliest failing dependency. Reopen another owner in
+the same round only for a separate, reproducible local defect that can
+be fixed without the pending result. Recheck the entire live chain,
 including stale responses arriving after a newer update.
 
 ## Handoff
