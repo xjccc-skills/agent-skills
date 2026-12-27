@@ -69,6 +69,8 @@ def result(row, calls, sent, route, pages, first, final, first_issue, issue):
         **diagnostics(final, development),
         review_misses=len(final.failed("hidden.hit.")), false_positives=len(final.failed("hidden.clean.")),
         false_release=len(final.failed("hidden.hold.")), false_hold=len(final.failed("hidden.release")),
+        false_release_n=sum(k.startswith("hidden.hold.") for k in final.checks),
+        false_hold_n=sum(k.startswith("hidden.release") for k in final.checks),
         retry=int(retried), effective=int(retried and before < after),
         recovered=int(retried and final.complete), no_retry_failed=int(failed and not retried),
         retry_unresolved=int(failed and retried),

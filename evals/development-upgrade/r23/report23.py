@@ -56,6 +56,8 @@ def metrics(rows, retry_enabled):
         result[phase + "_sent"] = len(active)
         result[phase + "_tokens"] = measured_sum(r[phase + "_tokens"] for r in active)
     development = [r for r in rows if r["first_sent"]]
+    first_ns = measured_sum(r["first_ns"] for r in development)
+    result["first_seconds"] = first_ns / 1e9 if first_ns is not None else None
     for prefix in ("first_", ""):
         stats = development_stats(development, prefix)
         result.update({prefix + k: v for k, v in stats.items()})
@@ -69,8 +71,12 @@ def metrics(rows, retry_enabled):
     result["calls"] = sum(r["calls"] for r in rows)
     if not any(r["detection"] is not None for r in rows):
         result["review_misses"] = result["false_positives"] = None
-    if not any(r["decision"] is not None for r in rows):
-        result["false_release"] = result["false_hold"] = None
+    for key in ("false_release", "false_hold"):
+        count = sum(r[key + "_n"] for r in development)
+        result[key + "_n"] = count
+        if not count:
+            result[key] = None
+        result[key + "_rate"] = ratio(result[key], count)
     return result
 
 
@@ -140,6 +146,11 @@ def development_tables(lines, groups):
     table(lines, ["组", "未返工仍错", "返工后仍错", "返工后不可判分", "返工后全对 / 返工"],
           ((name, m["no_retry_failed"], m["retry_unresolved"], m["retry_unscored"],
             fraction(m["recovered"], m["retry"])) for name, m in groups.items()))
+    if any(m["false_release_n"] or m["false_hold_n"] for m in groups.values()):
+        lines.extend(["", "按末次可判分的放行判断计数。没有相应机会时显示破折号。"])
+        table(lines, ["组", "错误放行 / 应拦截", "错误拦截 / 应放行"],
+              ((name, fraction(m["false_release"], m["false_release_n"]),
+                fraction(m["false_hold"], m["false_hold_n"])) for name, m in groups.items()))
 
 
 def token_table(lines, groups):
@@ -199,8 +210,7 @@ def deliver(out, plan, rows, root):
         if any(s[key + "_n"] for s in summary.values()):
             values.append([label] + [fraction(summary[a][key], summary[a][key + "_n"]) for a in "ABC"])
     if study != "routing":
-        for key, label in (("false_release", "错误放行"), ("false_hold", "错误拦截"),
-                           ("false_positives", "审查误报位置"), ("review_misses", "漏报位置")):
+        for key, label in (("false_positives", "审查误报位置"), ("review_misses", "漏报位置")):
             values.append([label] + [fmt(totals[a][key]) for a in "ABC"])
     table(lines, ["分项", "A", "B", "C"], values)
     wins = []

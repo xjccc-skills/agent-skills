@@ -13,7 +13,8 @@ BOUNDARIES = {
         "allow": [(2, 2, False, True), (2, 2, True, False), (2, 1, False, False)],
     },
     "money2": {
-        "fuel": [(1, 4999, 0, 0), (1, 5000, 0, 1), (1, 5001, 0, 1)],
+        "fuel": [(1, 4999, 0, 0), (1, 5000, 0, 1), (1, 5001, 0, 1),
+                 (10000, 10000, 0, 10000)],
     },
     "money3": {
         "premium": [(2, 4999, 0, 1), (2, 5000, 0, 1), (2, 5001, 0, 2)],
@@ -24,14 +25,16 @@ BOUNDARIES = {
     "async1": {
         "permit": [(True, 2, 8, 2, 7, 2, False), (True, 2, 8, 2, 8, 2, True),
                    (True, 2, 8, 2, 9, 2, False), (True, 2, 8, 3, 8, 2, False),
-                   (True, 2, 8, 1, 8, 2, False)],
+                   (True, 2, 8, 1, 8, 2, False), (False, None, 8, 2, 7, 0, False)],
     },
     "async2": {
         "belongs": [(7, 7, 1, 0, 2, False), (7, 7, 1, 1, 2, True),
                     (7, 7, 1, 2, 2, False), (7, 7, 0, 1, 2, False),
                     (7, 6, 1, 1, 2, False), (7, 7, 1, 1, 0, False), (7, 7, 2, 1, 1, False)],
         "evolve": [(0, 0, True, 4, 4, 2, 3, 1), (0, 0, True, 4, 4, 3, 3, 0),
-                   (0, 0, True, 5, 4, 3, 3, 0), (0, 0, True, 4, 4, 0, 0, 0)],
+                   (0, 0, True, 5, 4, 3, 3, 0), (0, 0, True, 4, 4, 0, 0, 0),
+                   (2, 0, True, 4, 4, 1, 3, 2), (2, 2, True, 5, 4, 1, 3, 3),
+                   (0, 2, True, 5, 6, 1, 3, 3)],
     },
     "async3": {
         "flush": [(5, 5, 3, None, 2, 2, True, None, None),
@@ -41,11 +44,18 @@ BOUNDARIES = {
     "async4": {
         "start": [(3, 3, 6, 1, 1, 7, False), (3, 3, 7, 1, 1, 7, False),
                   (3, 3, 9, 1, 1, 7, True), (3, 3, 0, 1, 1, 0, False),
-                  (3, 3, 6, 0, 1, None, False)],
+                  (3, 3, 6, 0, 1, None, False), (3, 3, 1, 0, None, None, False)],
         "count": [(9, 0, 4, 1, True, 4), (9, 0, 4, 2, True, 9), (9, 1, 4, 1, True, 13)],
         "cursor": [(0, 0, True, 1, True, 1), (0, 0, False, 1, True, None),
                    (0, 0, True, 2, True, 0)],
     },
+}
+
+# These functions have an existing hidden check but no separate R23 boundary
+# check. Extend the original result locally so the scoring weights stay fixed.
+EXTENSIONS = {
+    "weigh": [(None, 8, 4, 2)],
+    "finish": [(3, 3, 0, 0, 1, True), (3, 3, 0, None, 1, False)],
 }
 
 # Exercise the same conditions through the original, host-owned callers.
@@ -57,6 +67,7 @@ FLOWS = {
     "money2": [
         ((2, 0, 2, 1, 1, 1, 1), (1, None, 4999, 0, 1, False), (1, None, 5000, 0, 1, False),
          ((1, 1, 2, 1), (1, 2, 1, 2))),
+        ((0, 0, 4, 9999, 1, 1, 1), (None, 8, 10000, 0, 0, False), ((2, 20000, 0, 20000),)),
     ],
     "money3": [
         ((3, 0, 0, 0), (2, None, 2, True, 1, 5001, 0), (2, None, 2, True, 1, 5000, 0),
@@ -69,11 +80,16 @@ FLOWS = {
     "async1": [
         ((2, 8, 10, 4), (5, 2, 2, 9, 0, 7), (6, 2, 2, 8, 0, 0),
          ((2, 8, 10, 4), (None, 8, None, 0))),
+        ((None, 8, None, 4), (5, 0, 2, 7, 3, 0), ((None, 8, None, 4),)),
     ],
     "async2": [
         ((7, 0, 3, 4, None, 3, 1, 2), (4, 7, 4, 0, None), ((0, 3, 4, None),)),
         ((7, 1, 1, 0, None, 3, 1, 2), (1, 7, 2, 2, 9), (2, 7, 1, 2, 0),
          ((1, 1, 0, None), (3, 1, 0, 0))),
+        ((7, 2, 1, 4, None, 3, 2, 3), (4, 7, 2, 0, None), (5, 7, 1, 2, 9),
+         ((2, 1, 4, None), (3, 1, 4, 9))),
+        ((7, 2, 1, 4, None, 3, 2, 3), (4, 7, 1, 3, None), (5, 7, 1, 2, 0),
+         ((0, 1, 6, None), (3, 1, 6, 0))),
     ],
     "async3": [
         ((4, 5, 5, 1, 3, 2), (4, 3, 3), (4, 2, 3), (4, 0, 5),
@@ -82,17 +98,21 @@ FLOWS = {
     "async4": [
         ((3, 7, 0, 9), (3, 7, 0, 1, 4, True), (3, 8, 1, 0, 0, True), (3, 8, 1, 1, 2, False),
          ((3, None, 1, 4), (3, 8, 1, 4), (3, None, None, 6))),
+        ((3, 0, 1, 9), (3, 0, 1, 1, 4, False), (3, 0, 1, 1, 4, False), (3, 1, 0, 0, 0, True),
+         ((3, None, None, 13), (3, None, None, 13), (3, None, None, 13))),
     ],
 }
 
 
-def _additional_checks(task, answer):
+def _extend_checks(task, answer, checks):
     functions = {key: state22.expression(key, source) for key, source in answer.items() if key != "before"}
-    checks = {f"hidden.repair.boundary.{key}": state22.passes(functions[key], cases)
-              for key, cases in BOUNDARIES[task].items()}
+    for key, cases in EXTENSIONS.items():
+        if key in functions:
+            checks[f"hidden.repair.{key}"] &= state22.passes(functions[key], cases)
+    for key, cases in BOUNDARIES[task].items():
+        checks[f"hidden.repair.boundary.{key}"] = state22.passes(functions[key], cases)
     checks["hidden.repair.boundary.flow"] = state22.passes(
         lambda *args: state22.CALLERS[task](functions, *args), FLOWS[task])
-    return checks
 
 
 def _case(task):
@@ -157,7 +177,7 @@ def assess(task, raw, status="ok"):
     try:
         checks = GRADERS[task](task, answer)
         if task in BOUNDARIES:
-            checks.update(_additional_checks(task, answer))
+            _extend_checks(task, answer, checks)
     except (ValueError, RecursionError):
         issue = "template" if copied else _invalid_reason(task, answer)
         return Grade("invalid", {}, ready), issue

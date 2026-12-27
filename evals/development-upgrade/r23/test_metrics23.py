@@ -84,6 +84,38 @@ class MetricsTests(unittest.TestCase):
         self.assertIsNone(totals["false_ready_rate"])
         self.assertIsNone(totals["retry_rate"])
 
+    def test_unsent_first_does_not_erase_another_duration_or_impute_unknowns(self):
+        selection_failed = simulate("proof2", "oops", dynamic=True)
+        first = simulate("proof2", submit(REFERENCES["proof2"]))
+        totals = metrics([first, selection_failed], True)
+        self.assertEqual((totals["first_sent"], totals["first_tokens"], totals["first_seconds"]), (1, 11, 1e-9))
+        self.assertIsNone(metrics([selection_failed], True)["first_seconds"])
+        missing = simulate("proof2", unknown("truncated"))
+        totals = metrics([first, missing, selection_failed], True)
+        self.assertEqual(totals["first_sent"], 2)
+        self.assertIsNone(totals["first_seconds"])
+        self.assertIsNone(totals["first_tokens"])
+
+    def test_release_and_hold_use_their_own_gradable_opportunities(self):
+        rows = [
+            simulate("proof2", submit(REFERENCES["proof2"])),
+            simulate("proof2", submit(dict(REFERENCES["proof2"], release=True))),
+            simulate("proof3", submit(REFERENCES["proof3"])),
+            simulate("proof3", submit(dict(REFERENCES["proof3"], release=False))),
+            simulate("proof3", "oops", retry=False),
+            simulate("proof2", "oops", dynamic=True),
+        ]
+        for mask in range(1 << len(rows)):
+            selected = [bool(mask & (1 << i)) for i in range(len(rows))]
+            totals = metrics([r for i, r in enumerate(rows) if selected[i]], True)
+            for key, index in (("false_release", 0), ("false_hold", 2)):
+                count = sum(selected[index:index + 2])
+                errors = int(selected[index + 1])
+                with self.subTest(mask=mask, key=key):
+                    self.assertEqual(totals[key + "_n"], count)
+                    self.assertEqual(totals[key], errors if count else None)
+                    self.assertEqual(totals[key + "_rate"], errors / count if count else None)
+
     def test_reports_and_comparison_use_same_denominators_and_stage_costs(self):
         good = submit(REFERENCES["proof2"])
         bad = submit(stale_proof())
@@ -102,12 +134,15 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(groups["B"]["dynamic_evidence_rate"], "")
         self.assertEqual(groups["C"]["fixed_public_only_rate"], "1.0")
         for k in ("first_false_ready", "dev_ok", "evidence_rate", "recovered", "select_tokens",
+                  "false_release_n", "false_release_rate", "false_hold_n", "false_hold_rate",
                   "first_tokens", "retry_tokens", "tokens"):
             self.assertEqual(groups["C"]["dynamic_" + k], totals[k])
         for name in ("REPORT.md", "COMPARISON.md"):
             text = (out / name).read_text(encoding="utf-8")
             self.assertIn("仅隐藏失分", text)
             self.assertIn("错误声明", text)
+            self.assertIn("错误放行 / 应拦截", text)
+            self.assertIn("| 0/1 | — |", text)
             self.assertIn("| 11 | 11 | 11 | 33 |", text)
 
 

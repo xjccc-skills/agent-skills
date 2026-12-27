@@ -52,6 +52,23 @@ class HostTests(unittest.TestCase):
         for events in ([RECONNECT, RECONNECT], [RECONNECT, dict(RECONNECT, message="Reconnecting... 2/9")]):
             self.assertEqual(self.codex([*START, *events, MESSAGE, END])[2], "error")
 
+    def test_completion_checks_status_on_both_envelope_and_payload(self):
+        confirmed = dict(MESSAGE, status="completed", item=dict(MESSAGE["item"], status="completed"))
+        final = dict(END, status="completed", turn=dict(status="completed", error=None))
+        self.assertEqual(self.codex([*START, confirmed, final])[2], "ok")
+        for field, event in (("item", confirmed), ("turn", final)):
+            for change in (dict(status="failed"), dict(status="incomplete"), dict(status="cancelled"),
+                           dict(status="in_progress"), dict(status=None), dict(status={}),
+                           dict(error="private"), dict(incomplete_details={"reason": "private"})):
+                for conflict in (dict(event, **change), dict(event, **{field: dict(event[field], **change)})):
+                    with self.subTest(field=field, change=change):
+                        response = [conflict, final] if field == "item" else [confirmed, conflict]
+                        raw, usage, status, diag = self.codex([*START, RECONNECT, *response])
+                        self.assertEqual((raw, usage, status), ("", {}, "error"))
+                        self.assertEqual(diag["reconnects"], 1)
+        for turn in (False, None, [], "private"):
+            self.assertEqual(self.codex([*START, MESSAGE, dict(END, turn=turn)])[2], "error")
+
     def test_tool_remains_visible_even_after_a_fatal_event(self):
         for earlier in (RECONNECT, dict(type="error", message="private host failure"),
                         dict(RECONNECT, message="Reconnecting... 1/" + "9" * 5000)):

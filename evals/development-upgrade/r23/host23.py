@@ -115,6 +115,15 @@ def _codex_cli(args, prompt, diag):
     return result.stdout
 
 
+def _check_completed(event, field, reason):
+    # Older clients omit status. If present, both layers must agree with completion.
+    for record in (event, event.get(field, {})):
+        if (not isinstance(record, dict)
+                or record.get("status", "completed") not in ("completed", "succeeded", "success")
+                or record.get("error") is not None or record.get("incomplete_details") is not None):
+            raise Rejected(reason)
+
+
 def _codex(raw, diag):
     events = _events(raw, diag)
     if (len(events) < 3 or events[0]["type"] != "thread.started" or events[1]["type"] != "turn.started"
@@ -122,6 +131,7 @@ def _codex(raw, diag):
         raise Rejected("turn_incomplete")
     if any(e.get("error") is not None for e in events):
         raise Rejected("turn_event")
+    _check_completed(events[-1], "turn", "turn_incomplete")
     for field in ("thread_id", "turn_id"):
         ids = [e[field] for e in events if field in e]
         if any(not isinstance(i, str) or not i.strip() or i != ids[0] for i in ids):
@@ -144,6 +154,7 @@ def _codex(raw, diag):
             raise Rejected("item_or_tool")
         opened[key] = role
         if kind == "item.completed":
+            _check_completed(event, "item", "message_incomplete")
             closed.add(key)
             if role == "agent_message":
                 final = item.get("text")
