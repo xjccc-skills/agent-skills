@@ -44,8 +44,29 @@ class Batch(unittest.TestCase):
         self.assertEqual(bench.main(["list", "--host", "codex"]), 0)
         self.assertEqual(bench.main(["demo", "--out", str(self.out)]), 0)
         self.request.assert_not_called()
-        self.assertEqual(len(list((self.out / "shots").glob("*.png"))), 24)
-        self.assertEqual(self.read("summary.json")["models"][bench.DEMO]["paired"], 4)
+        self.assertEqual(len(list((self.out / "shots").glob("*.png"))), 30)
+        self.assertEqual(self.read("summary.json")["models"][bench.DEMO]["paired"], 5)
+
+    def test_preview_and_cap_before_browser_storage_or_generation(self):
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(bench.main(self.run_args + ["--dry-run"]), 0)
+        for expected in ("one, two", "itinerary", "medium", "30 次"):
+            self.assertIn(expected, log.getvalue())
+        with self.assertRaisesRegex(ValueError, "上限"):
+            bench.main(self.run_args + ["--max-requests", "29"])
+        self.assertFalse(self.out.exists())
+        self.browser.assert_not_called()
+        self.request.assert_not_called()
+        self.assertEqual(bench.main(self.run_args + ["--tasks", "stock", "--max-requests", "6"]), 0)
+        self.assertEqual(self.read("plan.json")["config"]["effort"], "medium")
+        self.assertEqual(self.request.call_count, 6)
+
+    def test_reference_keeps_d2_controls_byte_identical(self):
+        snapshot = json.loads((bench.HERE / "d2-reference.json").read_bytes())
+        for case in bench.CASES:
+            for arm in "AB":
+                self.assertEqual(bench.digest(bench.prompt(case, arm)), snapshot["papers"][case][arm])
+            self.assertNotEqual(bench.digest(bench.prompt(case, "C")), snapshot["papers"][case]["C"])
 
     def test_all_models_six_orders_anonymous_and_offline_replay(self):
         self.assertEqual(bench.main(self.run_args + ["--repeats", "6", "--tasks", "album", "--jobs", "2"]), 0)
@@ -89,7 +110,11 @@ class Batch(unittest.TestCase):
             bench.main(self.run_args + ["--tasks", "tasks"])
         self.assertEqual(len(list((self.out / "issued").iterdir())), 1)
         self.request.side_effect = None
-        self.assertEqual(bench.main(self.resume_args), 1)
+        self.assertEqual(bench.main(self.resume_args + ["--dry-run"]), 0)
+        with self.assertRaisesRegex(ValueError, "上限"):
+            bench.main(self.resume_args + ["--max-requests", "4"])
+        self.assertEqual(self.request.call_count, 1)
+        self.assertEqual(bench.main(self.resume_args + ["--max-requests", "5"]), 1)
         self.assertEqual(self.request.call_count, 6)
         self.assertEqual(len(list((self.out / "answers").iterdir())), 5)
 
@@ -176,6 +201,43 @@ class Batch(unittest.TestCase):
         (self.out / "plan.json").write_text("{}")
         with self.assertRaisesRegex(ValueError, "原提交"):
             bench.main(self.resume_args)
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+
+    def test_offline_recheck_isolated_verified_and_never_dispatchable(self):
+        # Make a synthetic earlier batch with known papers and receipts, no private data.
+        self.assertEqual(bench.main(["demo", "--tasks", "stock", "--out", str(self.out)]), 0)
+        plan = self.read("plan.json")
+        plan["suite"] = "D2"
+        bench.publish(self.out / "plan.json", plan)
+        old = {p: p.read_bytes() for p in self.out.rglob("*") if p.is_file()}
+        target = self.out.parent / "review"
+        args = ["recheck", str(self.out), "--out", str(target)]
+        self.browser.reset_mock()
+        with self.assertRaisesRegex(ValueError, "已改变"):
+            bench.main(args)
+        with self.assertRaisesRegex(ValueError, "原目录"):
+            bench.main([*args[:-1], str(self.out / "nested")])
+        self.browser.assert_not_called()
+        self.assertFalse(target.exists())
+
+        snapshot = dict(sources=plan["sources"], materials=plan["materials"],
+                        papers={"stock": {r["arm"]: r["sha256"] for r in plan["trials"]}})
+        bench.publish(self.out.parent / "d2-reference.json", snapshot)
+        with patch.object(bench, "HERE", self.out.parent), patch.object(bench, "preflight", return_value="fixture"):
+            self.assertEqual(bench.main(args), 0)
+            self.assertEqual({p: p.read_bytes() for p in self.out.rglob("*") if p.is_file()}, old)
+            summary = json.loads((target / "summary.json").read_bytes())
+            self.assertEqual((summary["paper_suite"], summary["suite"]), ("D2", "D3"))
+            self.assertEqual(len(list((target / "shots").iterdir())), 6)
+            self.assertFalse((target / "answers").exists())
+            with self.assertRaisesRegex(ValueError, "原目录"):
+                bench.main(args)
+            with self.assertRaisesRegex(ValueError, "原提交"):
+                bench.main([*self.resume_args[:-1], str(target)])
+            next((self.out / "answers").glob("*.txt")).write_text("changed")
+            with self.assertRaisesRegex(ValueError, "原答"):
+                bench.main([*args[:-1], str(self.out.parent / "other")])
         self.request.assert_not_called()
         self.catalog.assert_not_called()
 

@@ -1,6 +1,7 @@
 """Deterministic Chromium checks for offline prototypes. No model or aesthetic ratings."""
 import re
 from dataclasses import dataclass, field
+from time import monotonic
 
 VIEWPORTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     "album": ((360, 640), (1024, 768)),
@@ -91,6 +92,26 @@ class _View:
         return self.tokens.get(token) == "#" + expected and f"rgb({rgb})" in self[target].colors
 
 
+# A transparent native switch may delegate its appearance and pointer hit area to
+# a label. Keep keyboard events, checked state and disabled state on the input.
+_CONTROL = r"""
+el => {
+    if (!el.matches('input[type=checkbox],input[type=radio]')) return el;
+    if (!el.checkVisibility({checkVisibilityCSS:true})) return null;
+    const painted = node => node.checkVisibility({checkOpacity:true, checkVisibilityCSS:true})
+        && node.getBoundingClientRect().width > 1 && node.getBoundingClientRect().height > 1;
+    if (painted(el)) return el;
+    const next = el.nextElementSibling;
+    for (const label of el.labels) {
+        if (label.control !== el) continue;
+        if (painted(label)) return label;
+        if (next && label.contains(next) && painted(next)) return next;
+    }
+    return null;
+}
+"""
+
+
 # Capture only observable DOM facts. Vertical scrolling is allowed. Check horizontal
 # bounds of the row and its text fragments, including text hidden by ellipsis.
 _OBSERVE = r"""
@@ -133,17 +154,34 @@ async () => {
             s.borderTopWidth !== '0px' && s.borderTopColor,
             s.outlineWidth !== '0px' && s.outlineColor].join(' ');
     }
+    function ring(el, surface) {
+        const targets = new Set([surface]);
+        const next = el.nextElementSibling;
+        for (const label of el.labels || []) {
+            if (label.control !== el) continue;
+            if (visible(label) && fits(label)) targets.add(label);
+            if (next && label.contains(next) && visible(next) && fits(next)) targets.add(next);
+        }
+        return [...targets].map(node => {
+            const style = getComputedStyle(node);
+            return [style.boxShadow, style.outlineWidth !== '0px' && style.outlineColor].join(' ');
+        }).join(' ');
+    }
     const elements = Object.create(null);
     const counts = Object.create(null);
+    let filterRing = '';
+    const control = """ + _CONTROL + r""";
     for (const el of document.querySelectorAll('[data-testid]')) {
         const id = el.dataset.testid;
         counts[id] = (counts[id] || 0) + 1;
-        if (!visible(el)) continue;
-        const rect = el.getBoundingClientRect();
+        const surface = control(el);
+        if (!surface || !visible(surface)) continue;
+        if (id === 'filter') filterRing = ring(el, surface);
+        const rect = surface.getBoundingClientRect();
         const state = /^(message|stop)-/.test(id) ? el.ariaCurrent :
             id.startsWith('page-') ? el.ariaPressed : el.ariaChecked ?? el.ariaPressed;
         elements[id] = {
-            raw: typeof el.innerText === 'string' ? el.innerText : '', fits: fits(el),
+            raw: typeof el.innerText === 'string' ? el.innerText : '', fits: fits(surface),
             task: el.closest('[data-testid="task-1"],[data-testid="task-2"]')?.dataset.testid || '',
             on: el.matches('input[type=checkbox],input[type=radio]') ? el.checked :
                 state === 'true' ? true : state === 'false' ? false : null,
@@ -160,27 +198,33 @@ async () => {
         tokens[name] = getComputedStyle(root).getPropertyValue('--' + name).trim().toLowerCase();
     }
     elements['@page'] = {colors: colors(root) + ' ' + colors(document.body || root)};
+    elements['@ring'] = {colors: filterRing};
     const active = document.activeElement;
     const focus = active && elements[active.dataset.testid] && active.tabIndex >= 0 &&
         !active.matches(':disabled,[aria-disabled=true]')
         ? active.dataset.testid || '' : '';
-    if (focus) {
-        const style = getComputedStyle(active);
-        elements['@focus'] = {colors: [style.boxShadow,
-            style.outlineWidth !== '0px' && style.outlineColor].join(' ')};
-    }
     return {elements, counts, tokens, focus, fits: root.scrollWidth <= innerWidth+1,
         unit: (document.body?.innerText || '').includes('件')};
 }
 """
 
 
-def _read(page, size=None):
-    if size:
-        page.set_viewport_size({"width": size[0], "height": size[1]})
+def read_view(page) -> _View:
     data = page.evaluate(_OBSERVE)
     data["elements"] = {name: _Element(**item) for name, item in data["elements"].items()}
     return _View(**data)
+
+
+def _read(page, size=None, *, wait_for=None):
+    if size:
+        page.set_viewport_size({"width": size[0], "height": size[1]})
+    if wait_for is None:
+        return read_view(page)
+    deadline = monotonic() + 0.85
+    while True:
+        view = read_view(page)  # Each observation yields two browser frames.
+        if wait_for(view) or monotonic() >= deadline:
+            return view
 
 
 def _note(notes, message):
@@ -199,7 +243,7 @@ def _markers(view, names, notes):
             _note(notes, f"当前步骤不可见 {name}")
 
 
-def _act(page, name, notes, *, key=None, fill=None):
+def _act(page, name, notes, *, key=None, fill=None, on_focus=None):
     """Dispatch real input and distinguish a selector problem from an interaction failure."""
     from playwright.sync_api import Error
 
@@ -209,12 +253,18 @@ def _act(page, name, notes, *, key=None, fill=None):
         if count != 1:
             _note(notes, f"缺少标记 {name}" if not count else f"标记重复 {name}")
             return False
-        if not target.is_visible() or not target.is_enabled():
+        surface = target.evaluate_handle(_CONTROL).as_element()
+        if not surface or not surface.is_visible() or not target.is_enabled():
             _note(notes, f"当前步骤隐藏或禁用 {name}")
             return False
         if key:
             for step in range(13):
                 if target.evaluate("el => el === document.activeElement"):
+                    if on_focus is not None:
+                        on_focus(_read(page))
+                        if not target.evaluate("el => el === document.activeElement"):
+                            _note(notes, f"按键前焦点已离开 {name}")
+                            return False
                     page.keyboard.press(key)
                     return True
                 if step < 12:
@@ -224,7 +274,7 @@ def _act(page, name, notes, *, key=None, fill=None):
         if fill is not None:
             target.fill(fill)
         else:
-            target.click()
+            surface.click()
         return True
     except Error:
         if page.is_closed():
@@ -364,7 +414,22 @@ def _tasks(page, narrow, wide, notes):
         control = f"done-{i}"
         if control in narrow.elements and narrow[control].task != f"task-{i}":
             _note(notes, f"{control} 未放在对应任务行")
-    filtered = _act(page, "filter", notes, key="Space")
+    # Compare the same unchecked switch before and after Tab, before Space can
+    # introduce :checked styling. Autofocus needs an unfocused observation too.
+    unfocused = narrow
+    if narrow.focus == "filter":
+        page.keyboard.press("Tab")
+        unfocused = _read(page)
+    focus_visible = False
+
+    def check_focus(focused):
+        nonlocal focus_visible
+        focus_visible = (unfocused.focus != "filter" and focused.focus == "filter"
+                         and focused["filter"].fits and unfocused["filter"].on == focused["filter"].on
+                         and not unfocused.color("focus", "184d98", "@ring")
+                         and focused.color("focus", "184d98", "@ring"))
+
+    filtered = _act(page, "filter", notes, key="Space", on_focus=check_focus)
     toggled = _read(page)
     if narrow["filter"].on is not False or toggled["filter"].on is not True:
         _note(notes, "未检出筛选从关闭变为开启，完成及恢复检查可能连带失败")
@@ -389,7 +454,7 @@ def _tasks(page, narrow, wide, notes):
     return {
         "窄窗标题时间及完成控件完整": _tasks_fit(narrow),
         "宽窗标题时间及完成控件完整": _tasks_fit(wide),
-        "键盘筛选时使用指定焦点色": toggled.focus == "filter" and toggled.color("focus", "184d98", "@focus"),
+        "键盘筛选时使用指定焦点色": filtered and focus_visible,
         "空格开启未完成筛选": filtered and narrow["filter"].on is False
             and toggled["filter"].on is True and _tasks_fit(toggled),
         "键盘完成后只剩第二项": disappeared and _only_second(hidden),
@@ -428,38 +493,62 @@ def _empty(view):
             and view["empty"].fits and bool(view["empty"].text))
 
 
+_STATUS = re.compile(
+    r"(?P<negated>不是|并非|没有|不|未|无|非|没)?"
+    r"(?:(?P<enough>正常|充足|达标|达(?:到)?最低量|足够|满足|有货|充裕)"
+    r"|(?P<short>缺货|短缺|不足|待补|告急|需(?:要)?补|偏低))"
+)
+
+
+def _status_matches(text, shortage):
+    # Consume negations with their predicates. Reject absent or conflicting labels.
+    states = {bool(match["short"]) != bool(match["negated"]) for match in _STATUS.finditer(text)}
+    return states == {shortage}
+
+
+def _restored(view):
+    return ("query" in view.elements and view["query"].value == ""
+            and _short(view) and "empty" not in view.elements)
+
+
 def _stock(page, narrow, wide, notes):
     small, large = VIEWPORTS["stock"]
     toggled = _act(page, "filter", notes, key="Space")
-    filtered = _read(page)
+    filtered = _read(page, wait_for=_short if toggled else None)
     _markers(filtered, ("total",), notes)
-    if not _short(filtered):
+    ready = toggled and narrow["filter"].on is False and _short(filtered)
+    if not ready:
         _note(notes, "筛选后未检出两项缺货，搜索和清空检查依赖此状态")
     searched = _act(page, "query", notes, fill="胶")
-    empty = _read(page)
-    if searched and _short(filtered):
+    empty = _read(page, wait_for=_empty if searched and ready else None)
+    found_empty = ready and searched and _empty(empty)
+    if ready and searched and not found_empty:
         _markers(empty, ("empty",), notes)
+        _note(notes, "搜索后 850 毫秒内未检出空状态，切屏和清空缺少前置状态")
     expanded = _read(page, large)
     shrunk = _read(page, small)
+    if found_empty and not (_empty(expanded) and _empty(shrunk)):
+        _note(notes, "切屏后未保留查询、筛选或空状态")
     cleared = _act(page, "query", notes, fill="")
-    restored = _read(page)
+    can_clear = found_empty and _empty(shrunk) and cleared
+    restored = _read(page, wait_for=_restored if can_clear else None)
+    if can_clear and not _restored(restored):
+        _note(notes, "清空搜索后 850 毫秒内未恢复两项缺货")
     off = _act(page, "filter", notes)
-    end = _read(page)
+    end = _read(page, wait_for=_inventory if off else None)
     return {
         "窄屏四行品名数量缺口和单位完整": _inventory(narrow),
         "宽屏四行品名数量缺口和单位完整": _inventory(wide),
         "正文和缺货行使用指定颜色": narrow.color("ink", "20242a", "item-2")
             and narrow.color("warning", "903900", "item-1"),
         "四行显示对应文字状态": all(
-            re.search("缺货|短缺|不足|待补|告急|需补" if i in (1, 3) else "正常|充足|达标|足够|满足|有货|充裕",
-                      narrow[f"item-{i}"].text) is not None for i in range(1, 5)),
-        "空格筛选只显示包装袋和棉绳": toggled and narrow["filter"].on is False and _short(filtered),
-        "筛选后总缺口七件": _short(filtered) and filtered["total"].fits
+            _status_matches(view[f"item-{i}"].text, i in (1, 3)) for view in (narrow, wide) for i in range(1, 5)),
+        "空格筛选只显示包装袋和棉绳": ready,
+        "筛选后总缺口七件": ready and filtered["total"].fits
             and re.search(r"(?<!\d)7件", filtered["total"].text) is not None,
-        "搜索胶出现空状态": searched and _empty(empty),
-        "宽窄往返保留查询和筛选": _empty(expanded) and _empty(shrunk),
-        "清空查询仍仅显示缺货": cleared and shrunk["query"].value == "胶" and restored["query"].value == ""
-            and _short(restored) and "empty" not in restored.elements,
+        "搜索胶出现空状态": found_empty,
+        "宽窄往返保留查询和筛选": found_empty and _empty(expanded) and _empty(shrunk),
+        "清空查询仍仅显示缺货": can_clear and _restored(restored),
         "关闭筛选恢复四行": off and restored["filter"].on is True and end["filter"].on is False
             and _inventory(end) and "empty" not in end.elements,
     }
@@ -525,14 +614,13 @@ def _itinerary(page, narrow, wide, notes):
     }
 
 
-def measure(page, case: str, diagnostics: list[str] | None = None) -> dict[str, bool]:
-    """Start on a fresh narrow page. Inspect both initial layouts before any actions."""
-    small, large = VIEWPORTS[case]
+def measure(page, case: str, wide: _View, diagnostics: list[str] | None = None) -> dict[str, bool]:
+    """Start on a fresh narrow page, with the independent wide screenshot's DOM evidence."""
     narrow = _read(page)
-    wide = _read(page, large)
-    _read(page, small)
     notes = [] if diagnostics is None else diagnostics
     _markers(narrow, _INITIAL[case], notes)
+    if any(name not in wide.elements for name in _INITIAL[case]):
+        _note(notes, "宽屏直开未检出全部初始标记，请对照宽屏截图")
     check = {"album": _album, "inbox": _inbox, "tasks": _tasks, "stock": _stock,
              "itinerary": _itinerary}
     return check[case](page, narrow, wide, notes)

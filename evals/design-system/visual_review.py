@@ -125,16 +125,16 @@ def _template(file, eligible):
         writer.writerow([key, *eligible[key]] + [""] * (len(FIELDS) - 3))
 
 
-def _verified(out):
-    evidence, eligible, groups = _snapshot(out, _scores(out))
+def _verified(out, rows=None):
+    evidence, eligible, groups = _snapshot(out, _scores(out) if rows is None else rows)
     if json.loads(_path(out, "visual-evidence.json").read_bytes()) != evidence:
         raise ValueError("截图或分组已变化，请重新盲评")
-    return eligible, groups
+    return evidence, eligible, groups
 
 
 def pack(out: Path) -> None:
     """Bundle only the intended reports and their PNGs. Never include answers or existing reviews."""
-    eligible, _ = _verified(out)
+    _, eligible, _ = _verified(out)
     if not eligible:
         raise ValueError("没有可供评审的双视口截图")
     blank = io.StringIO(newline="")
@@ -211,7 +211,7 @@ def _table(stats):
 
 def reveal(out: Path) -> dict:
     """Produce a separate report. Ignore all automatic point values."""
-    eligible, models = _verified(out)
+    _, eligible, models = _verified(out)
     ratings = _ratings(out, eligible)
     result = {"models": {}}
     page = [HEAD, "<main><h1>视觉盲评</h1>", f"<p>{escape(RUBRIC)}</p>",

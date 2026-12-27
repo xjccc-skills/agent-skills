@@ -10,13 +10,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEAM = ROOT / "development-team/skills"
 DESIGN = ROOT / "design-system/skills/design-system"
+SUITE = "D3"
 CASES = {
     "album": "apple-hig",
     "inbox": "material-3",
     "tasks": "fluent-2",
     "stock": "carbon",
+    "itinerary": "responsive-layout",
 }
-GUIDES = {**CASES, "itinerary": "responsive-layout"}
 ARMS = "ABC"
 RATINGS = ("reuse", "hierarchy", "layout", "flow", "access")
 REVIEW_FIELDS = ("status", *RATINGS, "evidence")
@@ -46,7 +47,7 @@ def excerpt(path):
 
 
 def design_notes(case):
-    path = DESIGN / "references" / (GUIDES[case] + ".md")
+    path = DESIGN / "references" / (CASES[case] + ".md")
     return "\n\n".join([excerpt(DESIGN / "SKILL.md"), excerpt(path)])
 
 

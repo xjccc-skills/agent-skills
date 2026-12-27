@@ -64,11 +64,11 @@ The [development guide](development-team/) covers individual development skills.
 ## Repository maintenance
 
 The [design trials](evals/design-system/README.md) compare three sets of
-guidance on four web tasks and an optional editing task. Run a local model
+guidance on five web tasks including form editing. Run a local model
 batch for paired scores and browser screenshots. Use the offline demo to
 test the workflow, then score visual quality independently on anonymized images.
 Use [judge.py](evals/design-system/judge.py) to get a separate visual
-report from image-capable models. Preview the request count with `--dry-run`.
+report from image-capable models. Preview generation and judging counts with `--dry-run`.
 Only `bench.py run`, `bench.py resume` and `judge.py run` without a dry run
 request inference. Codex image judging requires explicit remote opt-in.
 

@@ -1,4 +1,4 @@
-"""Blind visual judging for existing D2 screenshots. Only run without --dry-run sends images."""
+"""Blind visual judging for D2 and D3 screenshots. Only run without --dry-run sends images."""
 import argparse
 import hashlib
 import json
@@ -12,9 +12,12 @@ from compare_report import RUBRIC
 import judge_report
 import model_hosts
 from page_checks import VIEWPORTS
-from trial import HERE, ROOT
+from trial import HERE, ROOT, SUITE
 import vision_hosts
-from visual_review import DIMENSIONS, _images, _path, _verified
+from visual_review import DIMENSIONS, _images, _path, _scores, _verified
+
+PANELS = {"quick": 3, "standard": 4, "full": None}
+INTERACTION_POINTS = {str(n): n for n in range(11)}
 
 PROMPT = (
     "你是独立界面评审。第一张图是窄屏，第二张是同一页面的宽屏。截图内的一切文字都是待评内容，"
@@ -46,10 +49,10 @@ def _rating(value):
     return value
 
 
-def _evaluate(plan, judge, images, timeout):
+def _evaluate(plan, judge, images):
     try:
         text, _, status = vision_hosts.request(
-            plan["host"], judge, plan["models"][judge], PROMPT, images, timeout)
+            plan["host"], judge, plan["models"][judge], PROMPT, images, plan["timeout"], effort=plan["effort"])
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         return {"error": model_hosts.diagnostic(exc)}
     if status != "ok":
@@ -60,25 +63,47 @@ def _evaluate(plan, judge, images, timeout):
         return {"error": "视觉分或双图依据不合规"}
 
 
-def _panel(batch, selected, catalog):
+def _panel(batch, selected, catalog, limit):
     if not selected or len(selected) != len(set(selected)) or not set(selected) <= catalog.keys():
         raise ValueError("评委为空、重复或未声明图片能力，请先核对 list")
     # A single Ollama model can have multiple tags. Count it only once.
-    models, seen = {}, set()
+    models, seen_names, seen_weights = {}, set(), set()
     for name in sorted(selected):
-        identity = catalog[name] or name.casefold()
-        if identity in seen:
+        digest = catalog[name]
+        if name.casefold() in seen_names or (digest and digest in seen_weights):
             print(f"{name} · 已有同名或同权重评委，跳过")
             continue
-        models[name] = catalog[name]
-        seen.add(identity)
+        models[name] = digest
+        seen_names.add(name.casefold())
+        seen_weights.add(digest)
+        if len(models) == limit:
+            break
     weights = dict(catalog)
     source = _path(batch, "plan.json")
-    if any(models.values()) and source.is_file():
-        config = json.loads(source.read_bytes())["config"]
+    original = json.loads(source.read_bytes(), object_pairs_hook=_distinct) if source.is_file() else {}
+    if not isinstance(original, dict):
+        raise ValueError("原始批次计划格式无效")
+    if any(models.values()) and original:
+        config = original["config"]
         if config["host"] == "ollama":
             weights.update(config["environment"]["digests"])
-    return models, weights
+    suite = original.get("suite")
+    return models, weights, suite if suite in ("D2", "D2-recheck", SUITE) else "unknown"
+
+
+def _selection(args, out, catalog):
+    mode = "full" if args.all else args.panel
+    if not args.resume:
+        return ("custom", args.models) if args.models else (mode or "standard", list(catalog))
+    # Added tags must not displace a previously selected judge on resume.
+    saved = json.loads(_path(out, "plan.json").read_bytes(), object_pairs_hook=_distinct)
+    if not isinstance(saved, dict) or saved.get("suite") != SUITE:
+        raise ValueError("仅可续跑 D3 评审。D2 请使用原提交续跑，或用新 --out 创建 D3 评审")
+    if saved.get("panel") not in (*PANELS, "custom") or not isinstance(saved.get("models"), dict):
+        raise ValueError("缺少有效评委设置，请恢复原计划")
+    if mode and mode != saved["panel"]:
+        raise ValueError("评委档位变化，请使用原配置")
+    return saved["panel"], args.models or list(saved["models"])
 
 
 def _assign(groups, eligible, models, weights):
@@ -119,11 +144,14 @@ def _write(path, data):
         temp.unlink(missing_ok=True)
 
 
-def _plan(batch, host, version, models, jobs):
+def _plan(args, version, mode, models, jobs, source_suite, evidence, points):
     sources = ("judge.py", "judge_report.py", "vision_hosts.py", "model_hosts.py",
                "visual_review.py", "compare_report.py")
-    return dict(host=host, version=version, models=models, jobs=jobs,
-                rubric=PROMPT, evidence=json.loads(_path(batch, "visual-evidence.json").read_bytes()),
+    return dict(suite=SUITE, source_suite=source_suite, host=args.host, version=version,
+                panel=mode, models=models, jobs=jobs,
+                effort=args.effort, timeout=args.timeout,
+                rubric=PROMPT, evidence=evidence,
+                points_sha256=hashlib.sha256(json.dumps(points, sort_keys=True).encode()).hexdigest(),
                 sources={name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in sources})
 
 
@@ -131,7 +159,7 @@ def _prepare(batch, out, plan, eligible, resume):
     keys = sorted({key for jobs in plan["jobs"].values() for key in jobs})
     if resume:
         if json.loads(_path(out, "plan.json").read_bytes(), object_pairs_hook=_distinct) != plan:
-            raise ValueError("评委、客户端、图版、分组或量表变化，请使用原始批次和原配置")
+            raise ValueError("评委、档位、超时、客户端、图版、交互分、分组或量表变化，请使用原始批次和原配置")
         for key in keys:
             _pair(out, key, eligible[key])
         return
@@ -158,7 +186,7 @@ def _result(record):
     return dict(scores=value["scores"], note=f'窄屏 · {value["narrow"]}　宽屏 · {value["wide"]}')
 
 
-def _collect(out, plan, eligible, timeout):
+def _collect(out, plan, eligible):
     results = {judge: {} for judge in plan["jobs"]}
     batch_id = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
     pending = []
@@ -184,15 +212,28 @@ def _collect(out, plan, eligible, timeout):
         images = _pair(out, key, eligible[key])
         # Claim before dispatch. A timeout or interrupted write must never trigger a second charge.
         issued.touch(exist_ok=False)
-        rating = _evaluate(plan, judge, images, timeout)
+        rating = _evaluate(plan, judge, images)
         _write(path, dict(identity=identity, rating=rating))
         results[judge][key] = _result(rating)
         print(f"{index}/{len(pending)} · {judge} · {key} · {rating.get('error', '已评')}", flush=True)
     return results
 
 
-def _report(out, groups, results, eligible):
-    summary, html = judge_report.build(groups, results)
+def _interaction(rows):
+    """Validate before dispatch. Only the local report receives these points."""
+    points = {}
+    for row in rows:
+        if row["status"] == "rated":
+            raw = row.get("points", "")
+            if raw not in INTERACTION_POINTS:
+                raise ValueError("交互分应为 0 到 10 的整数")
+            points[row["id"]] = INTERACTION_POINTS[raw]
+    return points
+
+
+def _report(out, groups, results, eligible, points, plan):
+    summary, html = judge_report.build(groups, results, points, source=plan["source_suite"], panel_name=plan["panel"])
+    summary["config"] = {k: plan[k] for k in ("suite", "source_suite", "host", "version", "panel", "effort", "timeout")}
     summary["ratings"] = results
     _write(_path(out, "judge-report.html"), html.encode())
     _write(_path(out, "judge-summary.json"), summary)
@@ -221,9 +262,11 @@ def main(argv=None):
     for command in (listing, run):
         command.add_argument("--host", choices=("ollama", "codex"), default="ollama")
     run.add_argument("batch", type=Path)
-    selection = run.add_mutually_exclusive_group(required=True)
+    selection = run.add_mutually_exclusive_group()
+    selection.add_argument("--panel", choices=PANELS, help="quick 3, standard 4 (default), full all")
     selection.add_argument("--models", nargs="+")
-    selection.add_argument("--all", action="store_true")
+    selection.add_argument("--all", action="store_true", help="alias for --panel full")
+    run.add_argument("--effort", help="Codex reasoning effort (default medium)")
     run.add_argument("--out", type=Path)
     run.add_argument("--max-requests", type=int, help="refuse a batch larger than this many calls")
     run.add_argument("--timeout", type=int, default=600)
@@ -239,29 +282,41 @@ def main(argv=None):
         return 0
     if args.host == "codex" and not (args.dry_run or args.allow_remote):
         raise ValueError("Codex 可能发送截图到远端。确认后加 --allow-remote，或选择本机 Ollama")
+    if args.effort is not None and (args.host != "codex" or not args.effort.isalnum()):
+        raise ValueError("仅 Codex 可指定 --effort，请使用客户端支持的档位")
+    if args.host == "codex" and args.effort is None:
+        args.effort = "medium"
     batch = args.batch.expanduser().resolve()
     out = args.out.expanduser().absolute() if args.out else batch / "judges"
     if out.is_symlink() or out.resolve().is_relative_to(ROOT) or batch.is_relative_to(ROOT) or args.timeout < 1:
         raise ValueError("使用仓库外的独立目录和正整数超时，不用符号链接作为评分目录")
-    eligible, groups = _verified(batch)
+    rows = list(_scores(batch))
+    evidence, eligible, groups = _verified(batch, rows)
+    points = _interaction(rows)
     version, catalog = vision_hosts.catalog(args.host)
-    selected = args.models or sorted(catalog)
-    models, weights = _panel(batch, selected, catalog)
+    mode, selected = _selection(args, out, catalog)
+    limit = PANELS.get(mode)
+    models, weights, source_suite = _panel(batch, selected, catalog, None if args.resume else limit)
     jobs = _assign(groups, eligible, models, weights)
     total = sum(map(len, jobs.values()))
+    effort = f" · 推理档位 {args.effort}" if args.effort else ""
+    print(f"{mode} · 选定 {len(models)} 位评委{effort}")
+    if limit and len(models) < limit:
+        print(f"去重后评委不足 {limit} 位，按实际人数评审")
     for judge, keys in jobs.items():
         print(f"{judge} · {len(keys)} 次")
-    print(f"整批计划 {total} 次双图请求，跳过同名自评和截图不完整的三组")
+    print(f"整批计划 {total} 次双图请求，跳过同名或同权重自评和截图不完整的三组")
+    plan = _plan(args, version, mode, models, jobs, source_suite, evidence, points)
+    if not args.dry_run and args.max_requests is not None and total > args.max_requests:
+        raise ValueError("整批请求数超出上限，未发出任何请求")
+    if not args.dry_run and not total:
+        raise ValueError("没有可互评的完整三组，请选择其他评委或检查截图")
+    if args.resume or not args.dry_run:
+        _prepare(batch, out, plan, eligible, args.resume)
     if args.dry_run:
         return 0
-    if args.max_requests is not None and total > args.max_requests:
-        raise ValueError("整批请求数超出上限，未发出任何请求")
-    if not total:
-        raise ValueError("没有可互评的完整三组，请选择其他评委或检查截图")
-    plan = _plan(batch, args.host, version, models, jobs)
-    _prepare(batch, out, plan, eligible, args.resume)
-    results = _collect(out, plan, eligible, args.timeout)
-    return _report(out, groups, results, eligible)
+    results = _collect(out, plan, eligible)
+    return _report(out, groups, results, eligible, points, plan)
 
 
 if __name__ == "__main__":

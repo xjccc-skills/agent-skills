@@ -2,10 +2,10 @@
 
 ## Screen decisions
 
-Group related content on a stable reading surface. Reserve emphasis for the
-current choice and the primary action. Keep persistent controls clear of
-scrollable content by reserving their actual height plus any safe inset.
-Recheck the last item with long labels and enlarged text.
+Let imagery lead. Group captions and controls on a stable reading surface.
+Reserve emphasis for the current choice and primary action. Keep persistent
+controls clear of content by reserving their actual height plus any safe
+inset. Check the last item with long labels and enlarged text.
 
 ## Platform guidance
 

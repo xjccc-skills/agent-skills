@@ -109,18 +109,33 @@ def _weights(timeout=30):
     return weights
 
 
+def _codex_catalog(*, vision=False):
+    # debug models cannot ignore config.toml. Its bundled roster avoids a custom
+    # model_catalog_json that would not apply to the isolated exec session.
+    version = _cli(["codex", "--version"]).strip()
+    if not version or not version.isprintable():
+        raise ValueError("invalid client version")
+    raw = _cli(["codex", "debug", "models", "--bundled"])
+    models = {}
+    for item in _models(json.loads(raw)):
+        if item.get("visibility") != "list" or item.get("supported_in_api") is not True:
+            continue
+        modes = item.get("input_modalities")
+        if vision and not (isinstance(modes, list) and "text" in modes and "image" in modes):
+            continue
+        slug = validate_model(item.get("slug"))
+        if slug in models:
+            raise ValueError("duplicate Codex model")
+        models[slug] = None
+    return version, models
+
+
 def catalog(host: str) -> tuple[str, dict[str, str | None]]:
     """List candidate models without inference or downloads."""
-    models = {}
     if host == "codex":
-        version = _cli(["codex", "--version"]).strip()
-        for item in _models(json.loads(_cli(["codex", "debug", "models"]))):
-            if item.get("visibility") == "list" and item.get("supported_in_api") is True:
-                slug = validate_model(item.get("slug"))
-                if slug in models:
-                    raise ValueError("duplicate Codex model")
-                models[slug] = None
-    elif host == "ollama":
+        return _codex_catalog()
+    models = {}
+    if host == "ollama":
         version = _ollama("version").get("version")
         for name, digest in _weights().items():
             info = _ollama("show", {"model": name})
@@ -154,8 +169,22 @@ def _reject_tools(event):
         raise _ToolActivity("tool activity")
 
 
+_CODE_MODE_NOTICES = tuple(
+    "Code Mode is unavailable because code-mode host is disabled. "
+    f"{action}; enable `features.code_mode_host` and install `codex-code-mode-host`."
+    for action in ("Code mode will fail closed", "Falling back to direct tools")
+)
+
+
+def _distinct(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate Codex event field")
+    return result
+
+
 def _codex(raw):
-    events = [_object(json.loads(line)) for line in raw.split("\n") if line.strip()]
+    events = [_object(json.loads(line, object_pairs_hook=_distinct)) for line in raw.split("\n") if line.strip()]
     for event in events:
         _reject_tools(event)
         if "item" in event:
@@ -163,12 +192,22 @@ def _codex(raw):
     if not events or events[-1].get("type") != "turn.completed":
         raise _Incomplete("unfinished Codex turn")
     if (len(events) < 3 or events[0].get("type") != "thread.started"
-            or not isinstance(events[0].get("thread_id"), str) or not events[0]["thread_id"]
-            or events[1].get("type") != "turn.started"):
-        raise ValueError("expected one completed Codex turn")
+            or not isinstance(events[0].get("thread_id"), str) or not events[0]["thread_id"].strip()):
+        raise ValueError("expected one Codex thread")
     answer = None
     pending, completed = {}, set()
-    for event in events[2:-1]:
+    # The CLI reports this specific startup notice as an error item. No other
+    # error or extra field is safe to ignore, even when a later answer exists.
+    start = 1
+    notice_id = events[1].get("item", {}).get("id")
+    if (isinstance(notice_id, str) and notice_id.strip()
+            and any(events[1] == dict(type="item.completed", item=dict(id=notice_id, type="error", message=notice))
+                    for notice in _CODE_MODE_NOTICES)):
+        completed.add(notice_id)
+        start += 1
+    if events[start].get("type") != "turn.started":
+        raise ValueError("expected one completed Codex turn")
+    for event in events[start + 1:-1]:
         if event.get("type") not in ("item.started", "item.updated", "item.completed"):
             raise ValueError("unexpected Codex event")
         item = _object(event.get("item"))
@@ -189,6 +228,26 @@ def _codex(raw):
     return _answer(answer, {} if usage is None else _object(usage))
 
 
+def _codex_request(model, prompt, timeout, effort, *, images=()):
+    if effort is not None and (not isinstance(effort, str) or not effort.isalnum()):
+        raise ValueError("invalid Codex reasoning effort")
+    args = ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
+            "--skip-git-repo-check", "--sandbox", "read-only", "--model", model,
+            "-c", "project_doc_max_bytes=0", "-c", 'approval_policy="never"',
+            "-c", "suppress_unstable_features_warning=true",
+            "-c", 'web_search="disabled"', "-c", "features={shell_tool=false, unified_exec=false, "
+            "apps=false, plugins=false, memories=false, hooks=false, multi_agent=false, multi_agent_v2=false, "
+            "skill_search=false, skill_mcp_dependency_install=false, tool_suggest=false, sleep_tool=false, "
+            "goals=false, unbounded_connection_retries=false, "
+            "browser_use=false, computer_use=false, image_generation=false, view_image=false, "
+            "code_mode=false, code_mode_only=false, code_mode_host=false, skip_host_skill_discovery=true}"]
+    if effort is not None:
+        args.extend(["-c", "model_reasoning_effort=" + json.dumps(effort)])
+    for image in images:
+        args.extend(["--image", str(image)])
+    return _codex(_cli([*args, "-"], prompt, timeout))
+
+
 def request(config: dict, model: str, prompt: str) -> tuple[str, dict, str]:
     """Return the original answer, reported token counts and completion status."""
     validate_model(model)
@@ -196,18 +255,7 @@ def request(config: dict, model: str, prompt: str) -> tuple[str, dict, str]:
     if type(timeout) is not int or timeout < 1:
         raise ValueError("invalid model timeout")
     if host == "codex":
-        args = ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
-                "--skip-git-repo-check", "--sandbox", "read-only", "--model", model,
-                "-c", "project_doc_max_bytes=0", "-c", 'approval_policy="never"',
-                "-c", 'web_search="disabled"', "-c", "features={shell_tool=false, unified_exec=false, "
-                "apps=false, plugins=false, memories=false, hooks=false, multi_agent=false, multi_agent_v2=false, "
-                "skill_search=false, skill_mcp_dependency_install=false, tool_suggest=false, sleep_tool=false, "
-                "goals=false, unbounded_connection_retries=false, "
-                "browser_use=false, computer_use=false, image_generation=false, view_image=false, "
-                "code_mode_host=false, skip_host_skill_discovery=true}"]
-        if config["effort"]:
-            args.extend(["-c", "model_reasoning_effort=" + json.dumps(config["effort"])])
-        return _codex(_cli([*args, "-"], prompt, timeout))
+        return _codex_request(model, prompt, timeout, config["effort"])
     if host == "command":
         env = config["environment"]
         program = Path(env["program"])

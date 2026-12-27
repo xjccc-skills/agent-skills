@@ -2,11 +2,11 @@
 
 ## Screen decisions
 
-Use a single activation path for native keyboard and pointer input. A native
-button already activates on its supported keys. Avoid toggling twice. When
-a focused item disappears, move focus to a useful visible control. Make
-recovery restore the affected record by ID and position without resetting
-the current view. Keep commands reachable at narrow widths.
+Keep tools compact. Put frequent commands near their items and let titles
+use the remaining space. Use one native activation path for keys and clicks.
+When a focused row disappears, move focus to a nearby visible control.
+Restore by ID and position without resetting the current view. Keep
+commands reachable at narrow widths.
 
 ## Platform guidance
 

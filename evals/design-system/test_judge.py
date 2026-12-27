@@ -1,4 +1,4 @@
-"""Exercise D2's separate judging CLI with synthetic screenshots, never an installed model."""
+"""Exercise the D3 judging CLI with synthetic screenshots, never an installed model."""
 import contextlib
 import io
 import json
@@ -60,14 +60,88 @@ class Judging(unittest.TestCase):
         self.assertEqual(judge.main(["list"]), 0)
         self.assertEqual(judge.main(self.args + ["--host", "codex", "--dry-run"]), 0)
         self.assertIn("整批计划 3 次", self.console.getvalue())
-        for extra in (["--host", "codex"], ["--max-requests", "2"], ["--timeout", "0"]):
+        for extra in (["--host", "codex"], ["--max-requests", "2"], ["--timeout", "0"],
+                      ["--effort", "high"], ["--host", "codex", "--dry-run", "--effort", "hi!"]):
             with self.assertRaises(ValueError):
                 judge.main(self.args + extra)
+        for extra in (["--all", "--panel", "quick"], ["--models", "critic", "--panel", "full"]):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                judge.main(self.args[:-1] + extra)
         for models in (["author"], ["missing"], ["critic", "critic"]):
             with self.assertRaises(ValueError):
                 judge.main(self.args[:-1] + ["--models", *models])
         self.request.assert_not_called()
         self.assertFalse(self.out.exists())
+
+    def test_preview_limits_distinct_weights_in_name_order(self):
+        self.catalog.return_value = ("mock", {name: name[0] * 64 for name in ("e", "b", "alias", "a", "d", "c")})
+        for option, label, n in [([], "standard", 4), (["--panel", "quick"], "quick", 3),
+                                 (["--panel", "full"], "full", 5), (["--all"], "full", 5),
+                                 (["--models", "e", "d"], "custom", 2)]:
+            with self.subTest(option), contextlib.redirect_stdout(io.StringIO()) as log:
+                self.assertEqual(judge.main(self.args[:-1] + option + ["--dry-run"]), 0)
+                self.assertIn(f"{label} · 选定 {n} 位评委", log.getvalue())
+                self.assertIn(f"整批计划 {n * 3} 次", log.getvalue())
+                selected = [s.split()[0] for s in log.getvalue().splitlines() if s.endswith(" · 3 次")]
+                self.assertEqual(selected, list("de" if label == "custom" else "abcde"[:n]))
+        self.request.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_codex_effort_and_actual_panel_are_locked_on_resume(self):
+        self.catalog.return_value = ("mock", {"critic": None})
+        args = self.args[:-1] + ["--host", "codex", "--allow-remote"]
+        self.assertEqual(judge.main(args), 0)
+        self.assertIn("去重后评委不足 4 位", self.console.getvalue())
+        plan = json.loads((self.out / "plan.json").read_bytes())
+        self.assertEqual((plan["suite"], plan["panel"], plan["effort"]), ("D3", "standard", "medium"))
+        self.assertEqual(plan["models"], {"critic": None})
+        self.assertTrue(all(c.kwargs["effort"] == "medium" for c in self.request.call_args_list))
+        self.catalog.return_value[1]["added"] = None
+        self.assertEqual(judge.main(args + ["--resume"]), 0)
+        for extra in (["--panel", "quick"], ["--models", "added"], ["--timeout", "5"], ["--effort", "high"]):
+            with self.assertRaises(ValueError):
+                judge.main(args + ["--resume", *extra])
+        self.assertEqual(self.request.call_count, 3)
+        self.assertEqual(judge.main(args + ["--models", "added", "--effort", "high",
+                                            "--out", str(self.batch / "other")]), 0)
+        self.assertEqual(self.request.call_args.kwargs["effort"], "high")
+
+    def test_legacy_screenshots_need_a_new_judging_directory(self):
+        self.out.mkdir()
+        old = self.out / "plan.json"
+        old.write_text('{"host":"ollama","models":{}}', encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "D2"):
+            judge.main(self.args + ["--resume"])
+        self.request.assert_not_called()
+        self.assertEqual(judge.main(self.args + ["--out", str(self.batch / "d3")]), 0)
+        self.assertNotIn("suite", json.loads(old.read_bytes()))
+
+    def test_invalid_interaction_stops_before_dispatch_and_resume_locks_points(self):
+        self.rows[0]["points"] = 11
+        write_report(self.batch, self.rows)
+        with self.assertRaisesRegex(ValueError, "交互分"):
+            judge.main(self.args)
+        self.request.assert_not_called()
+        self.assertFalse(self.out.exists())
+        self.rows[0]["points"] = 5
+        write_report(self.batch, self.rows)
+        self.assertEqual(judge.main(self.args), 0)
+        self.rows[0]["points"] = 6
+        write_report(self.batch, self.rows)
+        with self.assertRaisesRegex(ValueError, "交互分"):
+            judge.main(self.args + ["--resume"])
+        self.assertEqual(self.request.call_count, 3)
+
+    def test_recheck_origin_and_panel_are_visible_only_in_report(self):
+        (self.batch / "plan.json").write_text(json.dumps({"suite": "D2-recheck", "config": {"host": "demo"}}))
+        self.assertEqual(judge.main(self.args), 0)
+        with ZipFile(self.out / "judge-results.zip") as archive:
+            page = archive.read("judge-report.html").decode()
+            self.assertIn("D2 原答按 D3 复查", page)
+            self.assertIn("评委档位 · full", page)
+            config = json.loads(archive.read("judge-summary.json"))["config"]
+            self.assertEqual(config["source_suite"], "D2-recheck")
+        self.assertTrue(all(c.args[3] == judge.PROMPT for c in self.request.call_args_list))
 
     def test_blind_request_snapshot_and_archive_are_independent(self):
         self.add_group("writer")
@@ -100,13 +174,14 @@ class Judging(unittest.TestCase):
         self.assertEqual(self.request.call_count, 9)
 
     def test_timeouts_and_invalid_json_are_missing_and_never_retried(self):
-        self.request.side_effect = [TimeoutError("private"), ("private", {}, "ok"), (OK[0], {}, "truncated")]
+        secret = "sensitive-diagnostic-29873b"
+        self.request.side_effect = [TimeoutError(secret), (secret, {}, "ok"), (OK[0], {}, "truncated")]
         self.assertEqual(judge.main(self.args), 1)
         self.assertEqual(judge.main(self.args + ["--resume"]), 1)
         self.assertEqual(self.request.call_count, 3)
-        self.assertNotIn("private", self.console.getvalue())
+        self.assertNotIn(secret, self.console.getvalue())
         for path in self.out.rglob("*.json"):
-            self.assertNotIn(b"private", path.read_bytes())
+            self.assertNotIn(secret.encode(), path.read_bytes())
         result = json.loads((self.out / "judge-summary.json").read_bytes())
         self.assertIsNone(result["overall"]["arms"]["A"]["points"])
 
@@ -115,9 +190,10 @@ class Judging(unittest.TestCase):
         bad = [dict(valid, scores=[n, 1, 2, 0, 0]) for n in (True, "2", 1.0, -1, 3)]
         bad += [dict(valid, extra=1), dict(valid, scores=[1]), dict(valid, narrow=" "), dict(valid, wide=None)]
         texts = [json.dumps(v) for v in bad] + [OK[0][:-1] + ', "wide":"again"}', "[]", "{}"]
+        plan = {"host": "codex", "models": {"m": None}, "effort": "medium", "timeout": 60}
         for text in texts:
             self.request.return_value = (text, {}, "ok")
-            self.assertIn("error", judge._evaluate({"host": "codex", "models": {"m": None}}, "m", self.images, 60))
+            self.assertIn("error", judge._evaluate(plan, "m", self.images))
 
     def test_resume_after_interruption_does_not_reissue_even_if_plan_is_reformatted(self):
         self.add_group("second")
@@ -174,7 +250,9 @@ class Judging(unittest.TestCase):
             judge.main(self.args)
         self.request.assert_not_called()
         self.add_group("new")
-        self.assertEqual(judge.main(self.args), 0)
+        args = self.args[:-1] + ["--models", "one", "two"]
+        self.assertEqual(judge.main(args), 0)
+        self.assertEqual(judge.main(args + ["--resume"]), 0)
         self.assertEqual(self.request.call_count, 3)
         self.assertIn("同权重", self.console.getvalue())
 

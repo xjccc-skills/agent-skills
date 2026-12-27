@@ -2,10 +2,11 @@
 
 ## Screen decisions
 
-Keep each value, unit and plain-language status associated with its record
-across layouts. Align comparable values. Derive visible rows and totals
-from the same query and filters. Distinguish no matches from a failed load.
-Clearing one constraint should preserve the others.
+Use compact rows with clear headers. Right-align comparable numbers with
+tabular figures. Keep each value, unit and status together when columns
+wrap. Distinguish zero, missing data and exact thresholds. Derive rows
+and totals from the same filters. Preserve other constraints when clearing
+one. Distinguish no matches from a failed load.
 
 ## System guidance
 

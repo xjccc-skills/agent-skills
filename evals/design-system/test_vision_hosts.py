@@ -27,6 +27,11 @@ class VisionHosts(unittest.TestCase):
         ):
             with self.subTest(host=host, model=model), self.assertRaises(ValueError):
                 vision.request(host, model, digest, "prompt", images, timeout)
+        for effort in ("", "--flag", True):
+            with self.subTest(effort=effort), self.assertRaises(ValueError):
+                vision.request("codex", "judge", None, "prompt", IMAGES, 7, effort)
+        with self.assertRaises(ValueError):
+            vision.request("ollama", "judge", "digest", "prompt", IMAGES, 7, "medium")
         api.assert_not_called()
         cli.assert_not_called()
 
@@ -40,12 +45,15 @@ class VisionHosts(unittest.TestCase):
         cli.side_effect = ["version\n", json.dumps(dict(models=entries))]
         self.assertEqual(vision.catalog("codex"), ("version", {"judge": None}))
         self.assertEqual([c.args[0] for c in cli.call_args_list],
-                         [["codex", "--version"], ["codex", "debug", "models"]])
+                         [["codex", "--version"], ["codex", "debug", "models", "--bundled"]])
 
     @patch.object(subprocess, "run")
     def test_codex_anonymous_attachments_removed_on_success_and_tool_failure(self, run):
         events = [
             dict(type="thread.started", thread_id="temporary"),
+            dict(type="item.completed", item=dict(
+                id="item_0", type="error", message="Code Mode is unavailable because code-mode host is disabled. "
+                "Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.")),
             dict(type="turn.started"),
             dict(type="item.completed", item=dict(id="1", type="agent_message", text="{}")),
             dict(type="turn.completed", usage=dict(input_tokens=12, output_tokens=3)),
@@ -61,17 +69,20 @@ class VisionHosts(unittest.TestCase):
             self.assertFalse(list(Path(kwargs["cwd"]).iterdir()))
             self.assertEqual(kwargs["input"], b"prompt")
             self.assertEqual(kwargs["timeout"], 7)
-            for flag in ("--ephemeral", "--ignore-user-config", "read-only", 'web_search="disabled"'):
+            for flag in ("--ephemeral", "--ignore-user-config", "read-only", 'web_search="disabled"',
+                         "suppress_unstable_features_warning=true"):
                 self.assertIn(flag, args)
             self.assertIn("shell_tool=false", " ".join(args))
             return subprocess.CompletedProcess(args, 0, stdout="\n".join(map(json.dumps, events)).encode())
 
         run.side_effect = invoke
         args = ("codex", "judge", None, "prompt", IMAGES, 7)
-        self.assertEqual(vision.request(*args), ("{}", dict(input_tokens=12, output_tokens=3), "ok"))
-        events.insert(2, dict(type="item.started", item=dict(type="command_execution")))
+        self.assertEqual(vision.request(*args, effort="high"), ("{}", dict(input_tokens=12, output_tokens=3), "ok"))
+        self.assertIn('model_reasoning_effort="high"', run.call_args.args[0])
+        events.insert(3, dict(type="item.started", item=dict(type="command_execution")))
         with self.assertRaises(hosts._ToolActivity):
             vision.request(*args)
+        self.assertNotIn("model_reasoning_effort", " ".join(run.call_args.args[0]))
         self.assertEqual(len(set(directories)), 2)
         self.assertFalse(any(path.exists() for path in directories))
 

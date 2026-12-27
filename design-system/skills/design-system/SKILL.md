@@ -12,28 +12,29 @@ the requested outcome.
 
 ## Screen decisions
 
-Make the user's next action clear. Reuse the product's controls, semantic
-colors and spacing. Give long content room before hiding a label or action.
-Keep control identity and state stable across layouts. Walk through a change,
-its visible result and recovery using both keyboard and pointer where supported.
-Track what remains selected and where focus lands. Check the requested output
-is complete and preserves the supplied data, names and interaction contract.
+Lead with the content people act on. Reuse controls, spacing and semantic
+colors. Pair color with a readable state. Let long labels wrap before they
+crowd actions. Keep identity and state stable across layouts. Check each
+size on first open and after resizing. Follow one change through feedback
+and recovery by keyboard and pointer. Preserve supplied data, names and
+the interaction contract.
 
 ## Choose only what is unresolved
 
-Use one primary design language per surface. Start with the relevant guide's
-first section. Read further only for unresolved choices. Examples illustrate
-patterns and add no requirements to the task.
+Keep the project's design language. Pick the closest interaction pattern
+for the main task. Read its first section, then stop if it resolves the
+decision. Examples illustrate patterns and add no requirements.
 
-- [Apple HIG](references/apple-hig.md) for hierarchy and materials.
-- [Material 3](references/material-3.md) for adaptive panes.
-- [Fluent 2](references/fluent-2.md) for desktop commands and focus.
-- [Carbon](references/carbon.md) for dense data and filtering.
+- [Apple HIG](references/apple-hig.md) for image browsing and persistent controls.
+- [Material 3](references/material-3.md) for switching between lists and details.
+- [Fluent 2](references/fluent-2.md) for compact tools and keyboard focus.
+- [Carbon](references/carbon.md) for tables, comparison and filtering.
+- [Responsive layout](references/responsive-layout.md) for forms and editing
+  across breakpoints.
 
 Consult [design tokens](references/design-tokens.md) for shared roles,
 [typography](references/typography.md) for text scale, [color](references/color.md)
-for state contrast, [responsive layout](references/responsive-layout.md) for
-breakpoints or [accessibility](references/accessibility.md) for input and access.
+for state contrast or [accessibility](references/accessibility.md) for input and access.
 
 ## Deliver and check
 

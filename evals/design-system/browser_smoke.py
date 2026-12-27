@@ -22,8 +22,8 @@ class BrowserSmoke(unittest.TestCase):
             self.assertEqual(bench.main(["demo", "--out", str(out)]), 0)
             with (out / "scores.csv").open(encoding="utf-8") as stream:
                 rows = list(csv.DictReader(stream))
-            self.assertEqual(len(rows), 12)
-            self.assertEqual(len(list((out / "shots").glob("*.png"))), 24)
+            self.assertEqual(len(rows), 15)
+            self.assertEqual(len(list((out / "shots").glob("*.png"))), 30)
             for row in rows:
                 with self.subTest(case=row["case"], arm=row["arm"]):
                     checks = json.loads(row["checks"])
@@ -32,10 +32,10 @@ class BrowserSmoke(unittest.TestCase):
                         png = (out / row[column]).read_bytes()
                         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
                         self.assertEqual(struct.unpack(">II", png[16:24]), expected)
-            print("12 synthetic submissions, 120 checks, 24 viewport PNGs")
+            print("15 synthetic submissions, 150 checks, 30 viewport PNGs")
             with (out / "visual.csv").open(encoding="utf-8", newline="") as file:
                 header, *marks = csv.reader(file)
-            self.assertEqual(len(marks), 12)
+            self.assertEqual(len(marks), 15)
             with (out / "visual.csv").open("w", encoding="utf-8", newline="") as file:
                 writer = csv.writer(file)
                 writer.writerow(header)
@@ -43,12 +43,12 @@ class BrowserSmoke(unittest.TestCase):
                     writer.writerow([*row[:3], "2", "1", "2", "2", "1", "合成评分，验证配对"])
             self.assertEqual(bench.main(["visual", str(out)]), 0)
             visual = json.loads((out / "visual-summary.json").read_bytes())
-            self.assertEqual(visual["models"][bench.DEMO]["paired"], 4)
+            self.assertEqual(visual["models"][bench.DEMO]["paired"], 5)
             vote = dict(scores=[1, 2, 0, 1, 2], narrow="窄屏标题清晰", wide="宽屏层级可辨")
             with patch("vision_hosts.catalog", return_value=("demo", {"reviewer": "a" * 64})), \
                     patch("vision_hosts.request", return_value=(json.dumps(vote), {}, "ok")) as request:
                 self.assertEqual(judge.main(["run", str(out), "--all"]), 0)
-                self.assertEqual(request.call_count, 12)
+                self.assertEqual(request.call_count, 15)
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome", chromium_sandbox=True)
                 page = browser.new_page(offline=True)
@@ -58,25 +58,13 @@ class BrowserSmoke(unittest.TestCase):
                         for (const group of document.querySelectorAll('details')) group.open = true;
                         for (const img of document.images) img.loading = 'eager';
                     }""")
-                    page.wait_for_function("""() => document.images.length === 24 &&
+                    page.wait_for_function("""() => document.images.length === 30 &&
                         [...document.images].every(img => img.naturalWidth > 0)""", timeout=5000)
                     for width in (390, 1440):
                         page.set_viewport_size({"width": width, "height": 860})
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-                    print(filename, "all 24 images load, layout fits 390 and 1440 px")
+                    print(filename, "all 30 images load, layout fits 390 and 1440 px")
                 browser.close()
-
-    def test_itinerary(self):
-        with tempfile.TemporaryDirectory() as directory:
-            out = Path(directory) / "extra"
-            self.assertEqual(bench.main(["demo", "--out", str(out), "--tasks", "itinerary"]), 0)
-            with (out / "scores.csv").open(encoding="utf-8") as stream:
-                rows = list(csv.DictReader(stream))
-            self.assertEqual(len(rows), 3)
-            for row in rows:
-                self.assertEqual(row["points"], "10", (row["checks"], row["diagnostics"]))
-            self.assertEqual(len(list((out / "shots").glob("*.png"))), 6)
-            print("3 itinerary submissions, 30 checks, 6 viewport PNGs")
 
     def test_negative_controls(self):
         blank = render("chrome", "tasks", "<html><body>无可用控件</body></html>")

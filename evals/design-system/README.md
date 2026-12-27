@@ -1,6 +1,6 @@
-# D2 设计三组盲测
+# D3 设计三组盲测
 
-用同一组离线 Web 原型，比较指导材料对界面和交互的影响。默认每个模型每轮 4 题、12 份首答。可用 [bench.py](bench.py) 逐个型号批跑、截图和评分。视觉效果可以交给[图文模型](#模型自动视觉盲评)或人工独立评审。
+用同一组离线 Web 原型，比较指导材料对界面和交互的影响。默认每个模型每轮 5 题、15 份首答，最多 30 张截图。可用 [bench.py](bench.py) 逐个型号批跑、截图和评分。视觉效果可以交给[图文模型](#模型自动视觉盲评)或人工独立评审。
 
 | 组 | 随卷材料 |
 | --- | --- |
@@ -14,9 +14,9 @@
 | [inbox](cases/inbox.md) | Material 3 | 单双栏转换与选中项 |
 | [tasks](cases/tasks.md) | Fluent 2 | 长标题、键盘焦点、撤销 |
 | [stock](cases/stock.md) | Carbon | 数字对齐、筛选和空状态 |
-| [itinerary](cases/itinerary.md)（另选） | 响应式布局 | 表单校验、跨尺寸保留草稿、保存与撤销 |
+| [itinerary](cases/itinerary.md) | 响应式布局 | 表单校验、跨尺寸保留草稿、保存与撤销 |
 
-D2 只将两段 `Screen decisions` 拼入 C 卷，保留 B 卷正文。原四题每题各一份，C 相比 B 多出的 UTF-8 文本合计从 [D1](https://github.com/xjccc-skills/agent-skills/tree/3f7060427734a677104189b6815c862bdcb4d9fd) 的 30,004 字节降到 3,065 字节。各题字节数与选读页见私有 `plan.json` 的 `materials`。实际 Token 和成绩以同一批次回执为准。D2 调整了公共交卷要求、检查与诊断，D1 请在原提交复算，跨版本分差不能直接归因于指南。
+D3 把行程编辑纳入默认题，覆盖草稿和保存值的区别。五题的自动 A、B 卷和 [D2](https://github.com/xjccc-skills/agent-skills/tree/56e129a98eac450cd6a6c4e2590460d00188126f) 逐字节一致。C 只加入口与对应指南的两段 `Screen decisions`，按任务分别强调图文层次、列表选中、键盘焦点、数字排版和编辑恢复。原四题合计增加 2,859 个 UTF-8 字节，D2 为 3,065 字节。每题增量见私有 `plan.json` 的 `materials`。实际 Token 以回执为准。新旧检查有变化，先看同批次的 C 对 B，再用[旧答卷复查](#复查-d2-原答)区分规则变化。
 
 只评测浏览器页面。不能据此推断原生应用表现、宿主自动加载或团队委派效果。附加材料由[配卷器](trial.py)预先选定。模型可能从文字推测组别，评审应看不到发题内容和分组。
 
@@ -28,26 +28,28 @@ D2 只将两段 `Screen decisions` 拼入 C 卷，保留 B 卷正文。原四题
 python3 -m venv ~/design-bench-venv
 source ~/design-bench-venv/bin/activate
 python3 -m pip install playwright==1.56.0
-python3 -B evals/design-system/bench.py demo --out ~/design-d2-demo
+python3 -B evals/design-system/bench.py demo --out ~/design-d3-demo
 python3 -B evals/design-system/bench.py list --host codex
+python3 -B evals/design-system/bench.py run --host codex --all --out ~/design-d3 --dry-run
 ```
 
-`demo` 给各组使用同一份[合成样例](fixtures/)，用于检查 12 卷、24 张截图和报告能否生成。样例分数不代表模型表现。没有系统 Chrome 时可在虚拟环境执行 `python3 -m playwright install chromium`，在 `demo` 和 `run` 命令加 `--browser chromium`。需要浏览器沙箱可用的普通用户环境。
+`demo` 给各组使用同一份[合成样例](fixtures/)，用于检查 15 卷、30 张截图和报告能否生成。样例分数不代表模型表现。没有系统 Chrome 时可在虚拟环境执行 `python3 -m playwright install chromium`，在 `demo` 和 `run` 命令加 `--browser chromium`。需要浏览器沙箱可用的普通用户环境。
 
 ## 自动批测
 
-**生成页面时只有 bench.py 的 run 和 resume 会向模型发题。可选的模型视觉评审另计请求。** 先看对应宿主的 `list`。以下批次按需选择。首条试跑待办和库存，第二条完整跑四题。第三条单独跑新题，观察未在 D1 测过的交互。每个型号每轮每题 3 次独立请求，不返工。9 个型号跑四题一轮共 108 次，全部可渲染时有 216 张初始视口截图。
+只有 `bench.py run` 和 `resume` 去掉 `--dry-run` 后才会发题。每款型号每轮每题 3 个独立会话，保留首答。先预览名单、题目、推理档位与调用次数。预览不启动浏览器、不建批次目录。正式执行可用 `--max-requests` 限制本次新签发的请求数。超过上限时整批不发。此上限不统计客户端内部重试，也不限制 Token 或账单。
+
+下面每条命令都独立执行，按需选一条。以 9 个生成型号为例，全部五题共 135 次请求、最多 270 张初始截图。第二条只跑旧四题，第三条只测行程。型号数量变化时先按预览调整上限或用 `--models` 点名。
 
 ```sh
-python3 -B evals/design-system/bench.py run --host codex --all --tasks tasks stock --out ~/design-d2-pilot
-python3 -B evals/design-system/bench.py run --host codex --all --out ~/design-d2
-python3 -B evals/design-system/bench.py run --host codex --all --tasks itinerary --out ~/design-d2-extra
-python3 -B evals/design-system/bench.py list --host ollama
-python3 -B evals/design-system/bench.py run --host ollama --all --out ~/design-d2-ollama
-python3 -B evals/design-system/bench.py run --host command --program /path/to/adapter --models m01 m02 --out ~/design-d2-custom
+python3 -B evals/design-system/bench.py run --host codex --all --max-requests 135 --out ~/design-d3
+python3 -B evals/design-system/bench.py run --host codex --all --tasks album inbox tasks stock --max-requests 108 --out ~/design-d3-four
+python3 -B evals/design-system/bench.py run --host codex --all --tasks itinerary --max-requests 27 --out ~/design-d3-form
+python3 -B evals/design-system/bench.py run --host ollama --all --out ~/design-d3-ollama
+python3 -B evals/design-system/bench.py run --host command --program /path/to/adapter --models m01 m02 --out ~/design-d3-custom
 ```
 
-- **Codex** 以本机 CLI 目录中公开列出且支持 API 的型号为准。每卷开临时目录和独立只读会话，忽略用户配置并请求关闭工具。不同客户端可能仍报告工具调用。出现工具活动时即使最终给出了 HTML 也记为缺测，回执记录固定类别。目录可见不保证账号有权限，也可能使用远端推理。可选 `--effort high`，需所有参试型号支持。使用自定义路由时请核对客户端，必要时改用命令适配器。
+- **Codex** 生成和评审都用 `codex debug models --bundled` 的公开、支持 API 条目，评委还要声明图文输入能力。内置目录避开用户自定义清单，可能缺少动态新增型号，也不能保证账号有权限。两端均默认 `medium`，可用 `--effort` 指定所有入选型号都支持的档位。独立只读临时会话忽略用户配置，沿用 CLI 登录和环境，可能远程推理。只容许回合前已知的 Code Mode 禁用提示，其他未知提示、重连、工具活动或不完整回执均排除。自定义路由请先检查实际客户端，必要时用命令适配器生成。
 - **Ollama** 只连本机 `127.0.0.1:11434`，按本机清单、能力和权重摘要筛选，排除标识为云端、远程或非文本生成的条目，不下载权重。建议使用空闲且禁用云端的服务。温度 0，上下文 32768，输出上限 16384，请求后卸载模型。先核对实际可用内存及上下文能否容纳最长题面与答卷。无法识别宿主静默截短的输入，应单列检查。
 - **自定义命令** 只选自己信任的可执行程序。每卷从空目录启动，唯一参数为型号，从标准输入取 UTF-8 题面，标准输出只写原答，失败返回非零。适配器负责会话隔离、参数稳定、禁用工具并识别截断。脚本逐次核对程序摘要，不推算 Token。
 
@@ -55,41 +57,61 @@ python3 -B evals/design-system/bench.py run --host command --program /path/to/ad
 
 ## 模型自动视觉盲评
 
-[judge.py](judge.py) 直接使用已完成的 D2 批次。需要原目录的 `scores.csv`、`visual-evidence.json` 和 `shots/`，保留 `plan.json` 可核对 Ollama 生成型号的权重。无需重新生成页面、启动浏览器或填写人工表格。模型视觉分、人工视觉分和自动交互分分别报告。
+[judge.py](judge.py) 读取 D3 或 D2 的 `scores.csv`、`visual-evidence.json` 和 `shots/`。保留 `plan.json` 以标出截图来源、核对 Ollama 作者权重。单独评审不重新生成页面或启动浏览器。自动交互分、模型视觉分和人工视觉分分别报告。
 
 ### 先估算
 
-默认使用本机 Ollama，筛选明确支持图片与文本生成的本机权重。以下命令只读目录和已有批次，不请求推理。把批次路径换成要评的那一批，生成和评审可使用不同宿主。
+以下命令只检查候选与已有批次，不请求推理。默认宿主为 Ollama。评委与作者可使用不同宿主。
 
 ```sh
 python3 -B evals/design-system/judge.py list --host ollama
-python3 -B evals/design-system/judge.py run ~/design-d2 --host ollama --all --dry-run
+python3 -B evals/design-system/judge.py run ~/design-d3 --host ollama --panel quick --dry-run
 python3 -B evals/design-system/judge.py list --host codex
-python3 -B evals/design-system/judge.py run ~/design-d2 --host codex --all --dry-run
+python3 -B evals/design-system/judge.py run ~/design-d3 --host codex --panel standard --dry-run
 ```
 
-每位评委每份答卷一次请求，同时看窄屏和宽屏。仅分发三卷都有双图的组合，跳过同名自评。Ollama 还按可核对的权重摘要去重和排除自评。不同名称且无法核对权重的别名需自行排查。若 9 个生成型号也全部担任评委，四题都完整时共有 108 × 8 = 864 次双图请求。可用 `--models 型号1 型号2` 代替 `--all`。只有一个评委且与作者同名时，作者的三卷均不评。
+每位评委每份答卷一次双图请求。按名称排序并去重后选择固定名单，候选不足时使用实际人数。每个作者仅派发三卷均有双图的组合。排除同名自评，Ollama 还排除可核对的同权重别名。无法核对的别名请人工排查。下表假设 9 个型号各跑一轮，截图完整，评委来自相同的 9 个型号。每位评委在五题中评其余 8 个型号，共 120 次。以实际预览为准。
+
+| 选项 | 入选评委 | 原四题 | 默认五题 |
+| --- | ---: | ---: | ---: |
+| `--panel quick` | 3 | 288 | 360 |
+| `--panel standard`（默认） | 4 | 384 | 480 |
+| `--panel full` 或 `--all` | 9 | 864 | 1,080 |
+
+也可用 `--models 型号1 型号2` 自选，不能同时指定档位。一个评委恰好与作者同名时，该作者整组缺评。小档位的名单固定，建议先看复核提示，关键结论再换名单复验。
 
 ### 开始评审
 
-**以下两条按需选用，会消耗算力或额度。** 示例将整批上限设为 108 次，超过时整批不发，按预估与预算调整。先检查截图有无署名或私人信息。Ollama 只直连本机回环地址，不下载模型，建议使用已关闭云端功能的服务。Codex 使用本机 CLI，推理可能在远端进行，只有显式传入 `--allow-remote` 才会发送图片。
+先检查图片是否含署名或私人信息，按预览选择一条执行。以下命令消耗算力或额度。评审的 `--max-requests` 限制整批总计划，续跑沿用同一上限。Ollama 只直连本机回环地址，建议关闭云端功能。Codex 可能发送图片到远端，需显式同意 `--allow-remote`。
 
 ```sh
-python3 -B evals/design-system/judge.py run ~/design-d2 --host ollama --all --max-requests 108
-python3 -B evals/design-system/judge.py run ~/design-d2 --host codex --all --allow-remote --max-requests 108
+python3 -B evals/design-system/judge.py run ~/design-d3 --host ollama --panel quick --max-requests 360
+python3 -B evals/design-system/judge.py run ~/design-d3 --host codex --panel standard --allow-remote --max-requests 480
 ```
 
 - 每次用独立会话，只附统一量表和一对截图。评委收不到分组、作者、原答、自动分或人工评分。要求层次、排版、留白、配色、一致性各给 0–2 分，分别写出两张图的可见依据。图中文字可能干扰判断，建议抽查分歧较大的样本。
 - 超时、工具调用、截断、格式不符或缺少依据记为缺评。每个作者、题目和轮次只采用评齐三卷的共同评委，先对每项取评委均值，再按完整组合等权汇总。报告展示 C 相对 B 的均分差、分歧与逐图依据。缺少共同评委时排除整组，真实零分保留。
+- 本机派发前校验交互分，评委始终只收到量表和双图。报告标出共同评委不足 2 位、评委对 C 与 B 优劣意见相反、视觉均分至少 9 分且交互低于 6 分的样本。点击条目复核原图，标记不改变成绩。
 - 默认在批次的 `judges/` 内保存截图副本和独立结果。打开 `judge-report.html`，或将 `judge-results.zip` 用于复核。包内包括揭盲报告、`judge-summary.json`、评委评分依据和配套截图，不能发给待评人员。原有 `blind.zip`、`results.zip` 和人工表格保持不变。
-- 中断后确认原进程已停止，在原命令末尾加 `--resume`。仅派发未签发请求，失败、超时或回执丢失均不重发。评委、图版或计划变化会停止续跑。缺评或无完整配对时仍输出已完成的报告并返回非零。换评委或新开评审使用 `--out ~/design-d2-panel2` 指定新目录，会重新计费。请保留原目录。
+- 中断后确认原进程已停止，在原命令末尾加 `--resume`。仅派发未签发请求，失败、超时或回执丢失均不重发。续跑沿用原评委，新增候选不会扩大名单。原评委、图版、交互分、档位或客户端变化会停止续跑。缺评或无完整配对时仍输出已完成的报告并返回非零。换评委或新开评审使用 `--out ~/design-d3-panel2` 指定新目录，会重新计费。请保留原目录。
+
+## 复查 D2 原答
+
+需要 [56e129a](https://github.com/xjccc-skills/agent-skills/tree/56e129a98eac450cd6a6c4e2590460d00188126f) 生成的原始批次及同版浏览器、相同字体环境。保存好原来的 `plan.json`、`papers/`、`issued/`、`answers/`、`receipts/`，静态报告包无法重放交互。更换为实际路径后运行下列命令，无需推理。
+
+```sh
+python3 -B evals/design-system/bench.py recheck ~/design-d2 --out ~/design-d2-recheck
+```
+
+- 依照[版本摘要](d2-reference.json)验证原脚本、试卷、分组和回执。仅在新目录重绘，原目录保持不变。按相同匿名编号比较新旧 `scores.csv`。复查报告记录 `paper_suite=D2`、`suite=D3`。这批原答只能反映判分变化，D3 的设计提示效果仍需新发卷。
+- 可直接对原截图或复查后的截图另开评审，指定新的 `--out`。已有 D2 生成与评审任务要回原提交续跑，复查目录不能派发生成请求。新评审独立计费。
 
 ## 人工视觉盲评与离线打包
 
 收齐答卷后，可以先在本机离线打包。浏览器与宿主均无需启动。两个 ZIP 生成在批次目录，重复执行会刷新压缩包，不会发送或上传文件。
 
 ```sh
-python3 -B evals/design-system/bench.py pack ~/design-d2
+python3 -B evals/design-system/bench.py pack ~/design-d3
 ```
 
 1. 先检查页面是否出现署名。只把 `blind.zip` 交给评审，解压后打开 `blind.html`，按匿名编号查看两种尺寸的原图。压缩包内含空白 `visual.csv`，会清除文件时间和原发卷顺序。
@@ -97,7 +119,7 @@ python3 -B evals/design-system/bench.py pack ~/design-d2
 3. 将评好的 `visual.csv` 放回同一批次。执行下方命令揭盲。仅同一型号、题目、轮次的三份都有截图、分数和证据时才纳入视觉对比。评分不计入自动分。空表不产生有效视觉分。
 
 ```sh
-python3 -B evals/design-system/bench.py visual ~/design-d2
+python3 -B evals/design-system/bench.py visual ~/design-d3
 ```
 
 评审过程中不要重跑 `score`。视觉表与图片内容绑定，发现图版、编号或分组变化后停止揭盲。已有视觉评分或揭盲报告时，`score` 和 `resume` 会在重绘或发题前停止。确需重跑时保留原目录，复制整批文件，在副本中移出 `visual.csv`、`visual-evidence.json`、`visual-report.html` 和 `visual-summary.json` 后再复算。请勿继续使用旧的压缩包或报告。
@@ -111,15 +133,16 @@ python3 -B evals/design-system/bench.py visual ~/design-d2
 | `scores.csv` 与 `summary.json` | 逐卷状态、检查项、复核线索和配对资格。汇总包含 `overall`、`cases` 和 `models`。 |
 | `plan.json`、`papers/`、`issued/`、`receipts/`、`answers/` | 主持人私有，保留计划、题面、签发标记、回执及原答文本。不要把批次目录放入版本库。 |
 
-[自动检查](page_checks.py)每题 10 项，每项 1 分，覆盖两种尺寸的字段和布局、变量声明与实际呈色、点击、键盘与状态恢复。浏览器会实际操作页面。控件缺少标记、标记重复、按键不可达或前置交互未成立时，先看逐卷复核线索。一次操作失败可影响多项，不能把每个失分都当成独立设计缺陷。计算色一致无法证明样式引用链。请单独评审美观度和层次感，自动分与下方人工量表分开看。
+[自动检查](page_checks.py)每题 10 项，每项 1 分，覆盖两种尺寸的字段和布局、变量声明与实际呈色、点击、键盘与状态恢复。两个视口分别首次打开，窄屏直接操作，缩放往返单独验证。待办检查实际键盘焦点与关联标签，库存的筛选和搜索各等待最多约 850 毫秒。库存状态采用有限词组匹配，请复核未识别或有歧义的表述。控件缺少标记、标记重复、按键不可达或前置交互未成立时，先看逐卷复核线索。一次操作失败可影响多项，不能把每个失分都当成独立设计缺陷。计算色一致无法证明样式引用链。请单独评审美观度和层次感，自动分与下方人工量表分开看。
 
 同型号、同题、同轮必须成套比较。截断、不符合交卷格式或检测到违反离线限制按无效卷计 0 分。宿主异常、缺少回执、浏览器超时或证据不足记缺测，三卷整组排除。任一纳入卷用量不全，三组该项总计均留空。均分差和胜平负以 B 为基准，优先看 C 相对 B 是否有改进，结合缺测率和原图判断。请求耗时含客户端启动，不含截图与评分。
 
 ## 中断和离线复算
 
 ```sh
-python3 -B evals/design-system/bench.py resume --host codex --out ~/design-d2
-python3 -B evals/design-system/bench.py score ~/design-d2
+python3 -B evals/design-system/bench.py resume --host codex --out ~/design-d3 --dry-run
+python3 -B evals/design-system/bench.py resume --host codex --out ~/design-d3 --max-requests 135
+python3 -B evals/design-system/bench.py score ~/design-d3
 ```
 
 - 发题前先渲染相册样例。预检失败不会派卷。中断后先确认原进程已停止。仅对本人保管的完整批次执行 `resume`，命令模式需重新指定原 `--program`。只继续未签发卷，已签发卷即使中断也不重发。不要删除失败记录。
@@ -138,7 +161,7 @@ python3 -B evals/design-system/trial.py prepare ~/design-pilot
 
 1. 主持人保管 `private.txt`、题卷和用量。按 `usage.csv` 的随机顺序开独立会话，关闭自动技能、项目记忆和外部工具。每次只发送 `papers/<id>.md` 的完整正文。保留原答和请求回执，确认没有截断或串卷。输入被宿主截断时记为缺测，完整输入下输出超预算导致无法运行的提交按无效卷处理。
 2. 建议首轮只收首答。如预先选择允许返工，主持人只在有明确题面要求未满足时追加一次固定请求「请重新核对原题和实现，修正遗漏，交付完整 HTML。」保留首末两份，统一评末答，不择优。用量含两次请求。每卷 `tokens` 填宿主报告的输入加输出，`seconds` 填总等待整秒，`rework` 填 0 或 1。缺测或部分回执缺失的对应栏留空。
-3. 将匿名 HTML、四份公共题面和空白 `reviews.csv` 交给独立评审，只用编号关联。用与日常浏览隔离、无凭据、无网络、无宿主文件访问权的环境检视候选。拒绝有外部依赖或不安全的提交。每卷保存两个指定视口的实际截图，逐步执行题面操作，另存操作记录、关键状态和扣分原因。不要凭截图推断交互。
+3. 将匿名 HTML、五份公共题面和空白 `reviews.csv` 交给独立评审，只用编号关联。用与日常浏览隔离、无凭据、无网络、无宿主文件访问权的环境检视候选。拒绝有外部依赖或不安全的提交。每卷保存两个指定视口的实际截图，逐步执行题面操作，另存操作记录、关键状态和扣分原因。不要凭截图推断交互。
 
 ## 人工固定量表
 

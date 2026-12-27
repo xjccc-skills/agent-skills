@@ -2,10 +2,11 @@
 
 ## Screen decisions
 
-Separate draft state from viewport state. Keep input, validation feedback
-and saved values attached to stable record IDs as controls move or wrap.
-Keep recovery within reach and distinguish cancelling an edit from undoing
-an accepted change. Check the return path with the keyboard open.
+Group each label, input and error. Keep the correction and save action in
+reach with the keyboard open. Track draft, validation and saved values by
+record ID across layout changes. Keep invalid input editable. Cancel a
+draft without changing the saved value. After undo, verify the editor and
+summary agree.
 
 ## Check available space
 

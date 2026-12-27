@@ -17,7 +17,7 @@ import model_hosts
 import visual_review
 from page_checks import instructions
 from render_page import document, format_issue, render
-from trial import ARMS, CASES, GUIDES, HERE, ROOT, paper
+from trial import ARMS, CASES, HERE, ROOT, SUITE, paper
 
 HOSTS = ("codex", "ollama", "command")
 CHANNELS = ("chrome", "chromium")
@@ -78,7 +78,7 @@ def validate(config):
         names = config[key]
         if not isinstance(names, list) or not names or len(names) != len(set(names)):
             raise ValueError(f"{key} 不能为空或重复")
-    if not set(config["tasks"]).issubset(GUIDES):
+    if not set(config["tasks"]).issubset(CASES):
         raise ValueError("题目未知")
     for name in config["models"]:
         model_hosts.validate_model(name)
@@ -93,8 +93,20 @@ def prompt(case, arm):
     return paper(case, arm) + contract.encode()
 
 
-def build_plan(config, seed):
+def build_plan(config, seed, *, recheck=False):
     validate(config)
+    if recheck:
+        # Frozen hashes from 56e129a. Only data is reused, never the old programs.
+        reference = json.loads((HERE / "d2-reference.json").read_bytes())
+        sources, papers = reference["sources"], reference["papers"]
+        materials = {case: reference["materials"][case] for case in config["tasks"]}
+    else:
+        sources = {name: digest((HERE / name).read_bytes()) for name in FILES}
+        papers, materials = {}, {}
+        for case in config["tasks"]:
+            payloads = {arm: prompt(case, arm) for arm in ARMS}
+            papers[case] = {arm: digest(data) for arm, data in payloads.items()}
+            materials[case] = dict(guide=CASES[case], extra_bytes=len(payloads["C"]) - len(payloads["B"]))
     trials = []
     offset = int(seed, 16) % len(ORDERS)
     for i, model in enumerate(config["models"]):
@@ -106,14 +118,9 @@ def build_plan(config, seed):
                 for arm in ORDERS[cycle * 3 + (start + n) % 3]:
                     key = digest(f"{seed}/{model}/{case}/{n}/{arm}".encode())[:16]
                     trials.append(dict(id=key, model=model, case=case, repeat=n + 1,
-                                       arm=arm, sha256=digest(prompt(case, arm))))
-    sources = {name: digest((HERE / name).read_bytes()) for name in FILES}
+                                       arm=arm, sha256=papers[case][arm]))
     fingerprint = digest(json.dumps(config, sort_keys=True).encode())
-    materials = {
-        case: dict(guide=GUIDES[case], extra_bytes=len(prompt(case, "C")) - len(prompt(case, "B")))
-        for case in config["tasks"]
-    }
-    return dict(suite="D2", config=config, config_sha256=fingerprint, seed=seed,
+    return dict(suite="D2" if recheck else SUITE, config=config, config_sha256=fingerprint, seed=seed,
                 sources=sources, materials=materials, trials=trials)
 
 
@@ -128,11 +135,11 @@ def prepare(out, config):
     return plan
 
 
-def read_plan(out):
+def read_plan(out, *, recheck=False):
     plan = json.loads((out / "plan.json").read_bytes())
-    if plan.get("suite") != "D2":
-        raise ValueError("批次版本不匹配。请用原提交复算 D1，D2 另开目录")
-    if plan != build_plan(plan["config"], plan["seed"]):
+    if not isinstance(plan, dict) or plan.get("suite") != ("D2" if recheck else SUITE):
+        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查 D2，D3 请另开目录")
+    if plan != build_plan(plan["config"], plan["seed"], recheck=recheck):
         raise ValueError("计划、题面或代码已改变，请切回原版本")
     for row in plan["trials"]:
         key = row["id"]
@@ -218,11 +225,11 @@ def read_record(out, row):
     return record, data
 
 
-def grade(out, row, config):
+def grade(out, row, config, source):
     key = row["id"]
     result = dict(row, status="missing", reason="未收齐回执", seconds=None, tokens=None,
                   points=None, checks={}, screenshots=[])
-    completed = read_record(out, row)
+    completed = read_record(source, row)
     if completed is None:
         return result
     record, data = completed
@@ -252,17 +259,42 @@ def grade(out, row, config):
                 diagnostics=measured.get("diagnostics", []))
 
 
-def score(out, plan):
+def score(out, plan, *, source=None):
     results = []
     for row in plan["trials"]:
-        result = grade(out, row, plan["config"])
+        result = grade(out, row, plan["config"], source or out)
         results.append(result)
         print(f"{row['id']} {result['status']}", flush=True)
-    write_report(out, results)
+    write_report(out, results, paper_suite=plan["suite"])
     visual_review.prepare(out, results)
     rated = sum(r["status"] == "rated" for r in results)
     print(f"可评 {rated}/{len(results)} · {out / 'report.html'}")
     return 0 if rated == len(results) else 1
+
+
+def recheck_d2(source, out):
+    if source.is_relative_to(ROOT) or out.is_relative_to(source) or out.exists():
+        raise ValueError("保留 D2 原目录，请选择仓库和原批次以外的新目录")
+    plan = read_plan(source, recheck=True)
+    config = plan["config"]
+    if not any(read_record(source, row) for row in plan["trials"]):
+        raise ValueError("缺少原答与回执，无法从静态结果包复查交互")
+    if preflight(config["browser"]) != config["browser_version"]:
+        raise ValueError("复查需使用原批次浏览器版本")
+    out.mkdir(mode=0o700, parents=True)
+    (out / "shots").mkdir()
+    # Keep the original author identities for self-review exclusion, without a dispatchable plan.
+    publish(out / "plan.json", dict(suite="D2-recheck", scorer=SUITE, config=config,
+                                    source_sha256=digest((source / "plan.json").read_bytes())))
+    return score(out, plan, source=source)
+
+
+def preview(config, args, total):
+    effort = f" · 推理档位 {config['effort']}" if config["effort"] else ""
+    print(f"{config['host']} · {len(config['models'])} 款{effort} · {', '.join(config['models'])}")
+    print(f"{', '.join(config['tasks'])} · {config['repeats']} 轮 · 本次计划 {total} 次生成请求")
+    if not args.dry_run and args.max_requests is not None and total > args.max_requests:
+        raise ValueError("本次生成请求数超出上限，未派发任何试卷")
 
 
 def main(argv=None):
@@ -271,7 +303,10 @@ def main(argv=None):
     listing = modes.add_parser("list", help="list models without inference")
     listing.add_argument("--host", choices=HOSTS[:2], required=True)
     run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
-    resume = modes.add_parser("resume", help="send unissued trials only, may consume quota")
+    resume = modes.add_parser("resume", allow_abbrev=False, help="send unissued trials only, may consume quota")
+    recheck = modes.add_parser("recheck", help="check original D2 answers offline in a new directory")
+    recheck.add_argument("source", type=Path)
+    recheck.add_argument("--out", type=Path, required=True)
     demo = modes.add_parser("demo", help="use synthetic answers, no inference")
     modes.add_parser("pack", help="export anonymous and scored ZIPs offline").add_argument("out", type=Path)
     modes.add_parser("visual", help="reveal independent visual scores offline").add_argument("out", type=Path)
@@ -282,25 +317,29 @@ def main(argv=None):
         mode.add_argument("--host", choices=HOSTS, required=True)
         mode.add_argument("--program", type=Path)
         mode.add_argument("--jobs", type=int, default=1)
+        mode.add_argument("--dry-run", action="store_true", help="preview requests without generating pages")
+        mode.add_argument("--max-requests", type=int, help="cap new requests for this invocation")
     for mode in (run, demo):
         mode.add_argument("--browser", choices=CHANNELS, default="chrome")
-        mode.add_argument("--tasks", nargs="+", choices=GUIDES, default=list(CASES))
+        mode.add_argument("--tasks", nargs="+", choices=CASES, default=list(CASES))
     demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None)
     selection = run.add_mutually_exclusive_group(required=True)
     selection.add_argument("--models", nargs="+")
     selection.add_argument("--all", action="store_true")
-    run.add_argument("--effort")
+    run.add_argument("--effort", help="Codex reasoning effort (default medium)")
     run.add_argument("--timeout", type=int, default=600)
     run.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args(argv)
     if args.mode == "list":
         version, catalog = model_hosts.catalog(args.host)
-        print(version, f"· {len(catalog)} 款，单轮四题共 {len(catalog) * len(CASES) * len(ARMS)} 次请求")
+        print(version, f"· {len(catalog)} 款，单轮 {len(CASES)} 题共 {len(catalog) * len(CASES) * len(ARMS)} 次请求")
         print(*sorted(catalog), sep="\n")
         return 0
     out = args.out.expanduser().resolve()
     if out.is_relative_to(ROOT) or getattr(args, "jobs", 1) < 1:
         raise ValueError("使用仓库外的目录，并发数至少为 1")
+    if args.mode == "recheck":
+        return recheck_d2(args.source.expanduser().resolve(), out)
     if args.mode == "pack":
         visual_review.pack(out)
         print(out / "blind.zip", out / "results.zip", sep="\n")
@@ -319,6 +358,10 @@ def main(argv=None):
             _, env = environment(args.host, args.program, config["models"])
             if env != config["environment"]:
                 raise ValueError("客户端、程序或模型已改变")
+            remaining = sum(not (out / "issued" / r["id"]).exists() for r in plan["trials"])
+            preview(config, args, remaining)
+            if args.dry_run:
+                return 0
         if preflight(config["browser"]) != config["browser_version"]:
             raise ValueError("浏览器版本已改变，请恢复原版本")
     else:
@@ -328,9 +371,15 @@ def main(argv=None):
             models, env = [DEMO], {}
         else:
             models, env = environment(args.host, args.program, args.models)
+            if args.host == "codex" and args.effort is None:
+                args.effort = "medium"
         config = dict(host=args.host, models=models, environment=env, tasks=args.tasks,
                       repeats=args.repeats, effort=args.effort, timeout=args.timeout, browser=args.browser)
         validate(config)
+        if args.mode == "run":
+            preview(config, args, len(models) * len(args.tasks) * len(ARMS) * args.repeats)
+            if args.dry_run:
+                return 0
         config["browser_version"] = preflight(args.browser)
         plan = prepare(out, config)
     if args.mode != "score":

@@ -7,7 +7,7 @@ from operator import itemgetter
 from pathlib import Path
 import re
 
-from trial import ARMS
+from trial import ARMS, SUITE
 
 
 RUBRIC = (
@@ -228,7 +228,7 @@ table{font-size:.875rem}section,.samples,summary,article{padding:.65rem}th,td{pa
 </style></head><body id="top">
 """
 
-INTRO = """<header><h1>D2 设计盲测 · 自动评分</h1>
+INTRO = """<header><h1>{title}</h1>
 <p>A 组只看公共题面。B 组另有前端实现和界面审查指南。C 组在 B 组基础上增加设计系统指南。</p>
 <p>每卷 10 项可测要求，每项 1 分。视觉评分单独汇总。复核线索帮助定位首个失败步骤，后续失分可能来自同一处问题。</p>
 <p>有效、无效和缺测覆盖全部计划。其余指标只比较同模型、同题、同轮的完整三卷。
@@ -237,7 +237,7 @@ INTRO = """<header><h1>D2 设计盲测 · 自动评分</h1>
 """
 
 
-def write_report(out: Path, rows: list[dict]) -> None:
+def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE) -> None:
     """Write an offline report from the full trial plan, including explicit missing rows."""
     models = _group(rows)
     stats = {model: _summarize(groups) for model, groups in models.items()}
@@ -249,11 +249,14 @@ def write_report(out: Path, rows: list[dict]) -> None:
     by_case = {case: _summarize({k: g for k, g in combined.items() if k[1] == case})
                for case in sorted({k[1] for k in combined})}
     case_tables = "".join(f"<section>{_table(CASES[k], v)}</section>" for k, v in by_case.items())
-    page = (HEAD + INTRO + '<main><div class="tables"><section>' + _table("全部配对", overall)
+    title = (f"{SUITE} 设计盲测 · 自动评分" if paper_suite == SUITE else
+             f"{escape(paper_suite)} 原答 · 按 {SUITE} 规则复查交互")
+    page = (HEAD + INTRO.format(title=title) + '<main><div class="tables"><section>' + _table("全部配对", overall)
             + '</section></div><details><summary>按题汇总</summary>'
             + f'<div class="tables">{case_tables}</div></details><h2>按模型查看</h2>'
             + f'<div class="tables">{tables}</div>{samples}</main></body></html>\n')
-    summary = json.dumps({"suite": "D2", "overall": overall, "cases": by_case, "models": stats},
+    summary = json.dumps({"suite": SUITE, "paper_suite": paper_suite,
+                          "overall": overall, "cases": by_case, "models": stats},
                          ensure_ascii=False, indent=2, allow_nan=False)
     out.mkdir(exist_ok=True, parents=True)
     _write_csv(out / "scores.csv", models)

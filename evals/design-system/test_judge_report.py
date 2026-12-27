@@ -14,6 +14,27 @@ def votes(group, scores):
 
 
 class JudgeReport(unittest.TestCase):
+    def test_review_flags_use_common_judges_without_changing_visual_scores(self):
+        x, y = triple(1), triple(4)
+        groups = {"artist": {("tasks", 1): x, ("stock", 2): y}}
+        results = {
+            "left": {**votes(x, [2, 2, 1]), **votes(y, [2, 2, 2])},
+            "right": {**votes(x, [2, 1, 2]), **votes(y, [2, 2, 1]), y["A"]: {"error": "缺评"}},
+        }
+        results["left"][x["A"]]["scores"] = [2, 2, 2, 2, 0]
+        summary, page = build(groups, results, {x["A"]: 5, x["B"]: 0, y["B"]: 6})
+        prior, _ = build(groups, results)
+        for section in ("overall", "models", "judges"):
+            self.assertEqual(summary[section], prior[section])
+        review = summary["review"]
+        self.assertEqual([g["case"] for g in review["low_coverage"]], ["stock"])
+        self.assertEqual([g["case"] for g in review["opposing"]], ["tasks"])
+        self.assertEqual([g["id"] for g in review["visual_gap"]], [x["A"]])
+        self.assertIn("D3 视觉盲评", page)
+        self.assertIn("A 组视觉 9.00 分，交互 5 分", page)
+        self.assertIn('href="#group-2"', page)
+        self.assertIn('id="group-2"', page)
+
     def test_each_group_counts_once_and_only_complete_panels_vote(self):
         x, y = triple(1), triple(4)
         groups = {"artist": {("tasks", 1): x}, "second": {("stock", 2): y}}
@@ -50,6 +71,8 @@ class JudgeReport(unittest.TestCase):
         summary, page = build(groups, results)
         stats = summary["overall"]
         self.assertEqual((stats["paired"], stats["planned"]), (0, 3))
+        self.assertEqual([g["common"] for g in summary["review"]["low_coverage"]], [0, 0, 0])
+        self.assertFalse(summary["review"]["opposing"])
         self.assertEqual(summary["judges"]["CREATOR"]["planned"], 0)
         self.assertIsNone(stats["arms"]["B"]["mean_points"])
         self.assertIsNone(stats["arms"]["C"]["delta_vs_b"])

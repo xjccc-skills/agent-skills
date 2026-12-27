@@ -38,7 +38,7 @@ class CodexHost(unittest.TestCase):
         cli.side_effect = ["codex-cli fixture\n", json.dumps(dict(models=items))]
         self.assertEqual(hosts.catalog("codex"), ("codex-cli fixture", {"first": None, "second": None}))
         self.assertEqual([call.args[0] for call in cli.call_args_list],
-                         [["codex", "--version"], ["codex", "debug", "models"]])
+                         [["codex", "--version"], ["codex", "debug", "models", "--bundled"]])
 
     def setUp(self):
         self.events = [
@@ -49,6 +49,46 @@ class CodexHost(unittest.TestCase):
             dict(type="item.completed", item=dict(id="1", type="agent_message", text="<html>答卷</html>")),
             dict(type="turn.completed", usage=dict(input_tokens=40, output_tokens=15)),
         ]
+        self.notice = dict(type="item.completed", item=dict(
+            id="item_0", type="error", message="Code Mode is unavailable because code-mode host is disabled. "
+            "Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."))
+
+    def test_only_observed_code_mode_notices_can_precede_a_complete_turn(self):
+        message = self.notice["item"]["message"]
+        for text in (message, message.replace("Code mode will fail closed", "Falling back to direct tools")):
+            event = dict(self.notice, item=dict(self.notice["item"], message=text))
+            events = [self.events[0], event, *self.events[1:]]
+            answer = hosts._codex("\n".join(map(json.dumps, events)))
+            self.assertEqual(answer, ("<html>答卷</html>", {"input_tokens": 40, "output_tokens": 15}, "ok"))
+
+    def test_startup_notice_does_not_excuse_other_events_or_incomplete_turns(self):
+        start = [self.events[0], self.notice]
+        rest = self.events[1:]
+        item = self.notice["item"]
+        bad = [
+            [self.notice, *self.events], [*start, self.notice, *rest], [*start, *rest[1:]],
+            [*start, *rest[:-1]], [*start, rest[0], rest[-1]], [*start, *rest, *self.events],
+            [*start, rest[0], dict(type="turn.failed"), *rest[1:]],
+            [*self.events[:2], self.notice, *self.events[2:]],
+            [*start, dict(type="error", message="HTTP 429"), *rest],
+            [*start, rest[0], dict(type="error", message="Reconnecting... 1/5"), *rest[1:]],
+        ]
+        for change in (dict(id=""), dict(id="1"), dict(type="warning"), dict(status=429),
+                       dict(message="HTTP 429"), dict(message="Reconnecting... 1/5"),
+                       dict(message="Unknown warning"), dict(message=item["message"] + " HTTP 429")):
+            bad.append([self.events[0], dict(self.notice, item=dict(item, **change)), *rest])
+        for events in bad:
+            with self.subTest(events=events), self.assertRaises(ValueError):
+                hosts._codex("\n".join(map(json.dumps, events)))
+        raw = "\n".join(map(json.dumps, [*start, *rest]))
+        with self.assertRaises(ValueError):
+            hosts._codex(raw.replace('"type": "error"', '"type": "tool_call", "type": "error"'))
+
+    def test_code_mode_notice_never_disables_tool_checks(self):
+        for event in (dict(self.notice, tool_calls=[{"name": "private"}]),
+                      dict(self.notice, item=dict(self.notice["item"], function_call={"name": "private"}))):
+            with self.assertRaises(hosts._ToolActivity):
+                hosts._codex("\n".join(map(json.dumps, [self.events[0], event, *self.events[1:]])))
 
     @patch.object(subprocess, "run")
     def test_isolated_turn_returns_only_the_final_text(self, run):
@@ -62,8 +102,10 @@ class CodexHost(unittest.TestCase):
             self.assertIn("--ephemeral", args)
             self.assertIn("read-only", args)
             self.assertIn('web_search="disabled"', args)
+            self.assertIn("suppress_unstable_features_warning=true", args)
             flags = next(arg for arg in args if arg.startswith("features={"))
-            for feature in ("shell_tool", "skill_search", "tool_suggest", "multi_agent_v2", "sleep_tool"):
+            for feature in ("shell_tool", "skill_search", "tool_suggest", "multi_agent_v2", "sleep_tool",
+                            "code_mode", "code_mode_only", "code_mode_host"):
                 self.assertIn(feature + "=false", flags)
             self.assertIn('model_reasoning_effort="high"', args)
             output = "\n".join(map(json.dumps, self.events))

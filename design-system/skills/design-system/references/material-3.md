@@ -2,10 +2,11 @@
 
 ## Screen decisions
 
-Keep selection by stable ID separate from which pane is visible. Back can
-close a detail pane while the current item stays selected. Let both panes
-read the same state when they fit. Recheck the active row, its details,
-return focus and scroll position after resizing in both directions.
+Separate selection by stable ID from pane visibility. Back can close a
+detail pane while the row stays selected. Give titles priority over
+metadata and keep the current state visible in both views. Let both panes
+read the same state when they fit. Check return focus and scroll position
+after resizing in both directions.
 
 ## Platform guidance
 

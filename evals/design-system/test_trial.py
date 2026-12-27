@@ -28,8 +28,8 @@ class DesignTrial(unittest.TestCase):
                     writer.writerow([key, case, "rated", 2, 1, 2, 2, 1, "fixture"])
 
     def test_same_tasks_and_only_selected_guides(self):
-        self.assertEqual(len(self.batch), 12)
-        for case, ref in trial.GUIDES.items():
+        self.assertEqual(len(self.batch), 15)
+        for case, ref in trial.CASES.items():
             a, b, c = (trial.paper(case, arm) for arm in trial.ARMS)
             intro = trial.INTRO.encode() + b"\n\n"
             self.assertTrue(all(prompt.startswith(intro) for prompt in (a, b, c)))
@@ -41,8 +41,9 @@ class DesignTrial(unittest.TestCase):
             self.assertIn(b"name: ui-reviewer", b)
             self.assertNotIn(b"name: design-system", b)
             self.assertEqual(c, b.replace(shared, trial.design_notes(case).encode() + b"\n\n" + shared))
+            self.assertLessEqual(len(c) - len(b), 800, case)
             self.assertNotIn(b"## Project example", c)
-            for name in trial.GUIDES.values():
+            for name in trial.CASES.values():
                 doc = trial.DESIGN / "references" / f"{name}.md"
                 self.assertEqual(trial.excerpt(doc).encode() in c, name == ref)
 
@@ -56,8 +57,8 @@ class DesignTrial(unittest.TestCase):
     def test_excludes_missing_triple_but_counts_failed_submission(self):
         self.fill(missing=["album"], invalid=["stock"])
         result = trial.score(self.out)
-        self.assertEqual(result["paired"], 3)
-        self.assertEqual(result["totals"]["points"], {"A": 24, "B": 16, "C": 24})
+        self.assertEqual(result["paired"], 4)
+        self.assertEqual(result["totals"]["points"], {"A": 32, "B": 24, "C": 32})
         self.assertIsNone(result["totals"]["seconds"])
 
     def test_zero_usage_is_distinct_from_incomplete_telemetry(self):
@@ -68,7 +69,7 @@ class DesignTrial(unittest.TestCase):
             for key, (case, arm, _) in self.batch.items():
                 writer.writerow([key, case, 100, "" if arm == "A" else 4, 0])
         totals = trial.score(self.out)["totals"]
-        self.assertEqual(totals["tokens"]["A"], 400)
+        self.assertEqual(totals["tokens"]["A"], 500)
         self.assertEqual(totals["rework"]["C"], 0)
         self.assertIsNone(totals["seconds"])
 
