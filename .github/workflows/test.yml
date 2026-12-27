@@ -146,3 +146,7 @@ jobs:
         run: |
           python3 -B ../r21/results/replay.py
           python3 -B -m unittest discover -p 'test_*.py'
+
+      - name: Verify R23 routing, evidence integrity and offline grading
+        working-directory: evals/development-upgrade/r23
+        run: python3 -B -m unittest discover -p 'test_*.py'
