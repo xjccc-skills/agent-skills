@@ -109,7 +109,17 @@ def _weights(timeout=30):
     return weights
 
 
-def _codex_catalog(*, vision=False):
+def check_effort(selected, effort, levels):
+    # Automatic mode delegates the choice to the client for each model.
+    if effort == "auto":
+        return
+    # Older clients may omit the field. Only enforce a declared list.
+    unsupported = [name for name in selected if name in levels and effort not in levels[name]]
+    if unsupported:
+        raise ValueError(f"以下型号不支持推理档位 {effort} · {', '.join(unsupported)}")
+
+
+def _codex_catalog(*, vision=False, levels=None):
     # debug models cannot ignore config.toml. Its bundled roster avoids a custom
     # model_catalog_json that would not apply to the isolated exec session.
     version = _cli(["codex", "--version"]).strip()
@@ -127,13 +137,18 @@ def _codex_catalog(*, vision=False):
         if slug in models:
             raise ValueError("duplicate Codex model")
         models[slug] = None
+        if levels is not None and "supported_reasoning_levels" in item:
+            choices = item["supported_reasoning_levels"]
+            if not isinstance(choices, list):
+                raise ValueError("invalid Codex reasoning levels")
+            levels[slug] = {_object(option).get("effort") for option in choices}
     return version, models
 
 
-def catalog(host: str) -> tuple[str, dict[str, str | None]]:
+def catalog(host: str, *, levels=None) -> tuple[str, dict[str, str | None]]:
     """List candidate models without inference or downloads."""
     if host == "codex":
-        return _codex_catalog()
+        return _codex_catalog(levels=levels)
     models = {}
     if host == "ollama":
         version = _ollama("version").get("version")
@@ -241,7 +256,7 @@ def _codex_request(model, prompt, timeout, effort, *, images=()):
             "goals=false, unbounded_connection_retries=false, "
             "browser_use=false, computer_use=false, image_generation=false, view_image=false, "
             "code_mode=false, code_mode_only=false, code_mode_host=false, skip_host_skill_discovery=true}"]
-    if effort is not None:
+    if effort not in (None, "auto"):
         args.extend(["-c", "model_reasoning_effort=" + json.dumps(effort)])
     for image in images:
         args.extend(["--image", str(image)])

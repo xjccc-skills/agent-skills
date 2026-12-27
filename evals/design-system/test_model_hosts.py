@@ -40,6 +40,25 @@ class CodexHost(unittest.TestCase):
         self.assertEqual([call.args[0] for call in cli.call_args_list],
                          [["codex", "--version"], ["codex", "debug", "models", "--bundled"]])
 
+    @patch.object(hosts, "_cli")
+    def test_check_only_selected_models_with_declared_levels(self, cli):
+        item = dict(visibility="list", supported_in_api=True)
+        entries = [dict(item, slug="old"), dict(item, slug="new", supported_reasoning_levels=[{"effort": "medium"}])]
+        cli.side_effect = ["fixture", json.dumps({"models": entries})]
+        levels = {}
+        _, catalog = hosts.catalog("codex", levels=levels)
+        hosts.check_effort(catalog, "medium", levels)
+        hosts.check_effort(["old"], "high", levels)
+        with self.assertRaisesRegex(ValueError, "high.*new"):
+            hosts.check_effort(catalog, "high", levels)
+
+    @patch.object(hosts, "_cli")
+    def test_auto_effort_uses_each_model_default_without_forcing_a_level(self, cli):
+        hosts.check_effort(["a", "b"], "auto", {"a": {"medium"}, "b": {"low"}})
+        cli.return_value = "\n".join(map(json.dumps, self.events))
+        hosts.request(dict(config("codex"), effort="auto"), "b", "试卷")
+        self.assertFalse(any(arg.startswith("model_reasoning_effort=") for arg in cli.call_args.args[0]))
+
     def setUp(self):
         self.events = [
             dict(type="thread.started", thread_id="fixture"),

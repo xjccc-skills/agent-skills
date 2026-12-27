@@ -16,10 +16,10 @@ def _vision_weight(name, timeout=30):
             and bool(metadata["general.architecture"].strip()))
 
 
-def catalog(host: str) -> tuple[str, dict[str, str | None]]:
+def catalog(host: str, *, levels=None) -> tuple[str, dict[str, str | None]]:
     """Only include models with explicit image input support. Never send probe images."""
     if host == "codex":
-        return hosts._codex_catalog(vision=True)
+        return hosts._codex_catalog(vision=True, levels=levels)
     if host == "ollama":
         version = hosts._ollama("version").get("version")
         models = {name: digest for name, digest in hosts._weights().items() if _vision_weight(name)}

@@ -511,6 +511,12 @@ def _restored(view):
             and _short(view) and "empty" not in view.elements)
 
 
+def _tape_only(view):
+    return (view["query"].value == "胶" and view["filter"].on is False
+            and view.rows("item") == ["item-2"] and "封箱胶" in view["item-2"].text
+            and "empty" not in view.elements)
+
+
 def _stock(page, narrow, wide, notes):
     small, large = VIEWPORTS["stock"]
     toggled = _act(page, "filter", notes, key="Space")
@@ -536,6 +542,13 @@ def _stock(page, narrow, wide, notes):
         _note(notes, "清空搜索后 850 毫秒内未恢复两项缺货")
     off = _act(page, "filter", notes)
     end = _read(page, wait_for=_inventory if off else None)
+    recovered = (off and restored["filter"].on is True and end["filter"].on is False
+                 and _inventory(end) and "empty" not in end.elements)
+    # The task only specifies a query with zero matches. Check for an
+    # always-empty implementation after the scored flow, for review only.
+    if found_empty and recovered and _act(page, "query", notes, fill="胶"):
+        if not _tape_only(_read(page, wait_for=_tape_only)):
+            _note(notes, "关闭筛选后搜索胶未单独显示封箱胶，请复核搜索是否始终为空（不扣分）")
     return {
         "窄屏四行品名数量缺口和单位完整": _inventory(narrow),
         "宽屏四行品名数量缺口和单位完整": _inventory(wide),
@@ -549,27 +562,53 @@ def _stock(page, narrow, wide, notes):
         "搜索胶出现空状态": found_empty,
         "宽窄往返保留查询和筛选": found_empty and _empty(expanded) and _empty(shrunk),
         "清空查询仍仅显示缺货": can_clear and _restored(restored),
-        "关闭筛选恢复四行": off and restored["filter"].on is True and end["filter"].on is False
-            and _inventory(end) and "empty" not in end.elements,
+        "关闭筛选恢复四行": recovered,
     }
 
 
 def _itinerary(page, narrow, wide, notes):
     invalid = "河畔码头游客中心东侧"
+    invalid_samples = (("", "空值"), ("桥A", "混合字符"), (invalid[:9], "9 字"))
+    valid_samples = ("桥", "渡轮码头游客中心")
 
-    def locations(text):
-        return {name for name in ("灯塔", "西门", "北门", invalid) if name in text}
+    def location_matches(text, expected):
+        # A one-character probe like 桥 may also occur in unrelated directions.
+        names = ("灯塔", "西门", "北门", invalid, expected)
+        return {name for name in names if name in text} == {expected}
 
     def matches(view, selected, draft, saved="西门"):
         first, second = view["stop-1"], view["stop-2"]
         return (view.fits and first.fits and second.fits and view["place"].fits
-                and "滨海步道" in first.text and locations(first.text) == {"灯塔"}
-                and "老城历史街区与沿江骑楼散步路线" in second.text and locations(second.text) == {saved}
+                and "滨海步道" in first.text and location_matches(first.text, "灯塔")
+                and "老城历史街区与沿江骑楼散步路线" in second.text and location_matches(second.text, saved)
                 and first.on is (selected == 1) and second.on is (selected == 2)
                 and view["place"].value == draft)
 
     def shows_error(view):
         return view["error"].fits and bool(view["error"].text)
+
+    def check_limits():
+        # Run after the prescribed flow so the extra saves cannot change undo or resize results.
+        for value, label in invalid_samples:
+            if not _act(page, "place", notes, fill=value):
+                return False
+            view = _read(page)
+            # A live filter may already have removed the offending characters.
+            if view["place"].value == value and not view["save"].disabled:
+                if not _act(page, "save", notes):
+                    return False
+                view = _read(page)
+            if not matches(view, 2, view["place"].value):
+                _note(notes, f"集合点输入{label}后未保留第二站原值")
+                return False
+        for value in valid_samples:
+            if not _act(page, "place", notes, fill=value) or not _act(page, "save", notes):
+                return False
+            view = _read(page)
+            if not matches(view, 2, value, value) or shows_error(view):
+                _note(notes, f"集合点未能正常保存 {len(value)} 个汉字")
+                return False
+        return True
 
     small, large = VIEWPORTS["itinerary"]
     second = _act(page, "stop-2", notes)
@@ -595,13 +634,19 @@ def _itinerary(page, narrow, wide, notes):
     edited = changed and matches(draft, 2, "北门")
     committed = edited and save and matches(updated, 2, "北门", "北门")
     undone = committed and undo and matches(reverted, 2, "西门")
+    limits = rejected
+    if rejected:
+        if not matches(end, 2, "西门"):
+            _note(notes, "第二站未恢复初值，未能补测集合点字数边界和非汉字")
+        else:
+            limits = check_limits()
     return {
         "窄屏站点与初值完整": matches(narrow, 1, "灯塔") and narrow["editor"].fits
             and narrow["stop-2"].bottom <= narrow["editor"].top,
         "宽屏列表与编辑区并排": matches(wide, 1, "灯塔") and wide["editor"].fits
             and wide["stop-2"].right <= wide["editor"].left,
         "选择第二站加载其集合点": second and matches(loaded, 2, "西门") and not shows_error(loaded),
-        "保存过长值保留输入并提示": rejected,
+        "保存过长值保留输入并提示": limits,
         "缩放往返保持错误和草稿": rejected and all(
             matches(v, 2, invalid) and shows_error(v) for v in (expanded, restored)),
         "编辑不提前提交": edited,

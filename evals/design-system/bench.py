@@ -9,22 +9,23 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
-from threading import Event
 import time
 
 from compare_report import write_report
+import dispatch_guard
 import model_hosts
 import visual_review
 from page_checks import instructions
 from render_page import document, format_issue, render
-from trial import ARMS, CASES, HERE, ROOT, SUITE, paper
+from trial import ABLATIONS, ARMS, CASES, HERE, LITE, PAPER_SUITES, ROOT, SCORER, SUITE, paper, role_savings
 
 HOSTS = ("codex", "ollama", "command")
 CHANNELS = ("chrome", "chromium")
 ORDERS = ("ABC", "BCA", "CAB", "ACB", "CBA", "BAC")
 DEMO = "demo-fixtures"
+REFERENCES = {"D2": "d2-reference.json", "D3": "d3-reference.json"}
 FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py",
-         "compare_report.py", "visual_review.py")
+         "compare_report.py", "visual_review.py", "dispatch_guard.py")
 
 
 def digest(data):
@@ -51,7 +52,7 @@ def preflight(channel):
     return probe["version"]
 
 
-def environment(host, program, models):
+def environment(host, program, models, effort):
     if host == "command":
         if not models or not program or not program.is_file() or not os.access(program, os.X_OK):
             raise ValueError("command 需要 --models 和可信的可执行 --program")
@@ -60,10 +61,12 @@ def environment(host, program, models):
         return models, dict(program=str(program.resolve()), sha256=fingerprint)
     if program:
         raise ValueError("仅 command 可指定 --program")
-    version, catalog = model_hosts.catalog(host)
+    levels = {}
+    version, catalog = model_hosts.catalog(host, levels=levels)
     selected = models or sorted(catalog)
     if not selected or not set(selected).issubset(catalog):
         raise ValueError("目录为空或型号不在可用清单，请先用 list 核对")
+    model_hosts.check_effort(selected, effort, levels)
     return selected, dict(version=version, digests={name: catalog[name] for name in selected})
 
 
@@ -86,28 +89,34 @@ def validate(config):
         raise ValueError("只有 Codex 可指定 --effort，使用客户端支持的档位")
 
 
-def prompt(case, arm):
+def prompt(case, arm, suite=SUITE):
     contract = ("\n" + instructions(case) +
                 "\n交卷前自行核对控件标记和完整操作路径。只返回一个从 <html> 到 </html> 的完整文档，"
                 "可含 doctype。不要添加说明。\n")
-    return paper(case, arm) + contract.encode()
+    return paper(case, arm, suite) + contract.encode()
 
 
-def build_plan(config, seed, *, recheck=False):
+def build_plan(config, seed, *, suite=SUITE, recheck=False):
     validate(config)
     if recheck:
-        # Frozen hashes from 56e129a. Only data is reused, never the old programs.
-        reference = json.loads((HERE / "d2-reference.json").read_bytes())
+        # Only frozen digests are reused, never the old programs.
+        reference = json.loads((HERE / REFERENCES[suite]).read_bytes())
         sources, papers = reference["sources"], reference["papers"]
         materials = {case: reference["materials"][case] for case in config["tasks"]}
     else:
         sources = {name: digest((HERE / name).read_bytes()) for name in FILES}
         papers, materials = {}, {}
         for case in config["tasks"]:
-            payloads = {arm: prompt(case, arm) for arm in ARMS}
+            payloads = {arm: prompt(case, arm, suite) for arm in ARMS}
             papers[case] = {arm: digest(data) for arm, data in payloads.items()}
             materials[case] = dict(guide=CASES[case], extra_bytes=len(payloads["C"]) - len(payloads["B"]))
+            if suite in ABLATIONS:
+                materials[case]["entry_bytes"] = len(payloads["A"]) - len(payloads["B"])
+                materials[case]["guide_bytes"] = len(payloads["C"]) - len(payloads["A"])
+            if suite == LITE:
+                materials[case]["saved_bytes_per_paper"] = role_savings(case)
     trials = []
+    namespace = f"{suite}/{seed}" if suite in ABLATIONS else seed
     offset = int(seed, 16) % len(ORDERS)
     for i, model in enumerate(config["models"]):
         for j, case in enumerate(config["tasks"]):
@@ -116,31 +125,38 @@ def build_plan(config, seed, *, recheck=False):
                 # Counterbalance positions within each three repeats, then reverse direction.
                 cycle = (start // 3 + n // 3) % 2
                 for arm in ORDERS[cycle * 3 + (start + n) % 3]:
-                    key = digest(f"{seed}/{model}/{case}/{n}/{arm}".encode())[:16]
+                    key = digest(f"{namespace}/{model}/{case}/{n}/{arm}".encode())[:16]
                     trials.append(dict(id=key, model=model, case=case, repeat=n + 1,
                                        arm=arm, sha256=papers[case][arm]))
     fingerprint = digest(json.dumps(config, sort_keys=True).encode())
-    return dict(suite="D2" if recheck else SUITE, config=config, config_sha256=fingerprint, seed=seed,
+    plan = dict(suite=suite, config=config, config_sha256=fingerprint, seed=seed,
                 sources=sources, materials=materials, trials=trials)
+    if not recheck:
+        plan["scorer"] = SCORER
+    return plan
 
 
-def prepare(out, config):
-    plan = build_plan(config, secrets.token_hex(16))
+def prepare(out, config, suite=SUITE):
+    plan = build_plan(config, secrets.token_hex(16), suite=suite)
     out.mkdir(mode=0o700, parents=True)
     for name in ("papers", "issued", "answers", "receipts", "shots"):
         (out / name).mkdir()
     for row in plan["trials"]:
-        publish(out / "papers" / (row["id"] + ".md"), prompt(row["case"], row["arm"]))
+        publish(out / "papers" / (row["id"] + ".md"), prompt(row["case"], row["arm"], suite))
     publish(out / "plan.json", plan)
     return plan
 
 
 def read_plan(out, *, recheck=False):
     plan = json.loads((out / "plan.json").read_bytes())
-    if not isinstance(plan, dict) or plan.get("suite") != ("D2" if recheck else SUITE):
-        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查 D2，D3 请另开目录")
-    if plan != build_plan(plan["config"], plan["seed"], recheck=recheck):
+    suite = plan.get("suite") if isinstance(plan, dict) else None
+    if not isinstance(suite, str) or suite not in (REFERENCES if recheck else PAPER_SUITES):
+        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2、D3 原卷")
+    if plan != build_plan(plan["config"], plan["seed"], suite=suite, recheck=recheck):
         raise ValueError("计划、题面或代码已改变，请切回原版本")
+    dispatch_guard.require_directories(out, "papers", "issued", "answers", "receipts")
+    if not recheck:
+        dispatch_guard.require_directories(out, "shots")
     for row in plan["trials"]:
         key = row["id"]
         if digest((out / "papers" / f"{key}.md").read_bytes()) != row["sha256"]:
@@ -154,15 +170,13 @@ def read_plan(out, *, recheck=False):
     return plan
 
 
-def collect(out, row, config):
+def collect(out, row, config, guard):
     key = row["id"]
     payload = (out / "papers" / f"{key}.md").read_bytes()
     if digest(payload) != row["sha256"]:
         raise ValueError(f"{key} 试卷发生变化")
-    try:
-        (out / "issued" / key).touch(exist_ok=False)
-    except FileExistsError:
-        return
+    if not guard.claim(row["model"], out / "issued" / key):
+        return None
     print(row["model"], row["case"], key, flush=True)
     start = time.monotonic()
     error = ""
@@ -179,28 +193,37 @@ def collect(out, row, config):
     publish(out / "receipts" / f"{key}.json", dict(id=key, prompt=row["sha256"], answer=digest(data),
             status=status, error=error, usage=usage, seconds=seconds))
 
+    # Score before the next claim so even offline violations can pause this model.
+    result = grade(out, row, config, out)
+    guard.record(row["model"], result["status"])
+    return result
 
-def dispatch(out, plan, jobs):
-    stopped = Event()
 
+def dispatch(out, plan, jobs, guard):
     def run_model(model):
-        for row in plan["trials"]:
-            if stopped.is_set():
-                return
-            if row["model"] == model:
-                collect(out, row, plan["config"])
+        results = {}
+        try:
+            for row in plan["trials"]:
+                if row["model"] != model or (out / "issued" / row["id"]).exists():
+                    continue
+                result = collect(out, row, plan["config"], guard)
+                if result is None:
+                    break
+                results[row["id"]] = result
+        except BaseException:
+            guard.stop()
+            raise
+        return results
 
     models = plan["config"]["models"]
     if jobs == 1:
-        for model in models:
-            run_model(model)
-        return
+        return {k: v for model in models for k, v in run_model(model).items()}
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         try:
-            list(pool.map(run_model, models))
+            return {k: v for group in pool.map(run_model, models) for k, v in group.items()}
         finally:
-            # On Ctrl-C let in-flight work finish without sending another paper.
-            stopped.set()
+            # In-flight requests may finish. The guard rejects further claims.
+            guard.stop()
 
 
 def read_record(out, row):
@@ -227,18 +250,20 @@ def read_record(out, row):
 
 def grade(out, row, config, source):
     key = row["id"]
-    result = dict(row, status="missing", reason="未收齐回执", seconds=None, tokens=None,
+    result = dict(row, status="missing", dispatch="answered", seconds=None, tokens=None,
                   points=None, checks={}, screenshots=[])
+    if not (source / "issued" / key).exists():
+        return dict(result, dispatch="unissued", reason="未签发")
     completed = read_record(source, row)
     if completed is None:
-        return result
+        return dict(result, dispatch="pending", reason="已签发但未收齐回执和原答")
     record, data = completed
-    if record["status"] == "error":
-        return dict(result, reason="模型请求失败 · " + record["error"])
     counts = [record["usage"].get(k) for k in ("input_tokens", "output_tokens")]
     if None not in counts:
         result["tokens"] = sum(counts)
     result["seconds"] = record["seconds"]
+    if record["status"] == "error":
+        return dict(result, dispatch="error", reason="模型请求失败 · " + record["error"])
     raw = data.decode()
     html = document(raw)
     if record["status"] == "truncated" or not html:
@@ -259,22 +284,28 @@ def grade(out, row, config, source):
                 diagnostics=measured.get("diagnostics", []))
 
 
-def score(out, plan, *, source=None):
+def score(out, plan, *, source=None, graded=None, paused=()):
+    graded = graded or {}
     results = []
     for row in plan["trials"]:
-        result = grade(out, row, plan["config"], source or out)
+        result = graded.get(row["id"]) or grade(out, row, plan["config"], source or out)
         results.append(result)
         print(f"{row['id']} {result['status']}", flush=True)
-    write_report(out, results, paper_suite=plan["suite"])
+    if source is None:
+        dispatch_guard.checkpoint(out, paused)
+    write_report(out, results, paper_suite=plan["suite"], recheck=source is not None, paused=paused)
     visual_review.prepare(out, results)
     rated = sum(r["status"] == "rated" for r in results)
     print(f"可评 {rated}/{len(results)} · {out / 'report.html'}")
+    remaining = sum(r["dispatch"] == "unissued" for r in results)
+    if remaining and not source:
+        print(f"剩余 {remaining} 份未签发。排查原因后用 resume 续跑，已签发卷不会重发。")
     return 0 if rated == len(results) else 1
 
 
-def recheck_d2(source, out):
+def recheck_batch(source, out):
     if source.is_relative_to(ROOT) or out.is_relative_to(source) or out.exists():
-        raise ValueError("保留 D2 原目录，请选择仓库和原批次以外的新目录")
+        raise ValueError("保留原目录，请选择仓库和原批次以外的新目录")
     plan = read_plan(source, recheck=True)
     config = plan["config"]
     if not any(read_record(source, row) for row in plan["trials"]):
@@ -284,15 +315,19 @@ def recheck_d2(source, out):
     out.mkdir(mode=0o700, parents=True)
     (out / "shots").mkdir()
     # Keep the original author identities for self-review exclusion, without a dispatchable plan.
-    publish(out / "plan.json", dict(suite="D2-recheck", scorer=SUITE, config=config,
+    publish(out / "plan.json", dict(suite=plan["suite"] + "-recheck", scorer=SCORER, config=config,
+                                    config_sha256=plan["config_sha256"], trials=plan["trials"],
                                     source_sha256=digest((source / "plan.json").read_bytes())))
     return score(out, plan, source=source)
 
 
-def preview(config, args, total):
+def preview(config, args, total, suite):
     effort = f" · 推理档位 {config['effort']}" if config["effort"] else ""
-    print(f"{config['host']} · {len(config['models'])} 款{effort} · {', '.join(config['models'])}")
+    print(f"{suite} · {config['host']} · {len(config['models'])} 款{effort} · {', '.join(config['models'])}")
     print(f"{', '.join(config['tasks'])} · {config['repeats']} 轮 · 本次计划 {total} 次生成请求")
+    if suite == LITE:
+        saved = [role_savings(case) for case in config["tasks"]]
+        print(f"轻量双角色每卷比 D4 少 {min(saved)}–{max(saved)} 个 UTF-8 字节，实际 Token 看回执")
     if not args.dry_run and args.max_requests is not None and total > args.max_requests:
         raise ValueError("本次生成请求数超出上限，未派发任何试卷")
 
@@ -304,7 +339,7 @@ def main(argv=None):
     listing.add_argument("--host", choices=HOSTS[:2], required=True)
     run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
     resume = modes.add_parser("resume", allow_abbrev=False, help="send unissued trials only, may consume quota")
-    recheck = modes.add_parser("recheck", help="check original D2 answers offline in a new directory")
+    recheck = modes.add_parser("recheck", help="check original D2/D3 answers offline in a new directory")
     recheck.add_argument("source", type=Path)
     recheck.add_argument("--out", type=Path, required=True)
     demo = modes.add_parser("demo", help="use synthetic answers, no inference")
@@ -317,16 +352,19 @@ def main(argv=None):
         mode.add_argument("--host", choices=HOSTS, required=True)
         mode.add_argument("--program", type=Path)
         mode.add_argument("--jobs", type=int, default=1)
+        dispatch_guard.options(mode)
         mode.add_argument("--dry-run", action="store_true", help="preview requests without generating pages")
         mode.add_argument("--max-requests", type=int, help="cap new requests for this invocation")
     for mode in (run, demo):
+        mode.add_argument("--suite", choices=PAPER_SUITES, default=SUITE,
+                          help="D4 measures entry and guide separately. D4-lite uses shorter role excerpts.")
         mode.add_argument("--browser", choices=CHANNELS, default="chrome")
         mode.add_argument("--tasks", nargs="+", choices=CASES, default=list(CASES))
-    demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None)
+    demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None, pause_errors=0, pause_invalid=0)
     selection = run.add_mutually_exclusive_group(required=True)
     selection.add_argument("--models", nargs="+")
     selection.add_argument("--all", action="store_true")
-    run.add_argument("--effort", help="Codex reasoning effort (default medium)")
+    run.add_argument("--effort", help="Codex reasoning effort (default medium, auto uses each model’s default)")
     run.add_argument("--timeout", type=int, default=600)
     run.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args(argv)
@@ -339,7 +377,7 @@ def main(argv=None):
     if out.is_relative_to(ROOT) or getattr(args, "jobs", 1) < 1:
         raise ValueError("使用仓库外的目录，并发数至少为 1")
     if args.mode == "recheck":
-        return recheck_d2(args.source.expanduser().resolve(), out)
+        return recheck_batch(args.source.expanduser().resolve(), out)
     if args.mode == "pack":
         visual_review.pack(out)
         print(out / "blind.zip", out / "results.zip", sep="\n")
@@ -348,18 +386,23 @@ def main(argv=None):
         visual_review.reveal(out)
         print(out / "visual-report.html")
         return 0
+    if args.mode in ("run", "resume", "demo"):
+        guard = dispatch_guard.DispatchGuard(args)
+        if args.mode != "demo":
+            guard.describe()
     if args.mode in ("resume", "score"):
         plan = read_plan(out)
+        paused = dispatch_guard.check_progress(out, "summary.json")
         visual_review.check_rerender(out)
         config = plan["config"]
         if args.mode == "resume":
             if args.host != config["host"]:
                 raise ValueError("宿主不匹配")
-            _, env = environment(args.host, args.program, config["models"])
+            _, env = environment(args.host, args.program, config["models"], config["effort"])
             if env != config["environment"]:
                 raise ValueError("客户端、程序或模型已改变")
             remaining = sum(not (out / "issued" / r["id"]).exists() for r in plan["trials"])
-            preview(config, args, remaining)
+            preview(config, args, remaining, plan["suite"])
             if args.dry_run:
                 return 0
         if preflight(config["browser"]) != config["browser_version"]:
@@ -370,22 +413,23 @@ def main(argv=None):
         if args.mode == "demo":
             models, env = [DEMO], {}
         else:
-            models, env = environment(args.host, args.program, args.models)
             if args.host == "codex" and args.effort is None:
                 args.effort = "medium"
+            models, env = environment(args.host, args.program, args.models, args.effort)
         config = dict(host=args.host, models=models, environment=env, tasks=args.tasks,
                       repeats=args.repeats, effort=args.effort, timeout=args.timeout, browser=args.browser)
         validate(config)
         if args.mode == "run":
-            preview(config, args, len(models) * len(args.tasks) * len(ARMS) * args.repeats)
+            preview(config, args, len(models) * len(args.tasks) * len(ARMS) * args.repeats, args.suite)
             if args.dry_run:
                 return 0
         config["browser_version"] = preflight(args.browser)
-        plan = prepare(out, config)
-    if args.mode != "score":
-        print(f"{len(plan['trials'])} 份匿名卷 · {out}")
-        dispatch(out, plan, args.jobs)
-    return score(out, plan)
+        plan = prepare(out, config, args.suite)
+    if args.mode == "score":
+        return score(out, plan, paused=paused)
+    print(f"{len(plan['trials'])} 份匿名卷 · {out}")
+    graded = dispatch(out, plan, args.jobs, guard)
+    return score(out, plan, graded=graded, paused=guard.paused)
 
 
 if __name__ == "__main__":

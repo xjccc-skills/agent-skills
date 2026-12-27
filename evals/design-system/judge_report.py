@@ -2,28 +2,41 @@
 from html import escape
 from statistics import fmean
 
-from compare_report import CASES, HEAD, RUBRIC, screenshots
-from trial import ARMS, SUITE
+from compare_report import CASES, HEAD, RUBRIC, comparisons, pair_stats, pause_notice, record, screenshots
+from trial import ABLATIONS, ARM_GUIDES, ARMS, PAPER_SUITES, SCORER
 import visual_review as visual
 
-FLAGS = {"low_coverage": "共同评委不足 2 位", "opposing": "评委对 C 和 B 的偏好相反",
+SOURCES = {**{suite: f"{suite} 原始截图" for suite in ("D2", *PAPER_SUITES)},
+           "D2-recheck": "D2 原答离线复查", "D3-recheck": "D3 原答离线复查"}
+
+OPPOSING = {"C-B": "opposing", "A-B": "opposing_a_b", "C-A": "opposing_c_a"}
+FLAGS = {"low_coverage": "共同评委不足 2 位",
+         **{flag: f"{pair} · 评委偏好相反" for pair, flag in OPPOSING.items()},
          "visual_gap": "视觉至少 9 分且交互低于 6 分"}
 
 
-def _stats(groups, ratings):
+def _stats(groups, ratings, source, totals):
     stats = visual._summary(groups, ratings)
     arms = stats["arms"]
     for arm in ("A", "C"):
         arms[arm]["delta_vs_b"] = (arms[arm]["mean_points"] - arms["B"]["mean_points"]
                                    if stats["paired"] else None)
+    paired = [g for g in groups.values() if visual._paired(g, ratings)]
+    stats["contrasts"] = {}
+    for pair in comparisons(source):
+        left, right = pair.split("-")
+        stats["contrasts"][pair] = pair_stats([totals[g[left]] - totals[g[right]] for g in paired])
     return stats
 
 
 def _card(title, stats):
-    delta = stats["arms"]["C"]["delta_vs_b"]
-    change = "—" if delta is None else f"{delta:+.2f}"
+    changes = []
+    for pair, values in stats["contrasts"].items():
+        change = f'{values["delta"]:+.2f}' if values["paired"] else "—"
+        label = pair.replace("-", " − ")
+        changes.append(f'<p>{label} <strong>{change}</strong> · 胜 / 平 / 负 {record(values)}</p>')
     return (f'<section><h3>{escape(title)}</h3><p>完整配对 {stats["paired"]} / {stats["planned"]}'
-            f'　C − B <strong>{change}</strong></p>{visual._table(stats)}</section>')
+            f'</p>{"".join(changes)}{visual._table(stats)}</section>')
 
 
 def _sample(arm, key, panel, matched, means):
@@ -56,9 +69,12 @@ def _flag_group(review, slot, group, panel, matched, points):
     if not matched:
         return
     totals = {arm: [sum(panel[j][key]["scores"]) for j in matched] for arm, key in group.items()}
-    deltas = [c - b for c, b in zip(totals["C"], totals["B"], strict=True)]
-    if min(deltas) < 0 < max(deltas):
-        review["opposing"].append(context)
+    for pair, flag in OPPOSING.items():
+        if flag in review:
+            left, right = pair.split("-")
+            deltas = [x - y for x, y in zip(totals[left], totals[right], strict=True)]
+            if min(deltas) < 0 < max(deltas):
+                review[flag].append(context)
     for arm, key in group.items():
         mean = fmean(totals[arm])
         if mean >= 9 and key in points and points[key] < 6:
@@ -66,9 +82,9 @@ def _flag_group(review, slot, group, panel, matched, points):
 
 
 def _queue(review, anchors):
-    html = ['<h2>建议复核</h2><p>复核提示不改变视觉分。偏好相反指共同评委中有人给 C 更高分，也有人给 B 更高分。</p>']
-    for key, title in FLAGS.items():
-        entries = review[key]
+    html = ['<h2>建议复核</h2><p>复核提示不改变视觉分。偏好相反表示同一组对照中有共同评委偏好左侧，也有人偏好右侧。</p>']
+    for key, entries in review.items():
+        title = FLAGS[key]
         unit = "份" if key == "visual_gap" else "组"
         if not entries:
             html.append(f"<p>{title} · 0 {unit}</p>")
@@ -85,13 +101,13 @@ def _queue(review, anchors):
 
 
 def build(groups: dict, results: dict, points: dict | None = None, *,
-          source: str = "unknown", panel_name: str = "custom") -> tuple[dict, str]:
+          source: str = "unknown", panel_name: str = "custom", paused=()) -> tuple[dict, str]:
     """Use one vote per author/task/round, regardless of the number of eligible judges."""
     assigned = {j: {} for j in results}
     ratings = {j: {} for j in results}
-    all_groups, means, details = {}, {}, []
-    anchors = {}
-    review = {name: [] for name in FLAGS}
+    all_groups, means, totals, details = {}, {}, {}, []
+    anchors, replicated = {}, {}
+    review = {"low_coverage": [], **{OPPOSING[pair]: [] for pair in comparisons(source)}, "visual_gap": []}
     for model, tasks in sorted(groups.items()):
         details.append(f"<h2>{escape(model)} · 逐题依据</h2>")
         for (case, repeat), group in sorted(tasks.items()):
@@ -112,29 +128,48 @@ def build(groups: dict, results: dict, points: dict | None = None, *,
             if not panel:
                 details.append(f'<p id="{anchor}">{title} · 缺少成套截图或无其他评委，整组排除</p>')
                 continue
+            if len(matched) >= 2:
+                replicated[slot] = group
             if matched:
                 for key in group.values():
                     votes = [ratings[j][key][0] for j in matched]
                     means[key] = ([fmean(column) for column in zip(*votes, strict=True)], "")
+                    # Average integer totals directly so equal scores stay ties despite rounding of dimensions.
+                    totals[key] = fmean(map(sum, votes))
             label = f"共同评委 {len(matched)} / {len(panel)}" if matched else "无共同评委，整组排除"
             details.append(f'<details id="{anchor}"><summary>{title} · {label}</summary><div class="samples">')
             details.extend(_sample(arm, group[arm], panel, matched, means) for arm in ARMS)
             details.append("</div></details>")
 
-    overall = _stats(all_groups, means)
-    models = {model: _stats(tasks, means) for model, tasks in sorted(groups.items())}
-    judges = {judge: _stats(assigned[judge], ratings[judge]) for judge in sorted(results)}
-    origin = {"D2": "D2 原始截图", "D2-recheck": "D2 原答按 D3 复查", SUITE: f"{SUITE} 原始截图"}
-    page = [HEAD, f"<main><h1>{SUITE} 视觉盲评 · 模型评委</h1>",
-            f"<p>截图来源 · {origin.get(source, '未知批次')}　评委档位 · {escape(panel_name)}　共 {len(results)} 位</p>",
+    overall = _stats(all_groups, means, source, totals)
+    multi_judge = _stats(replicated, means, source, totals)
+    cases = {case: _stats({k: g for k, g in all_groups.items() if k[1] == case}, means, source, totals)
+             for case in sorted({k[1] for k in all_groups})}
+    models = {model: _stats(tasks, means, source, totals) for model, tasks in sorted(groups.items())}
+    judges = {}
+    for judge in sorted(results):
+        scores = {key: sum(row[0]) for key, row in ratings[judge].items()}
+        judges[judge] = _stats(assigned[judge], ratings[judge], source, scores)
+    edition = source.removesuffix("-recheck") if source in SOURCES else "来源未核验"
+    arms = (f"<p>{escape(ARM_GUIDES[source])}"
+            "A − B 比较通用入口的增益，C − A 比较专页的额外增益。</p>" if source in ABLATIONS else "")
+    page = [HEAD, f"<main><h1>{edition} 视觉盲评 · 模型评委</h1>",
+            f"<p>截图来源 · {SOURCES.get(source, '未知批次')}　评分器 {SCORER}　"
+            f"评委档位 · {escape(panel_name)}　共 {len(results)} 位</p>",
+            pause_notice(paused), arms,
             "<p>每题仅采用评齐三卷的共同评委，排除同名自评。先对每个维度取评委均值，再对完整配对等权平均。"
             "C − B 为两组视觉均分之差。— 表示没有可比数据。</p>",
             f"<details><summary>五项视觉量表</summary><p>{escape(RUBRIC)}</p></details>",
-            f'<div class="tables">{_card("全部配对", overall)}</div>',
+            f'<div class="tables">{_card("全部配对", overall)}'
+            f'{_card("至少两位共同评委的子集", multi_judge)}</div>',
             _queue(review, anchors),
-            "<h2>按生成型号</h2>", '<div class="tables">']
+            '<h2>按题查看</h2><div class="tables">']
+    page.extend(_card(CASES[case], stats) for case, stats in cases.items())
+    page.append('</div><h2>按生成型号</h2><div class="tables">')
     page.extend(_card(model, stats) for model, stats in models.items())
     page.append('</div><h2>按评委</h2><p>分母只含分配给该评委的组合。</p><div class="tables">')
     page.extend(_card(judge, stats) for judge, stats in judges.items())
     page.extend(["</div>", *details, "</main></body></html>\n"])
-    return {"overall": overall, "models": models, "judges": judges, "review": review}, "".join(page)
+    summary = dict(overall=overall, multi_judge=multi_judge, models=models, cases=cases, judges=judges,
+                   review=review, paused=list(paused), scorer=SCORER)
+    return summary, "".join(page)

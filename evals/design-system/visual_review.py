@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZipInfo
 
 from compare_report import CASES, HEAD, RUBRIC, blind_page, screenshots
 from model_hosts import validate_model
-from trial import ARMS
+from trial import ARM_GUIDES, ARMS, PAPER_SUITES, SCORER, SUITE
 
 DIMENSIONS = ("层次", "排版", "留白", "配色", "一致性")
 FIELDS = ("id", "case", "图版", *DIMENSIONS, "依据")
@@ -42,13 +42,110 @@ def _read(path, fields):
 
 
 def _scores(out):
-    fields = ("id", "case", "model", "repeat", "arm", "status", "narrow", "wide")
+    fields = ("id", "case", "model", "repeat", "arm", "status", "points", "checks", "narrow", "wide")
     for row in _read(_path(out, "scores.csv"), fields):
         if not re.fullmatch("[1-9][0-9]*", row["repeat"]):
             raise ValueError("轮次无效")
         row["repeat"] = int(row["repeat"])
+        if row["status"] == "rated":
+            checks = json.loads(row["checks"], object_pairs_hook=_distinct)
+            if (not isinstance(checks, dict) or len(checks) != 10
+                    or not all(isinstance(v, bool) for v in checks.values())
+                    or row["points"] != str(sum(checks.values()))):
+                raise ValueError("交互分与逐项检查结果不符")
+        elif row["points"] != ("0" if row["status"] == "invalid" else ""):
+            raise ValueError("交互分与答卷状态不符")
         row["screenshots"] = [row["narrow"], row["wide"]] if row["narrow"] or row["wide"] else []
         yield row
+
+
+def _distinct(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("重复字段")
+    return dict(pairs)
+
+
+def _digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def _read_object(out, name):
+    path = _path(out, name)
+    if not path.is_file():
+        raise ValueError(f"缺少 {name}，请使用原始批次目录")
+    data = json.loads(path.read_bytes(), object_pairs_hook=_distinct)
+    if not isinstance(data, dict):
+        raise ValueError(f"{name} 格式无效")
+    return data
+
+
+def _check_frozen(plan):
+    # Legacy manifests bound only the assignments and images. Rebuild the
+    # full plan from frozen digests without reading papers or answers.
+    from bench import build_plan
+
+    config = plan["config"]
+    try:
+        count = len(config["tasks"]) * len(config["models"]) * len(ARMS)
+        if type(config["repeats"]) is not int or count * config["repeats"] != len(plan["trials"]):
+            raise ValueError("旧批次计划卷数不符")
+        frozen = build_plan(config, plan["seed"], suite=plan["suite"], recheck=True)
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise ValueError("旧批次计划不完整或配置无效") from error
+    if frozen != plan:
+        raise ValueError("旧批次计划或题面与冻结版本不符")
+
+
+def _source_plan(batch, rows):
+    plan = _read_object(batch, "plan.json")
+    suite = plan.get("suite")
+    if suite not in ("D2", *PAPER_SUITES, "D2-recheck", "D3-recheck"):
+        raise ValueError("原始批次计划版本无效")
+    config = plan.get("config")
+    if not isinstance(config, dict) or _digest(config) != plan.get("config_sha256"):
+        raise ValueError("原始批次计划配置已变化")
+    trials = plan.get("trials")
+    expected = {row["id"]: row for row in rows}
+    if not isinstance(trials, list) or len(trials) != len(rows):
+        raise ValueError("原始批次计划卷数与评分表不符")
+    if "scorer" not in plan and suite in ("D2", "D3"):
+        _check_frozen(plan)
+    elif plan.get("scorer") != SCORER or suite == "D2":
+        raise ValueError("原始批次计划评分器版本不符，请使用原版本")
+    for trial in trials:
+        if not isinstance(trial, dict) or not isinstance(trial.get("id"), str):
+            raise ValueError("原始批次计划编号无效")
+        row = expected.pop(trial["id"], None)
+        if (row is None or type(trial.get("repeat")) is not int
+                or any(trial.get(k) != row[k] for k in ("model", "case", "repeat", "arm"))):
+            raise ValueError("原始批次计划与评分表分组不符")
+        prompt = trial.get("sha256")
+        if not isinstance(prompt, str) or not re.fullmatch("[0-9a-f]{64}", prompt):
+            raise ValueError("原始批次计划缺少有效题面摘要")
+    return plan
+
+
+def _manifest(out, plan, records):
+    suite = plan["suite"]
+    recheck = suite.endswith("-recheck")
+    summary = _read_object(out, "summary.json")
+    if (summary.get("paper_suite", summary.get("suite")) != suite.removesuffix("-recheck")
+            or summary.get("suite") != (SUITE if recheck else suite)
+            or summary.get("recheck", False) is not recheck
+            or summary.get("scorer") != plan.get("scorer")):
+        raise ValueError("原始批次计划与汇总的版本不符")
+    # Bind every column, including scores and costs. CSV row order is immaterial.
+    scores = sorted(_read(_path(out, "scores.csv"), ("id",)), key=lambda row: row["id"])
+    return dict(suite=suite, scorer=plan.get("scorer"), plan_sha256=_digest(plan),
+                summary_sha256=_digest(summary), scores_sha256=_digest(scores), records=records)
+
+
+def _editions(evidence, eligible):
+    # Human sheets carry opaque, source-specific editions. Model dispatch
+    # independently checks the PNG bytes against the image-only revision.
+    source = evidence["plan_sha256"], evidence["summary_sha256"], evidence["scores_sha256"]
+    return {key: (case, "img-" + _digest([*source, evidence["records"][key]])[:20])
+            for key, (case, _) in eligible.items()}
 
 
 def _images(key):
@@ -103,18 +200,20 @@ def check_rerender(out: Path) -> None:
 
 def prepare(out: Path, rows: list[dict]) -> None:
     """Refresh an empty template on resume. Never attach existing marks to new images."""
-    evidence, eligible, _ = _snapshot(out, rows)
+    plan = _source_plan(out, rows)
+    records, eligible, _ = _snapshot(out, rows)
+    evidence = _manifest(out, plan, records)
     sheet = _path(out, "visual.csv")
     manifest = _path(out, "visual-evidence.json")
     if sheet.exists():
-        if manifest.exists() and json.loads(manifest.read_bytes()) == evidence:
+        if manifest.exists() and _read_object(out, "visual-evidence.json") == evidence:
             return
         if _has_marks(sheet):
             print("视觉评审证据已变化，保留旧评分。请备份移走 visual.csv 和 visual-evidence.json，"
                   "重新执行 score 后再盲评。", file=sys.stderr)
             return
     with sheet.open("w", encoding="utf-8", newline="") as file:
-        _template(file, eligible)
+        _template(file, _editions(evidence, eligible))
     manifest.write_text(json.dumps(evidence, sort_keys=True) + "\n", encoding="utf-8")
 
 
@@ -125,20 +224,31 @@ def _template(file, eligible):
         writer.writerow([key, *eligible[key]] + [""] * (len(FIELDS) - 3))
 
 
-def _verified(out, rows=None):
-    evidence, eligible, groups = _snapshot(out, _scores(out) if rows is None else rows)
-    if json.loads(_path(out, "visual-evidence.json").read_bytes()) != evidence:
-        raise ValueError("截图或分组已变化，请重新盲评")
+def _verified(out, rows=None, *, plan=None):
+    if rows is None:
+        rows = list(_scores(out))
+    if plan is None:
+        plan = _source_plan(out, rows)
+    records, eligible, groups = _snapshot(out, rows)
+    evidence = _manifest(out, plan, records)
+    previous = _read_object(out, "visual-evidence.json")
+    if "scorer" not in plan:
+        if previous != records:
+            raise ValueError("旧批次截图或分组已变化，请重新盲评")
+        print("旧图版未绑定试卷版本。已核对冻结计划、题面与截图，请使用本版新导出的人工评分表。", file=sys.stderr)
+    elif previous != evidence:
+        raise ValueError("批次计划、交互分汇总、截图或分组已变化，请重新盲评")
     return evidence, eligible, groups
 
 
 def pack(out: Path) -> None:
     """Bundle only the intended reports and their PNGs. Never include answers or existing reviews."""
-    _, eligible, _ = _verified(out)
+    rows = list(_scores(out))
+    evidence, eligible, _ = _verified(out, rows)
     if not eligible:
         raise ValueError("没有可供评审的双视口截图")
     blank = io.StringIO(newline="")
-    _template(blank, eligible)
+    _template(blank, _editions(evidence, eligible))
     gallery = blind_page([{"id": key, "case": fields[0], "screenshots": _images(key)}
                           for key, fields in eligible.items()])
     files = {"blind": (), "results": ("report.html", "scores.csv", "summary.json")}
@@ -211,11 +321,16 @@ def _table(stats):
 
 def reveal(out: Path) -> dict:
     """Produce a separate report. Ignore all automatic point values."""
-    _, eligible, models = _verified(out)
-    ratings = _ratings(out, eligible)
-    result = {"models": {}}
+    rows = list(_scores(out))
+    evidence, eligible, models = _verified(out, rows)
+    ratings = _ratings(out, _editions(evidence, eligible))
+    result = {"models": {}, "source_suite": evidence["suite"], "scorer": evidence["scorer"]}
     page = [HEAD, "<main><h1>视觉盲评</h1>", f"<p>{escape(RUBRIC)}</p>",
             "<p>各维度均分满分 2 分。仅汇总同型号、同题、同轮三份均有评分的组合，单独展示视觉分。</p>"]
+    suite = evidence["suite"].removesuffix("-recheck")
+    result["paper_suite"] = suite
+    edition = evidence["scorer"] or "旧图版未绑定试卷版本，已核对冻结计划"
+    page.append(f'<p>{evidence["suite"]} · {edition} · {ARM_GUIDES.get(suite, ARM_GUIDES[SUITE])}</p>')
     for model, groups in sorted(models.items()):
         stats = _summary(groups, ratings)
         result["models"][model] = stats

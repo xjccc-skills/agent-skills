@@ -1,13 +1,27 @@
 import contextlib
 import csv
+import hashlib
 import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 from compare_report import write_report
-from visual_review import FIELDS, prepare, reveal
+from trial import SCORER
+from visual_review import FIELDS, pack, prepare, reveal
+
+
+def fixture_plan(rows, suite="D3", config=None):
+    config = config or {"host": "demo"}
+    trials = []
+    for row in reversed(rows):
+        assignment = {k: row[k] for k in ("id", "model", "case", "repeat", "arm")}
+        prompt = f"{suite}-{row['case']}-{row['arm']}".encode()
+        trials.append(dict(assignment, sha256=hashlib.sha256(prompt).hexdigest()))
+    return dict(suite=suite, scorer=SCORER, trials=trials, config=config,
+                config_sha256=hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest())
 
 
 class VisualReview(unittest.TestCase):
@@ -31,10 +45,12 @@ class VisualReview(unittest.TestCase):
                     shots.append(shot)
             self.rows.append(dict(id=key, model=model, arm=arm, case="album", repeat=repeat,
                                   status=status, points=None if status == "missing" else 0,
-                                  tokens=None, seconds=None, checks={}, reason="", screenshots=shots))
+                                  tokens=None, seconds=None, checks=dict.fromkeys(map(str, range(10)), False),
+                                  reason="", screenshots=shots))
 
-    def generate(self):
-        write_report(self.out, self.rows)
+    def generate(self, suite="D3"):
+        (self.out / "plan.json").write_text(json.dumps(fixture_plan(self.rows, suite)))
+        write_report(self.out, self.rows, paper_suite=suite)
         prepare(self.out, self.rows)
         with self.sheet.open(encoding="utf-8", newline="") as file:
             header, *rows = csv.reader(file)
@@ -121,6 +137,48 @@ class VisualReview(unittest.TestCase):
             reveal(self.out)
         shot.unlink()
         with self.assertRaisesRegex(ValueError, "缺少截图"):
+            reveal(self.out)
+
+    def test_same_images_and_ids_from_another_suite_require_new_ratings(self):
+        old = self.generate()
+        for suite in ("D4", "D4-lite"):
+            fresh = self.generate(suite)
+            self.assertNotEqual(old[0][2], fresh[0][2])
+            pack(self.out)
+            with ZipFile(self.out / "blind.zip") as blind:
+                self.assertEqual(blind.read("visual.csv"), self.sheet.read_bytes())
+                self.assertNotIn(suite.encode(), blind.read("visual.csv"))
+            old[0][3:] = ["2"] * 5 + ["旧套卷"]
+            self.save(old)
+            with self.assertRaisesRegex(ValueError, "图版"):
+                reveal(self.out)
+            self.save(fresh)
+            old = fresh
+
+    def test_missing_or_changed_batch_metadata_stops_pack_and_reveal(self):
+        self.generate("D4-lite")
+        for name in ("plan.json", "summary.json", "visual-evidence.json"):
+            path = self.out / name
+            saved = path.read_bytes()
+            for changed in (None, dict(json.loads(saved), scorer="different"), dict(json.loads(saved), other=1)):
+                if changed is None:
+                    path.unlink()
+                else:
+                    path.write_text(json.dumps(changed))
+                for operation in (pack, reveal):
+                    with self.subTest(name=name, operation=operation), self.assertRaises(ValueError):
+                        operation(self.out)
+                path.write_bytes(saved)
+        self.assertFalse((self.out / "visual-report.html").exists())
+        self.assertFalse((self.out / "blind.zip").exists())
+
+    def test_same_images_after_a_rescore_do_not_accept_an_old_offline_sheet(self):
+        old = self.generate()
+        self.rows[0].update(points=9, checks={str(i): i < 9 for i in range(10)})
+        self.generate()
+        old[0][3:] = ["2"] * 5 + ["原表"]
+        self.save(old)
+        with self.assertRaisesRegex(ValueError, "图版"):
             reveal(self.out)
 
     def test_score_assignment_and_paths_are_checked(self):

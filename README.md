@@ -64,7 +64,10 @@ The [development guide](development-team/) covers individual development skills.
 ## Repository maintenance
 
 The [design trials](evals/design-system/README.md) compare three sets of
-guidance on five web tasks including form editing. Run a local model
+guidance on five web tasks including form editing. Choose [D4 or D4-lite](evals/design-system/D4.md)
+to measure the general design guidance and task-specific excerpts separately.
+D4-lite shortens the two shared role guides. D3 remains the default.
+Run a local model
 batch for paired scores and browser screenshots. Use the offline demo to
 test the workflow, then score visual quality independently on anonymized images.
 Use [judge.py](evals/design-system/judge.py) to get a separate visual

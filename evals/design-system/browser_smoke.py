@@ -19,7 +19,7 @@ class BrowserSmoke(unittest.TestCase):
     def test_demo(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "demo"
-            self.assertEqual(bench.main(["demo", "--out", str(out)]), 0)
+            self.assertEqual(bench.main(["demo", "--out", str(out), "--suite", "D4-lite"]), 0)
             with (out / "scores.csv").open(encoding="utf-8") as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual(len(rows), 15)
@@ -44,11 +44,15 @@ class BrowserSmoke(unittest.TestCase):
             self.assertEqual(bench.main(["visual", str(out)]), 0)
             visual = json.loads((out / "visual-summary.json").read_bytes())
             self.assertEqual(visual["models"][bench.DEMO]["paired"], 5)
+            self.assertEqual(visual["source_suite"], "D4-lite")
             vote = dict(scores=[1, 2, 0, 1, 2], narrow="窄屏标题清晰", wide="宽屏层级可辨")
             with patch("vision_hosts.catalog", return_value=("demo", {"reviewer": "a" * 64})), \
                     patch("vision_hosts.request", return_value=(json.dumps(vote), {}, "ok")) as request:
                 self.assertEqual(judge.main(["run", str(out), "--all"]), 0)
                 self.assertEqual(request.call_count, 15)
+            ratings = json.loads((out / "judges/judge-summary.json").read_bytes())
+            self.assertEqual(ratings["config"]["source_suite"], "D4-lite")
+            self.assertEqual(ratings["overall"]["paired"], 5)
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome", chromium_sandbox=True)
                 page = browser.new_page(offline=True)

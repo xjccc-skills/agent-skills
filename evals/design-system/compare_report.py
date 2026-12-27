@@ -1,13 +1,15 @@
 """Render paired automatic scores and local screenshots without loading submissions."""
 import csv
+from collections import Counter
 from html import escape
 from itertools import groupby
 import json
 from operator import itemgetter
 from pathlib import Path
 import re
+from statistics import fmean
 
-from trial import ARMS, SUITE
+from trial import ABLATIONS, ARM_GUIDES, ARMS, SCORER, SUITE
 
 
 RUBRIC = (
@@ -24,6 +26,8 @@ SHEET_INSTRUCTIONS = (
 CASES = {"album": "相册选页", "inbox": "旅行收件箱", "tasks": "待办浮窗", "stock": "仓库盘点",
          "itinerary": "行程编辑"}
 STATUS = {"rated": "有效", "invalid": "无效", "missing": "缺测"}
+DISPATCH = {"unissued": "未签发", "pending": "已签发无回执", "error": "请求失败", "answered": "收到答卷",
+            "unknown": "签发情况未知"}
 VIEWPORTS = {"narrow": "窄屏", "wide": "宽屏"}
 
 
@@ -58,7 +62,74 @@ def _paired(group):
     return all(row["points"] is not None for row in group.values())
 
 
-def _summarize(groups):
+def comparisons(suite):
+    return ("C-B", "A-B", "C-A") if suite in ABLATIONS else ("C-B",)
+
+
+def pair_stats(deltas):
+    """Summarize one difference per eligible model, case and round."""
+    count = len(deltas)
+    return dict(paired=count, delta=fmean(deltas) if count else None,
+                wins=sum(d > 0 for d in deltas) if count else None,
+                ties=deltas.count(0) if count else None,
+                losses=sum(d < 0 for d in deltas) if count else None)
+
+
+def _page_quality(groups, left, right):
+    # Invalid answers have a delivery score of zero but no observable page.
+    return pair_stats([g[left]["points"] - g[right]["points"] for g in groups.values()
+                       if g[left]["status"] == g[right]["status"] == "rated"])
+
+
+def _dispatch(row):
+    # A missing historical record need not mean that the request was sent.
+    state = row.get("dispatch", "unknown" if row["status"] == "missing" else "answered")
+    if state not in DISPATCH:
+        raise ValueError("无法识别签发状态")
+    return state
+
+
+def _delivery(rows):
+    dispatch = Counter(_dispatch(r) for r in rows)
+    rated = [r["points"] for r in rows if r["status"] == "rated"]
+    issued = [r for r in rows if _dispatch(r) in ("pending", "error", "answered")]
+    timed_errors = [r["seconds"] for r in issued if _dispatch(r) == "error" and r["seconds"] is not None]
+    cost = dict(issued=len(issued), timed_errors=len(timed_errors),
+                error_seconds=sum(timed_errors) if timed_errors else None)
+    # A failed, invalid or interrupted request may still consume time and tokens.
+    for field in ("tokens", "seconds"):
+        values = [r[field] for r in issued if r[field] is not None]
+        complete = bool(issued) and len(values) == len(issued) and not dispatch["unknown"]
+        total = sum(values) if values else None
+        cost[field] = dict(known=len(values), known_total=total, complete=complete,
+                           per_rated=total / len(rated) if complete and rated else None)
+    return dict(dispatch={key: dispatch[key] for key in DISPATCH}, cost=cost,
+                delivery_rate=len(rated) / len(rows) if rows else None,
+                rated_mean=fmean(rated) if rated else None)
+
+
+def _contrast(groups, left, right):
+    """Keep the primary complete-triple estimate and show sensitivity to missing arms."""
+    complete, available = [], []
+    lower = upper = 0
+    for group in groups.values():
+        x, y = group[left]["points"], group[right]["points"]
+        if x is not None and y is not None:
+            available.append(x - y)
+            if _paired(group):
+                complete.append(x - y)
+        lower += (0 if x is None else x) - (10 if y is None else y)
+        upper += (10 if x is None else x) - (0 if y is None else y)
+    return {
+        "complete_delta": sum(complete) / len(complete) if complete else None,
+        "available": len(available),
+        "excluded_by_third": len(available) - len(complete),
+        "available_delta": sum(available) / len(available) if available else None,
+        "planned_bounds": [lower / len(groups), upper / len(groups)] if groups else None,
+    }
+
+
+def _summarize(groups, suite=SUITE):
     paired = [group for group in groups.values() if _paired(group)]
     # A usage metric is comparable only if all three arms have it for every included task.
     complete = {
@@ -67,10 +138,12 @@ def _summarize(groups):
     }
     arms = {}
     for arm in ARMS:
-        statuses = [group[arm]["status"] for group in groups.values()]
+        rows = [group[arm] for group in groups.values()]
+        statuses = [row["status"] for row in rows]
         points = sum(group[arm]["points"] for group in paired) if paired else None
         diffs = [group[arm]["points"] - group["B"]["points"] for group in paired if arm != "B"]
         arms[arm] = {
+            **_delivery(rows),
             **{status: statuses.count(status) for status in STATUS},
             "points": points,
             "perfect": sum(group[arm]["points"] == 10 for group in paired) if paired else None,
@@ -83,7 +156,9 @@ def _summarize(groups):
             **{field: sum(group[arm][field] for group in paired) if known else None
                for field, known in complete.items()},
         }
-    return {"planned": len(groups), "paired": len(paired), "arms": arms}
+    contrasts = {pair: _contrast(groups, *pair.split("-")) for pair in comparisons(suite)}
+    quality = {pair: _page_quality(groups, *pair.split("-")) for pair in comparisons(suite)}
+    return dict(planned=len(groups), paired=len(paired), arms=arms, contrasts=contrasts, page_quality=quality)
 
 
 def _csv_value(value):
@@ -96,7 +171,7 @@ def _write_csv(path, models):
     fields = ("id", "model", "case", "repeat", "arm", "status", "points", "tokens", "seconds", "reason")
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow([*fields, "paired", "checks", *VIEWPORTS, "diagnostics"])
+        writer.writerow([*fields, "paired", "checks", *VIEWPORTS, "diagnostics", "dispatch"])
         for groups in models.values():
             for group in groups.values():
                 for row in group.values():
@@ -105,7 +180,7 @@ def _write_csv(path, models):
                         *(_csv_value(row[name]) for name in fields),
                         _paired(group), json.dumps(row["checks"], ensure_ascii=False),
                         *(shot if shot in row["screenshots"] else "" for shot in shots),
-                        json.dumps(row.get("diagnostics", []), ensure_ascii=False),
+                        json.dumps(row.get("diagnostics", []), ensure_ascii=False), _dispatch(row),
                     ])
 
 
@@ -113,23 +188,64 @@ def _number(value, spec="d"):
     return "—" if value is None else format(value, spec)
 
 
-def _table(model, stats, index=None):
-    def record(arm):
-        if arm["wins"] is None:
-            return "—"
-        return f'{arm["wins"]} / {arm["ties"]} / {arm["losses"]}'
+def record(stats):
+    if stats["wins"] is None:
+        return "—"
+    return f'{stats["wins"]} / {stats["ties"]} / {stats["losses"]}'
 
-    planned, paired = stats["planned"], stats["paired"]
+
+def pause_notice(reasons):
+    if not reasons:
+        return ""
+    items = "".join(f"<li>{escape(reason)}</li>" for reason in reasons)
+    return f'<aside class="notes"><strong>已暂停派发，以下为阶段结果</strong><ul>{items}</ul></aside>'
+
+
+def _metrics(arms, title, metrics):
     headers = "".join(f'<th scope="col">{arm} 组</th>' for arm in ARMS)
+    table = [f'<table><thead><tr><th scope="col">{title}</th>{headers}</tr></thead><tbody>']
+    for label, metric in metrics.items():
+        cells = "".join(f"<td>{metric(arms[arm])}</td>" for arm in ARMS)
+        table.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
+    return "".join(table) + "</tbody></table>"
+
+
+def _cost_table(arms):
+    metrics = {label: (lambda a, key=key: a["dispatch"][key]) for key, label in DISPATCH.items()
+               if key != "unknown" or any(arm["dispatch"][key] for arm in arms.values())}
+    metrics.update({
+        "已签发": lambda a: a["cost"]["issued"],
+        "失败计时份数": lambda a: a["cost"]["timed_errors"],
+        "已知失败秒数": lambda a: _number(a["cost"]["error_seconds"], ",.2f"),
+    })
+    for field, label, spec in (("tokens", "Token", ","), ("seconds", "秒数", ",.2f")):
+        metrics[f"{label}已知份数"] = lambda a, k=field: a["cost"][k]["known"]
+        metrics[f"已知{label}合计"] = lambda a, k=field, s=spec: _number(a["cost"][k]["known_total"], s)
+        metrics[f"每份可评{label}"] = lambda a, k=field: _number(a["cost"][k]["per_rated"], ",.2f")
+    return _metrics(arms, "派发与成本", metrics)
+
+
+def _table(model, stats, index=None):
+    planned, paired, arms = stats["planned"], stats["paired"], stats["arms"]
     link = "" if index is None else f'　<a href="#samples-{index}">逐题查看 ↓</a>'
-    table = [
-        f'<h2>{escape(model)}</h2><p>完整配对 {paired} / {planned}{link}</p>',
-        f'<table><thead><tr><th scope="col">指标</th>{headers}</tr></thead><tbody>',
-    ]
-    metrics = {
-        "有效 / 计划": lambda a: f'{a["rated"]} / {planned}',
+    table = [f'<h2>{escape(model)}</h2><p>交付完整配对 {paired} / {planned}{link}</p>']
+    table.append(_metrics(arms, "全部计划", {
+        "可评 / 计划": lambda a: f'{a["rated"]} / {planned}',
+        "交付成功率": lambda a: _number(a["delivery_rate"], ".1%"),
         "无效": lambda a: a["invalid"],
         "缺测": lambda a: a["missing"],
+        "可评页均分": lambda a: _number(a["rated_mean"], ".2f"),
+    }))
+    table.append('<h3 class="sub">页面交互 · 仅比较双方可评的同一题轮</h3>')
+    for pair, values in stats["page_quality"].items():
+        if not values["paired"]:
+            table.append(f'<p class="notes">{pair}　双方可评 0 组，无法估计</p>')
+        else:
+            table.append(f'<p><strong>{pair}</strong>　双方可评 {values["paired"]} 组'
+                         f' · 均差 {values["delta"]:+.2f} · 胜 / 平 / 负 {record(values)}</p>')
+    table.append('<details><summary>派发与每份可评页面成本</summary>' + _cost_table(arms) + '</details>')
+    table.append('<details><summary>交付分 · 无效卷计零</summary>')
+    table.append(_metrics(arms, "完整三卷", {
         "总分": lambda a: _number(a["points"]),
         "均分 / 10": lambda a: _number(a["mean_points"], ".2f"),
         "满分卷": lambda a: _number(a["perfect"]),
@@ -138,11 +254,15 @@ def _table(model, stats, index=None):
         "胜 / 平 / 负（对 B）": record,
         "总耗时（秒）": lambda a: _number(a["seconds"], ",.2f"),
         "总 tokens": lambda a: _number(a["tokens"], ","),
-    }
-    for label, metric in metrics.items():
-        cells = "".join(f"<td>{metric(stats['arms'][arm])}</td>" for arm in ARMS)
-        table.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
-    return "".join(table) + "</tbody></table>"
+    }))
+    for pair, values in stats["contrasts"].items():
+        delta = _number(values["complete_delta"], "+.2f")
+        available = _number(values["available_delta"], "+.2f")
+        limits = values["planned_bounds"]
+        bounds = f"[{limits[0]:+.2f}, {limits[1]:+.2f}]" if limits else "—"
+        table.append(f'<p><strong>{pair}</strong>　完整三卷 {delta}（{paired} 组）'
+                     f' · 可用两卷 {available}（{values["available"]} 组） · 全计划范围 {bounds}</p>')
+    return "".join(table) + "</details>"
 
 
 def screenshots(row):
@@ -173,7 +293,7 @@ def _sample(row):
     score = _number(row["points"])
     info = [
         f'<h3>{arm} 组 · {STATUS[status]}　{score} / 10</h3><code>{row["id"]}</code>',
-        f'<p>{_number(row["seconds"], ".2f")} 秒　{_number(row["tokens"], ",")} tokens</p>',
+        f'<p>{DISPATCH[_dispatch(row)]} · {_number(row["seconds"], ".2f")} 秒　{_number(row["tokens"], ",")} tokens</p>',
     ]
     if row["reason"]:
         info.append(f'<p>{escape(row["reason"])}</p>')
@@ -190,7 +310,7 @@ def _details(model, groups, index):
     sections = [f'<h2 id="samples-{index}">{escape(model)} · 逐题对照</h2>']
     for (case, repeat), group in groups.items():
         scores = "　".join(f'{arm} {_number(row["points"])}' for arm, row in group.items())
-        outcome = "已配对" if _paired(group) else "缺测，整轮该题排除"
+        outcome = "交付已配对" if _paired(group) else "缺测，未纳入完整三卷"
         samples = "".join(_sample(row) for row in group.values())
         sections.append(
             f'<details><summary>{CASES[case]} · 第 {repeat:d} 轮　{outcome}<span>{scores}</span></summary>'
@@ -220,6 +340,7 @@ summary span{float:right}.samples{grid-template-columns:repeat(3,minmax(0,1fr));
 article{display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
 img{display:block;max-width:100%;max-height:26rem;margin:.5rem auto 0;border:1px solid #d7dcd7}
 .notes{padding:.6rem;background:#fff3dd;color:#744306;border-radius:.4rem}
+section details>p{padding:0 .6rem}.sub{margin-top:1rem;font-size:1rem}
 code,article span{color:#55605e}ul{margin:0;padding-left:1.3rem}
 @media(max-width:46rem){
 body{padding:1rem}h1{font-size:1.6rem}.samples{grid-template-columns:1fr}summary span{float:none;display:block}
@@ -229,33 +350,39 @@ table{font-size:.875rem}section,.samples,summary,article{padding:.65rem}th,td{pa
 """
 
 INTRO = """<header><h1>{title}</h1>
-<p>A 组只看公共题面。B 组另有前端实现和界面审查指南。C 组在 B 组基础上增加设计系统指南。</p>
+<p>评分器 {scorer} · {arms}</p>
 <p>每卷 10 项可测要求，每项 1 分。视觉评分单独汇总。复核线索帮助定位首个失败步骤，后续失分可能来自同一处问题。</p>
-<p>有效、无效和缺测覆盖全部计划。其余指标只比较同模型、同题、同轮的完整三卷。
-无效卷计 0 分，任一卷缺测则三卷均排除。任一纳入卷用量不全时，三组该项总计均留空。— 表示数据不足或不适用。</p>
+<p>交付成功率按可评份数除以计划份数计算。页面均分仅含可评页，组间均差按同模型、同题、同轮双方可评的页面计算，保留真实零分。</p>
+<details><summary>交付分与成本怎么算</summary>
+<p>交付分将无效卷记为 0 分。完整三卷排除任一缺测的组合，任一纳入卷用量不全则三组该项合计均留空。
+可用两卷只要求两组都有分。全计划范围把缺测分分别按最不利和最有利的 0 或 10 分计算，不代表置信区间。</p>
+<p>单页成本为本组所有已签发请求的用量之和除以可评份数，包含无效和失败请求。已知份数不足、签发情况未知或无可评页时不估算。
+请求秒数为逐卷耗时之和，并行运行时可能超过实际等待时间。— 表示数据不足或不适用。</p></details>
 <a href="scores.csv">逐卷分数 CSV</a>　<a href="summary.json">汇总 JSON</a></header>
 """
 
 
-def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE) -> None:
+def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE, recheck=False, paused=()) -> None:
     """Write an offline report from the full trial plan, including explicit missing rows."""
     models = _group(rows)
-    stats = {model: _summarize(groups) for model, groups in models.items()}
+    suite = SUITE if recheck else paper_suite
+    stats = {model: _summarize(groups, suite) for model, groups in models.items()}
     tables = "".join(f"<section>{_table(model, stats[model], i)}</section>" for i, model in enumerate(models))
     samples = "".join(_details(model, groups, i) for i, (model, groups) in enumerate(models.items()))
     combined = {(model, case, repeat): group for model, groups in models.items()
                 for (case, repeat), group in groups.items()}
-    overall = _summarize(combined)
-    by_case = {case: _summarize({k: g for k, g in combined.items() if k[1] == case})
+    overall = _summarize(combined, suite)
+    by_case = {case: _summarize({k: g for k, g in combined.items() if k[1] == case}, suite)
                for case in sorted({k[1] for k in combined})}
     case_tables = "".join(f"<section>{_table(CASES[k], v)}</section>" for k, v in by_case.items())
-    title = (f"{SUITE} 设计盲测 · 自动评分" if paper_suite == SUITE else
-             f"{escape(paper_suite)} 原答 · 按 {SUITE} 规则复查交互")
-    page = (HEAD + INTRO.format(title=title) + '<main><div class="tables"><section>' + _table("全部配对", overall)
+    title = (f"{escape(paper_suite)} 原答 · 离线复查交互" if recheck else f"{suite} 设计盲测 · 自动评分")
+    page = (HEAD + INTRO.format(title=title, arms=ARM_GUIDES[suite], scorer=SCORER) + pause_notice(paused)
+            + '<main><div class="tables"><section>' + _table("全部配对", overall)
             + '</section></div><details><summary>按题汇总</summary>'
             + f'<div class="tables">{case_tables}</div></details><h2>按模型查看</h2>'
             + f'<div class="tables">{tables}</div>{samples}</main></body></html>\n')
-    summary = json.dumps({"suite": SUITE, "paper_suite": paper_suite,
+    summary = json.dumps({"suite": suite, "paper_suite": paper_suite, "recheck": recheck,
+                          "scorer": SCORER, "paused": list(paused),
                           "overall": overall, "cases": by_case, "models": stats},
                          ensure_ascii=False, indent=2, allow_nan=False)
     out.mkdir(exist_ok=True, parents=True)

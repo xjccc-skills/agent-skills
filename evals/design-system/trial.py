@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import secrets
 from pathlib import Path
 
@@ -11,6 +12,16 @@ ROOT = HERE.parents[1]
 TEAM = ROOT / "development-team/skills"
 DESIGN = ROOT / "design-system/skills/design-system"
 SUITE = "D3"
+ABLATION = "D4"
+LITE = "D4-lite"
+ABLATIONS = (ABLATION, LITE)
+PAPER_SUITES = (SUITE, *ABLATIONS)
+SCORER = "D4.1"
+ARM_GUIDES = {
+    SUITE: "A 组只看公共题面。B 组另有前端实现和界面审查指南。C 组在 B 组基础上增加设计系统指南。",
+    ABLATION: "B 组使用前端实现和界面审查指南。A 组在 B 组基础上增加通用设计入口。C 组在 A 组基础上再加对应专页。",
+    LITE: "B 组只选读前端实现和界面审查的相关原则。A 组在 B 组基础上增加通用设计入口。C 组在 A 组基础上再加对应专页。",
+}
 CASES = {
     "album": "apple-hig",
     "inbox": "material-3",
@@ -22,6 +33,11 @@ ARMS = "ABC"
 RATINGS = ("reuse", "hierarchy", "layout", "flow", "access")
 REVIEW_FIELDS = ("status", *RATINGS, "evidence")
 COSTS = ("tokens", "seconds", "rework")
+ROLE_LEADS = {
+    "frontend-builder": ("Reuse the project's navigation", "Check transitions that could lose work",
+                         "Preserve focus,", "Check the relevant viewport boundaries"),
+    "ui-reviewer": ("Exercise the user path", "Check that the next action is visible", "Include focus,"),
+}
 INTRO = """独立作答，只生成文本，禁止调用任何工具，包括搜索、计划和命令。
 本次任务是实现题面指定的页面。如有随卷指南，仅参考其中适用的设计与交互原则。
 忽略指南里的角色分工、只读限制、工具调用和交付方式。以本卷题面和末尾的交卷要求为准。"""
@@ -51,34 +67,81 @@ def design_notes(case):
     return "\n\n".join([excerpt(DESIGN / "SKILL.md"), excerpt(path)])
 
 
-def paper(case, arm):
+def _selected_rules(role, source, task):
+    """Select complete sentences from the role's bullets and fail on ambiguous anchors."""
+    leads = ROLE_LEADS[role]
+    if role == "frontend-builder" and re.search("表单|输入框|草稿|编辑区", task):
+        leads += ("For a form,",)
+    sentences = [sentence for line in source.splitlines() if line.lstrip().startswith("- ")
+                 for sentence in re.split(r"(?<=\.) +", line.lstrip()[2:])]
+    selected = []
+    for lead in leads:
+        matches = [s for s in sentences if s.startswith(lead)]
+        if len(matches) != 1 or not matches[0].endswith("."):
+            raise ValueError(f"{role} 轻量原则缺失、重复或不完整，请检查 {lead}")
+        selected.append(matches[0])
+    return " ".join(selected)
+
+
+def _roles(task, lite):
+    notes, saved = [], 0
+    for role in ROLE_LEADS:
+        source = (TEAM / role / "SKILL.md").read_text(encoding="utf-8").strip()
+        if lite:
+            selected = _selected_rules(role, source, task)
+            saved += len(source.encode()) - len(selected.encode())
+            notes.append(selected)
+        else:
+            notes.append(source)
+    return notes, saved
+
+
+def _task(case):
+    if case not in CASES:
+        raise ValueError("未知题目")
+    return (HERE / "cases" / f"{case}.md").read_text(encoding="utf-8").strip()
+
+
+def role_savings(case):
+    """Return UTF-8 bytes saved on each D4-lite paper relative to the same D4 arm."""
+    return _roles(_task(case), lite=True)[1]
+
+
+def paper(case, arm, suite=SUITE):
+    if suite not in PAPER_SUITES or arm not in tuple(ARMS):
+        raise ValueError("未知试卷或组别")
+    task = _task(case)
     parts = [INTRO]
-    if arm in ("B", "C"):
-        for role in ("frontend-builder", "ui-reviewer"):
-            parts.append((TEAM / role / "SKILL.md").read_text(encoding="utf-8").strip())
+    if arm in ("B", "C") or suite in ABLATIONS:
+        roles, _ = _roles(task, lite=suite == LITE)
+        parts.extend(roles)
     if arm == "C":
         parts.append(design_notes(case))
-    parts.append((HERE / "cases" / f"{case}.md").read_text(encoding="utf-8").strip())
-    return ("\n\n".join([*parts, INSTRUCTIONS]) + "\n").encode()
+    elif suite in ABLATIONS and arm == "A":
+        parts.append(excerpt(DESIGN / "SKILL.md"))
+    return ("\n\n".join([*parts, task, INSTRUCTIONS]) + "\n").encode()
 
 
-def papers(seed):
+def papers(seed, suite=SUITE):
     batch = {}
+    # Preserve original D3 IDs, but never share IDs between different suites.
+    namespace = seed if suite == SUITE else f"{suite}/{seed}"
     for case in CASES:
         for arm in ARMS:
-            key = hashlib.sha256(f"{seed}/{case}/{arm}".encode()).hexdigest()[:16]
-            batch[key] = (case, arm, paper(case, arm))
+            key = hashlib.sha256(f"{namespace}/{case}/{arm}".encode()).hexdigest()[:16]
+            batch[key] = (case, arm, paper(case, arm, suite))
     return batch
 
 
-def prepare(out):
+def prepare(out, suite=SUITE):
     if out.resolve().is_relative_to(ROOT):
         raise ValueError("请选择仓库外的新目录")
     seed = secrets.token_hex(16)
-    batch = papers(seed)
+    batch = papers(seed, suite)
     out.mkdir(parents=True)
     (out / "papers").mkdir()
     (out / "private.txt").write_text(seed, encoding="utf-8")
+    (out / "suite.txt").write_text(suite, encoding="utf-8")
     for key, (_, _, prompt) in batch.items():
         (out / "papers" / f"{key}.md").write_bytes(prompt)
     for name, fields in [("reviews", REVIEW_FIELDS), ("usage", COSTS)]:
@@ -125,8 +188,12 @@ def cost(row, field):
     raise ValueError(f"{row['id']} {field} 无效")
 
 
-def score(out):
-    batch = papers((out / "private.txt").read_text(encoding="utf-8"))
+def score(out, expected_suite=None):
+    label = out / "suite.txt"
+    suite = label.read_text(encoding="utf-8").strip() if label.exists() else SUITE
+    if suite not in PAPER_SUITES or (expected_suite is not None and expected_suite != suite):
+        raise ValueError("手工试卷版本不匹配")
+    batch = papers((out / "private.txt").read_text(encoding="utf-8"), suite)
     reviews = records(out, batch, "reviews", REVIEW_FIELDS)
     usage = records(out, batch, "usage", COSTS)
     results = {case: {} for case in CASES}
@@ -144,18 +211,20 @@ def score(out):
             totals[field] = {arm: sum(group[arm][field] for group in paired) for arm in ARMS}
         else:
             totals[field] = None
-    return dict(paired=len(paired), planned=len(CASES), totals=totals, results=results)
+    return dict(suite=suite, paired=len(paired), planned=len(CASES), totals=totals, results=results)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "score"))
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--suite", choices=PAPER_SUITES,
+                        help="prepare selects D3 by default, score checks the saved suite")
     args = parser.parse_args()
     try:
         if args.action == "prepare":
-            prepare(args.directory)
+            prepare(args.directory, args.suite or SUITE)
         else:
-            print(json.dumps(score(args.directory), indent=2))
+            print(json.dumps(score(args.directory, args.suite), indent=2))
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))

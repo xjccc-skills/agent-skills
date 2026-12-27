@@ -32,6 +32,33 @@ class BrowserDiagnostics(unittest.TestCase):
         self.assertFalse(checks["键盘保存仅更新第二站"])
         self.assertFalse(checks["键盘撤销恢复列表和输入"])
 
+    def test_place_limits_reject_mixed_text_and_check_both_endpoints(self):
+        for pattern in (r".{1,8}", r"\p{Script=Han}{0,8}", r"\p{Script=Han}{1,9}",
+                        r"\p{Script=Han}{2,8}", r"\p{Script=Han}{1,7}"):
+            with self.subTest(pattern=pattern):
+                checks, notes = self.changed("itinerary", r"\p{Script=Han}{1,8}", pattern)
+                self.assertFalse(checks["保存过长值保留输入并提示"])
+                self.assertEqual(sum(checks.values()), 9)
+                self.assertTrue(any("集合点" in note for note in notes))
+
+    def test_probe_does_not_conflict_with_unrelated_directions(self):
+        checks, _ = self.changed("itinerary", "滨海步道 ·", "滨海步道 · 过桥左转 ·")
+        self.assertTrue(all(checks.values()), checks)
+
+    def test_live_filter_may_strip_non_han_before_save(self):
+        checks, notes = self.changed(
+            "itinerary", "</script>",
+            "input.oninput = () => { input.value = input.value.replace(/[a-z]/gi, '') };</script>",
+        )
+        self.assertTrue(all(checks.values()), checks)
+        self.assertFalse(notes)
+
+    def test_broken_undo_does_not_cost_an_extra_validation_point(self):
+        checks, notes = self.changed("itinerary", "input.value = previous;", "input.value = '北门';")
+        self.assertFalse(checks["键盘撤销恢复列表和输入"])
+        self.assertTrue(checks["保存过长值保留输入并提示"])
+        self.assertTrue(any("未能补测" in note for note in notes))
+
     def test_broken_space_does_not_turn_into_a_pointer_retry(self):
         checks, notes = self.changed(
             "tasks", "filter.onchange = refresh;",
@@ -94,6 +121,11 @@ class BrowserDiagnostics(unittest.TestCase):
             "filter.onchange = query.oninput = () => setTimeout(update, 200);",
         )
         self.assertTrue(all(checks.values()), checks)
+
+    def test_always_empty_search_prompts_review_without_changing_assigned_points(self):
+        checks, notes = self.changed("stock", "!row.cells[0].textContent.includes(query.value)", "!!query.value")
+        self.assertTrue(all(checks.values()), checks)
+        self.assertTrue(any("封箱胶" in note for note in notes))
 
     def test_unresponsive_query_cannot_earn_clear_or_resize_points(self):
         checks, notes = self.changed("stock", "filter.onchange = query.oninput = update;", "filter.onchange = update;")

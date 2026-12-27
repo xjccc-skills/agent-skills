@@ -50,6 +50,93 @@ class ComparisonReport(unittest.TestCase):
         for field in ("points", "mean_points", "tokens", "seconds", "delta_vs_b", "wins"):
             self.assertIsNone(y["arms"]["A"][field])
 
+    def test_missing_control_can_reverse_the_direction_of_the_available_contrast(self):
+        self.add_triple("x", 1, (5, 6, 7))
+        self.add_triple("x", 2, (None, 9, 5))
+        stats = self.report()["x"]
+        self.assertEqual(stats["arms"]["C"]["delta_vs_b"], 1)
+        self.assertEqual(stats["contrasts"]["C-B"], {
+            "complete_delta": 1, "available": 2, "excluded_by_third": 1,
+            "available_delta": -1.5, "planned_bounds": [-1.5, -1.5],
+        })
+
+    def test_bounds_keep_invalid_zero_and_do_not_impute_missing_observations(self):
+        self.add_triple("x", 1, (3, "invalid", None))
+        self.add_triple("x", 2, (0, None, 6))
+        result = self.report()["x"]["contrasts"]["C-B"]
+        self.assertEqual(result["available"], 0)
+        self.assertIsNone(result["complete_delta"])
+        self.assertIsNone(result["available_delta"])
+        self.assertEqual(result["planned_bounds"], [-2, 8])
+
+    def test_d4_differences_share_a_complete_denominator(self):
+        self.add_triple("x", 1, (6, 4, 9))
+        self.add_triple("x", 2, (9, None, 5))
+        write_report(self.out, self.rows, paper_suite="D4")
+        overall = json.loads((self.out / "summary.json").read_bytes())["overall"]
+        contrasts = overall["contrasts"]
+        self.assertEqual([contrasts[k]["complete_delta"] for k in ("A-B", "C-A", "C-B")], [2, 3, 5])
+        self.assertEqual(contrasts["C-A"]["available_delta"], -0.5)
+
+    def test_invalid_submissions_count_toward_delivery_but_not_page_quality(self):
+        for repeat in range(1, 6):
+            self.add_triple("x", repeat, (0, "invalid", "invalid"))
+        stats = self.report()["x"]
+        self.assertEqual(stats["contrasts"]["C-B"]["available"], 5)
+        self.assertEqual(stats["arms"]["C"]["ties"], 5)
+        self.assertEqual(stats["arms"]["A"]["rated_mean"], 0)
+        self.assertIsNone(stats["arms"]["B"]["rated_mean"])
+        self.assertEqual(stats["page_quality"]["C-B"], {
+            "paired": 0, "delta": None, "wins": None, "ties": None, "losses": None,
+        })
+        self.assertIn("双方可评 0 组，无法估计", (self.out / "report.html").read_text())
+
+    def test_lite_page_comparisons_keep_real_zeroes_and_do_not_require_third_arm(self):
+        self.add_triple("x", 1, (None, 0, 0))
+        self.add_triple("x", 2, (2, "invalid", 7))
+        self.add_triple("y", 1, (1, 4, 0))
+        write_report(self.out, self.rows, paper_suite="D4-lite")
+        data = json.loads((self.out / "summary.json").read_bytes())
+        quality = data["overall"]["page_quality"]
+        self.assertEqual(quality["C-B"], {"paired": 2, "delta": -2, "wins": 0, "ties": 1, "losses": 1})
+        self.assertEqual(quality["A-B"]["delta"], -3)
+        self.assertEqual(quality["C-A"]["delta"], 2)
+        self.assertEqual(data["cases"]["album"]["page_quality"], quality)
+        self.assertEqual(data["models"]["x"]["page_quality"]["C-B"]["ties"], 1)
+
+    def test_dispatch_costs_include_invalid_and_failed_but_skip_unissued(self):
+        for repeat, points in enumerate((5, "invalid", None, None), 1):
+            self.add_triple("x", repeat, (points, None, None))
+        for row, state, tokens, seconds in zip(self.rows[::3], ("answered", "answered", "error", "unissued"),
+                                              (100, 250, None, None), (3, 7, 12, None), strict=True):
+            row.update(dispatch=state, tokens=tokens, seconds=seconds)
+        for row in self.rows[1::3] + self.rows[2::3]:
+            row.update(dispatch="pending", tokens=None, seconds=None)
+        write_report(self.out, self.rows, paused=["<暂停>"])
+        data = json.loads((self.out / "summary.json").read_bytes())
+        self.assertEqual(data["scorer"], "D4.1")
+        self.assertEqual(data["paused"], ["<暂停>"])
+        page = (self.out / "report.html").read_text()
+        self.assertIn("评分器 D4.1", page)
+        self.assertIn("&lt;暂停&gt;", page)
+        self.assertNotIn("暂停", (self.out / "blind.html").read_text())
+        arm = data["overall"]["arms"]["A"]
+        self.assertEqual(arm["delivery_rate"], .25)
+        self.assertEqual(arm["dispatch"]["answered"], 2)
+        self.assertEqual(arm["dispatch"]["unissued"], 1)
+        self.assertEqual(arm["dispatch"]["error"], 1)
+        self.assertEqual(arm["cost"]["issued"], 3)
+        self.assertEqual(arm["cost"]["error_seconds"], 12)
+        self.assertEqual(arm["cost"]["seconds"]["per_rated"], 22)
+        self.assertIsNone(arm["cost"]["tokens"]["per_rated"])
+        self.assertEqual(arm["cost"]["tokens"]["known_total"], 350)
+        self.assertEqual(arm["cost"]["tokens"]["known"], 2)
+        self.assertFalse(arm["cost"]["tokens"]["complete"])
+        self.assertEqual(data["overall"]["arms"]["B"]["dispatch"]["pending"], 4)
+        with (self.out / "scores.csv").open(newline="") as file:
+            self.assertEqual([row["dispatch"] for row in csv.DictReader(file)][::3],
+                             ["answered", "answered", "error", "unissued"])
+
     def test_incomplete_telemetry_suppresses_only_affected_total(self):
         self.add_triple("x", 1, ("invalid", 0, 0))
         self.rows[0]["tokens"] = None

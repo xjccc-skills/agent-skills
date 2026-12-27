@@ -68,6 +68,58 @@ class Batch(unittest.TestCase):
                 self.assertEqual(bench.digest(bench.prompt(case, arm)), snapshot["papers"][case][arm])
             self.assertNotEqual(bench.digest(bench.prompt(case, "C")), snapshot["papers"][case]["C"])
 
+    def test_d4_changes_only_a_and_replays_as_d4(self):
+        from trial import DESIGN, excerpt
+        reference = self.read_reference()
+        entry = (excerpt(DESIGN / "SKILL.md") + "\n\n").encode()
+        for case in bench.CASES:
+            for arm in "ABC":
+                original = bench.prompt(case, arm)
+                self.assertEqual(bench.digest(original), reference["papers"][case][arm])
+                if arm != "A":
+                    self.assertEqual(bench.prompt(case, arm, "D4"), original)
+            new_a = bench.prompt(case, "A", "D4")
+            self.assertEqual(new_a.count(entry), 1)
+            self.assertEqual(new_a.replace(entry, b""), bench.prompt(case, "B"))
+        self.assertEqual(bench.main(self.run_args + ["--suite", "D4", "--tasks", "tasks"]), 0)
+        plan = self.read("plan.json")
+        self.assertEqual(plan["suite"], "D4")
+        material = plan["materials"]["tasks"]
+        self.assertEqual(material["entry_bytes"], len(entry))
+        self.assertEqual(material["guide_bytes"] + len(entry), material["extra_bytes"])
+        self.request.reset_mock()
+        self.assertEqual(bench.main(self.resume_args), 0)
+        self.request.assert_not_called()
+        self.assertEqual(self.read("summary.json")["paper_suite"], "D4")
+        self.assertIn("通用设计入口", (self.out / "report.html").read_text())
+        self.assertNotIn("通用设计入口", (self.out / "blind.html").read_text())
+        self.assertEqual(bench.main(["visual", str(self.out)]), 0)
+        self.assertEqual(self.read("visual-summary.json")["paper_suite"], "D4")
+        self.assertIn("通用设计入口", (self.out / "visual-report.html").read_text())
+        plan["suite"] = "D3"
+        bench.publish(self.out / "plan.json", plan)
+        with self.assertRaisesRegex(ValueError, "已改变"):
+            bench.main(self.resume_args)
+        self.request.assert_not_called()
+
+    def read_reference(self):
+        return json.loads((bench.HERE / "d3-reference.json").read_bytes())
+
+    def test_frozen_d3_recheck_preserves_ids_and_cannot_be_resumed(self):
+        bench.main(["demo", "--tasks", "album", "--out", str(self.out)])
+        plan = self.read("plan.json")
+        del plan["scorer"]
+        plan["sources"] = self.read_reference()["sources"]
+        bench.publish(self.out / "plan.json", plan)
+        target = self.out.parent / "review"
+        self.assertEqual(bench.main(["recheck", str(self.out), "--out", str(target)]), 0)
+        self.assertEqual(json.loads((target / "plan.json").read_bytes())["suite"], "D3-recheck")
+        self.assertTrue(json.loads((target / "summary.json").read_bytes())["recheck"])
+        self.assertEqual((target / "scores.csv").read_bytes(), (self.out / "scores.csv").read_bytes())
+        with self.assertRaisesRegex(ValueError, "原提交"):
+            bench.main([*self.resume_args[:-1], str(target)])
+        self.request.assert_not_called()
+
     def test_all_models_six_orders_anonymous_and_offline_replay(self):
         self.assertEqual(bench.main(self.run_args + ["--repeats", "6", "--tasks", "album", "--jobs", "2"]), 0)
         self.assertEqual(self.request.call_count, 36)
@@ -208,6 +260,7 @@ class Batch(unittest.TestCase):
         # Make a synthetic earlier batch with known papers and receipts, no private data.
         self.assertEqual(bench.main(["demo", "--tasks", "stock", "--out", str(self.out)]), 0)
         plan = self.read("plan.json")
+        del plan["scorer"]
         plan["suite"] = "D2"
         bench.publish(self.out / "plan.json", plan)
         old = {p: p.read_bytes() for p in self.out.rglob("*") if p.is_file()}

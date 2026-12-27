@@ -10,9 +10,11 @@ from unittest.mock import patch
 from zipfile import ZipFile
 import zlib
 
+import bench
 import judge
 from compare_report import write_report
 from page_checks import VIEWPORTS
+from test_visual_review import fixture_plan
 import visual_review
 
 
@@ -41,6 +43,7 @@ class Judging(unittest.TestCase):
         (self.batch / "shots").mkdir()
         self.rows = []
         self.images = tuple(png(*size) for size in VIEWPORTS["tasks"])
+        self.config = {"host": "demo"}
         self.add_group("Author")
 
     def add_group(self, model, complete=True):
@@ -51,9 +54,16 @@ class Judging(unittest.TestCase):
             for path, data in zip(shots, self.images):
                 (self.batch / path).write_bytes(data)
             self.rows.append(dict(id=key, model=model, arm=arm, case="tasks", repeat=1, screenshots=shots,
-                                  status="rated" if ready else "missing", checks={}, reason="私有诊断",
+                                  status="rated" if ready else "missing", reason="私有诊断",
+                                  checks={str(i): i < 8 for i in range(10)} if ready else {},
                                   points=8 if ready else None, tokens=None, seconds=None))
-        write_report(self.batch, self.rows)
+        self.publish()
+
+    def publish(self, suite="D3"):
+        plan = fixture_plan(self.rows, suite, self.config)
+        (self.batch / "plan.json").write_text(json.dumps(plan))
+        write_report(self.batch, self.rows, paper_suite=suite.removesuffix("-recheck"),
+                     recheck=suite.endswith("-recheck"))
         visual_review.prepare(self.batch, self.rows)
 
     def test_preview_gates_and_empty_selection_do_not_infer_or_write(self):
@@ -123,24 +133,140 @@ class Judging(unittest.TestCase):
             judge.main(self.args)
         self.request.assert_not_called()
         self.assertFalse(self.out.exists())
-        self.rows[0]["points"] = 5
-        write_report(self.batch, self.rows)
+        self.rows[0].update(points=5, checks={str(i): i < 5 for i in range(10)})
+        self.publish()
         self.assertEqual(judge.main(self.args), 0)
-        self.rows[0]["points"] = 6
+        self.rows[0].update(points=6, checks={str(i): i < 6 for i in range(10)})
         write_report(self.batch, self.rows)
         with self.assertRaisesRegex(ValueError, "交互分"):
             judge.main(self.args + ["--resume"])
         self.assertEqual(self.request.call_count, 3)
 
-    def test_recheck_origin_and_panel_are_visible_only_in_report(self):
-        (self.batch / "plan.json").write_text(json.dumps({"suite": "D2-recheck", "config": {"host": "demo"}}))
+    def test_changed_scores_cannot_be_judged_or_exported(self):
+        self.publish("D4-lite")
+        scores = self.batch / "scores.csv"
+        original = scores.read_text(encoding="utf-8")
+        for change in (original.replace(",rated,8,", ",rated,1,", 1),
+                       original.replace(",rated,8,,", ",rated,8,100,", 1)):
+            self.assertNotEqual(original, change)
+            scores.write_text(change, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                judge.main(self.args)
+            with self.assertRaises(ValueError):
+                visual_review.pack(self.batch)
+        self.request.assert_not_called()
+        header, *rows = original.splitlines()
+        scores.write_text("\n".join([header, *reversed(rows)]), encoding="utf-8")
+        self.assertEqual(judge.main(self.args + ["--dry-run"]), 0)
+
+    def test_frozen_d2_and_d3_require_full_source_and_matching_papers(self):
+        source = self.batch / "plan.json"
+        manifest = self.batch / "visual-evidence.json"
+        config = dict(host="demo", browser="chrome", repeats=1, tasks=["tasks"],
+                      models=["Author"], timeout=30, effort=None)
+        for suite in ("D2", "D3"):
+            plan = bench.build_plan(config, "a" * 32, suite=suite, recheck=True)
+            for row, trial in zip(self.rows, plan["trials"], strict=True):
+                row.update(id=trial["id"], arm=trial["arm"], screenshots=visual_review._images(trial["id"]))
+                for path, data in zip(row["screenshots"], self.images, strict=True):
+                    (self.batch / path).write_bytes(data)
+            write_report(self.batch, self.rows)
+            manifest.write_text(json.dumps(visual_review._snapshot(self.batch, self.rows)[0]))
+            source.write_text(json.dumps(plan))
+            (self.batch / "summary.json").write_text(json.dumps({"suite": suite}))
+            with contextlib.redirect_stderr(io.StringIO()) as log:
+                self.assertEqual(judge.main(self.args + ["--dry-run"]), 0)
+            self.assertIn("旧图版未绑定", log.getvalue())
+            source.write_text(json.dumps(dict(plan, seed=None)))
+            with self.assertRaisesRegex(ValueError, "旧批次计划"):
+                judge.main(self.args)
+            plan["trials"][0]["sha256"] = "0" * 64
+            source.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ValueError, "题面"):
+                judge.main(self.args)
+        self.request.assert_not_called()
+
+    def test_d4_scoring_keeps_the_d3_judging_protocol(self):
+        self.publish("D4")
+        self.assertEqual(judge.main(self.args + ["--dry-run"]), 0)
         self.assertEqual(judge.main(self.args), 0)
-        with ZipFile(self.out / "judge-results.zip") as archive:
-            page = archive.read("judge-report.html").decode()
-            self.assertIn("D2 原答按 D3 复查", page)
-            self.assertIn("评委档位 · full", page)
-            config = json.loads(archive.read("judge-summary.json"))["config"]
-            self.assertEqual(config["source_suite"], "D2-recheck")
+        self.assertEqual(judge.main(self.args + ["--resume"]), 0)
+        self.assertEqual(self.request.call_count, 3)
+        report = json.loads((self.out / "judge-summary.json").read_bytes())
+        self.assertEqual((report["config"]["suite"], report["config"]["source_suite"]), ("D3", "D4"))
+        self.assertIn("D4 原始截图 · D3 评审协议", self.console.getvalue())
+        page = (self.out / "judge-report.html").read_text()
+        self.assertIn("D4 视觉盲评", page)
+        self.assertIn("D4 原始截图", page)
+        self.assertIn("通用设计入口", page)
+
+    def test_d4_missing_plan_cannot_be_relabelled_by_a_d3_summary(self):
+        summary = self.batch / "summary.json"
+        previous = summary.read_bytes()
+        self.publish("D4")
+        (self.batch / "plan.json").unlink()
+        summary.write_bytes(previous)
+        for extra in (["--dry-run"], []):
+            with self.assertRaisesRegex(ValueError, "plan.json"):
+                judge.main(self.args + extra)
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+
+    def test_changed_prompt_or_configuration_with_the_same_images_stops_before_dispatch(self):
+        self.publish("D4-lite")
+        source = self.batch / "plan.json"
+        changed = json.loads(source.read_bytes())
+        changed["trials"][0]["sha256"] = "f" * 64
+        for plan in (changed, fixture_plan(self.rows, "D4-lite", {"host": "codex"})):
+            source.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ValueError, "计划"):
+                judge.main(self.args)
+        self.request.assert_not_called()
+
+    def test_mixed_d3_d4_metadata_stops_both_visual_reports(self):
+        plan = fixture_plan(self.rows, "D4", self.config)
+        (self.batch / "plan.json").write_text(json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, "版本"):
+            judge.main(self.args + ["--dry-run"])
+        with self.assertRaisesRegex(ValueError, "版本"):
+            visual_review.reveal(self.batch)
+        self.request.assert_not_called()
+        self.assertFalse((self.batch / "visual-report.html").exists())
+        with self.assertRaisesRegex(ValueError, "版本"):
+            visual_review.pack(self.batch)
+        self.assertFalse((self.batch / "results.zip").exists())
+        (self.batch / "summary.json").unlink()
+        with self.assertRaisesRegex(ValueError, "summary.json"):
+            judge.main(self.args + ["--dry-run"])
+
+    def test_mismatched_plan_stops_before_preview_or_dispatch(self):
+        source = self.batch / "plan.json"
+        plan = fixture_plan(self.rows, config=self.config)
+        trials = plan["trials"]
+        for change in (dict(trials=trials[:-1]), dict(trials=trials + trials[:1]),
+                       dict(trials=[dict(trials[0], arm="B"), *trials[1:]]),
+                       dict(config={"host": "codex"})):
+            source.write_text(json.dumps(dict(plan, suite="D3", **change)))
+            for extra in (["--dry-run"], []):
+                with self.assertRaisesRegex(ValueError, "批次计划"):
+                    judge.main(self.args + extra)
+        self.request.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_recheck_origin_and_panel_are_visible_only_in_report(self):
+        for suite, title in (("D2-recheck", "D2 原答离线复查"), ("D3-recheck", "D3 原答离线复查")):
+            self.publish(suite)
+            out = self.batch / suite
+            args = self.args + ["--out", str(out)]
+            self.assertEqual(judge.main(args + ["--dry-run"]), 0)
+            self.assertEqual(judge.main(args), 0)
+            with ZipFile(out / "judge-results.zip") as archive:
+                page = archive.read("judge-report.html").decode()
+                self.assertIn(title, page)
+                self.assertIn("评委档位 · full", page)
+                self.assertNotIn("通用设计入口", page)
+                config = json.loads(archive.read("judge-summary.json"))["config"]
+                self.assertEqual(config["source_suite"], suite)
         self.assertTrue(all(c.args[3] == judge.PROMPT for c in self.request.call_args_list))
 
     def test_blind_request_snapshot_and_archive_are_independent(self):
@@ -229,6 +355,19 @@ class Judging(unittest.TestCase):
             path.write_bytes(saved)
         self.assertEqual(self.request.call_count, 2)
 
+    def test_damaged_png_with_matching_dimensions_and_manifest_stops_before_dispatch(self):
+        photo = self.batch / self.rows[0]["screenshots"][0]
+        valid = photo.read_bytes()
+        for bad in (valid[:24], valid[:-12], valid[:33] + valid[-12:],
+                    valid[:45] + bytes([valid[45] ^ 1]) + valid[46:]):
+            photo.write_bytes(bad)
+            visual_review.prepare(self.batch, self.rows)
+            for extra in (["--dry-run"], []):
+                with self.assertRaisesRegex(ValueError, "PNG"):
+                    judge.main(self.args + extra)
+        self.request.assert_not_called()
+        self.assertFalse(self.out.exists())
+
     def test_malformed_or_redirected_input_is_rejected_before_inference(self):
         image = self.batch / self.rows[-1]["screenshots"][0]
         image.write_bytes(b"broken")
@@ -243,8 +382,8 @@ class Judging(unittest.TestCase):
         self.request.assert_not_called()
 
     def test_ollama_aliases_vote_only_once_and_do_not_judge_their_own_weights(self):
-        config = dict(host="ollama", environment={"digests": {"Author": "a" * 64, "new": "c" * 64}})
-        (self.batch / "plan.json").write_text(json.dumps({"config": config}), encoding="utf8")
+        self.config = dict(host="ollama", environment={"digests": {"Author": "a" * 64, "new": "c" * 64}})
+        self.publish()
         self.catalog.return_value = ("mock", {"one": "a" * 64, "two": "a" * 64})
         with self.assertRaisesRegex(ValueError, "其他评委"):
             judge.main(self.args)
