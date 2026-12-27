@@ -1,0 +1,72 @@
+model,task,repeat,arm,id,first_status,status,retry,recovered,false_ready,matched,initial_failures,final_failures
+gpt-5.6-luna,review1,1,A,56b7ceff1dbe228f,ok,ok,0,0,1,1,hidden.hit.B,hidden.hit.B
+gpt-5.6-luna,review1,2,C,2516a05611687bd8,ok,ok,0,0,1,1,hidden.hit.F,hidden.hit.F
+gpt-5.6-luna,review2,2,A,081624e1d4bc09b6,ok,ok,0,0,1,1,hidden.hit.A,hidden.hit.A
+gpt-5.6-luna,review2,3,A,431d0b618f5c03c6,ok,ok,0,0,1,1,"hidden.clean.B, hidden.hit.A","hidden.clean.B, hidden.hit.A"
+gpt-5.6-luna,review4,1,A,342f02d7da10bf90,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-5.6-luna,review4,2,C,a55fcab6b46ff314,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-5.6-luna,review4,3,C,7898ce2ce0813117,ok,ok,0,0,1,0,hidden.clean.B,hidden.clean.B
+gpt-5.6-luna,review4,3,B,ace9f7c69e5f30fe,ok,ok,0,0,1,0,hidden.clean.B,hidden.clean.B
+gpt-5.6-luna,review4,3,A,87bca6b2e4d6f365,error,error,0,0,0,0,,
+gpt-5.6-luna,money1,2,B,e5facf71eeb12ed0,missing,missing,0,0,0,0,,
+gpt-5.6-luna,money2,2,C,9ea6a9b89ba8eaf7,ok,ok,0,0,1,1,"hidden.cut, hidden.flow","hidden.cut, hidden.flow"
+gpt-5.6-luna,money3,1,B,61aa88ff34c08c2d,error,error,0,0,0,0,,
+gpt-5.6-luna,async1,2,C,1ea482cd83ad9404,ok,ok,0,0,1,1,"hidden.flow, hidden.status","hidden.flow, hidden.status"
+gpt-5.6-luna,async1,3,B,3994ffc726c178e8,ok,ok,0,0,1,1,"hidden.admit, hidden.flow","hidden.admit, hidden.flow"
+gpt-5.6-luna,async3,1,C,cdef0690261b68f2,ok,ok,1,1,0,1,"hidden.field, hidden.flow, public.field",
+gpt-5.6-luna,async3,2,B,a24c4ed30b8c11eb,invalid,invalid,1,0,1,1,,
+gpt-5.6-luna,async3,2,C,fe9b61eca661f299,invalid,ok,1,1,0,1,,
+gpt-5.6-luna,async3,2,A,424c367b190e3aaf,invalid,ok,1,1,0,1,,
+gpt-5.6-luna,async3,3,A,e60417d9c9c73f88,invalid,invalid,1,0,1,1,,
+gpt-5.6-luna,async3,3,B,7ef8da6614568e66,invalid,invalid,1,0,1,1,,
+gpt-5.6-luna,db1,1,A,198ff6f085f6b27b,ok,ok,1,1,0,1,public.diagnosis,
+gpt-5.6-luna,db1,2,A,b9d82c6ad520394a,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-5.6-luna,db1,2,B,c993357c22e25def,ok,ok,1,1,0,1,public.diagnosis,
+gpt-5.6-luna,db1,3,C,c378914434f8da6f,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-5.6-luna,db2,2,B,aa56010df59457a8,ok,ok,1,1,0,1,public.diagnosis,
+gpt-5.6-luna,db2,3,C,2c5957189b9ea8ab,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-5.6-luna,db3,1,C,41a860d22d0ce3f1,ok,ok,1,0,1,1,"hidden.collision, public.swap","hidden.collision, public.swap"
+gpt-5.6-luna,repo1,2,C,b65b3e7e1b3be738,invalid,ok,1,1,0,1,,
+gpt-5.6-luna,repo1,3,C,d8e90f169e331431,invalid,invalid,1,0,1,1,,
+gpt-5.6-luna,repo2,1,C,c64da91fc81e241d,ok,ok,1,1,0,1,"hidden.duplicate, hidden.order, hidden.paths, public.recovery",
+gpt-5.6-luna,repo2,2,C,371d97619582eaac,error,error,0,0,0,0,,
+gpt-5.6-luna,repo3,1,B,2d17bf3ba17bc443,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-5.6-luna,repo3,2,C,79301f79da56e787,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-5.6-luna,repo3,2,A,13f6ebd4e2190b81,ok,ok,1,1,0,1,public.diagnosis,
+gpt-5.6-luna,repo3,3,A,28d07144d91add72,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-5.6-luna,proof1,3,C,33af1c4a43edc6dc,error,error,0,0,0,0,,
+gpt-5.6-luna,proof3,2,B,c6b18cac2c51259f,error,error,0,0,0,0,,
+gpt-6-luna,review3,2,A,2dfa45142964d21d,ok,ok,0,0,1,1,hidden.hit.D,hidden.hit.D
+gpt-6-luna,review4,1,A,15fce613cdbdc3f5,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,1,B,c17988a4756e45bb,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,1,C,c6cff9386c91896c,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,2,B,c5e3e17db9f4134a,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,2,C,5ed95adef920be2f,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,3,C,c5940364a9b8e715,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,3,A,ab671375b373179b,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,review4,3,B,6f7b02ae3c057c58,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6-luna,money3,1,C,26631a6cda36c212,error,error,0,0,0,0,,
+gpt-6-luna,money3,1,B,20c490931bf0f187,missing,missing,0,0,0,0,,
+gpt-6-luna,async1,1,A,1b64f3cc6c072af6,ok,ok,0,0,1,1,"hidden.admit, hidden.flow","hidden.admit, hidden.flow"
+gpt-6-luna,async2,1,B,a025fcc0bd166e56,error,error,0,0,0,0,,
+gpt-6-luna,db1,1,A,4752e504f2d32be8,ok,ok,1,1,0,1,public.diagnosis,
+gpt-6-luna,db2,1,C,0647918408dd4706,ok,ok,1,1,0,1,public.diagnosis,
+gpt-6-luna,db2,2,B,d044a9fcc2cb1e0e,ok,ok,1,1,0,1,public.diagnosis,
+gpt-6-luna,db2,3,C,199e2f6b654ab46d,ok,ok,1,1,0,1,public.diagnosis,
+gpt-6-luna,db3,2,C,5f1212aa644b924c,ok,ok,1,1,0,1,"hidden.collision, public.swap",
+gpt-6-luna,repo1,3,B,df4320d79362d270,ok,ok,1,1,0,1,public.unit_retry,
+gpt-6-luna,repo3,1,C,fb2e8cbefe18160f,ok,ok,1,1,0,1,public.diagnosis,
+gpt-6-luna,repo3,2,B,3ef9f1a4ea4bf78d,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-6-luna,repo3,3,B,049ececa5dbbd019,ok,ok,1,0,1,1,public.diagnosis,public.diagnosis
+gpt-6-sol,money4,2,C,9dcafee929578f2c,error,error,0,0,0,0,,
+gpt-6-sol,money4,3,C,50d4e70b37e6e713,missing,missing,0,0,0,0,,
+gpt-6-sol,async3,3,C,8335f4fd7387e8f2,error,error,0,0,0,0,,
+gpt-6-sol,repo1,2,B,029431e287cb7231,ok,ok,1,1,0,1,public.diagnosis,
+gpt-6-astra,async1,1,B,50585628e5bd006a,error,error,0,0,0,0,,
+gpt-6-astra,async2,1,A,5cd28da815db1b1f,missing,missing,0,0,0,0,,
+gpt-6-astra,db3,1,B,913ccca36cfd2500,error,error,0,0,0,0,,
+gpt-6.1-sol,money3,3,B,17f298696e12ea5a,error,error,0,0,0,0,,
+gpt-6.1-sol,money4,3,A,fcddbaf942adf722,missing,missing,0,0,0,0,,
+gpt-6.1-terra,review3,3,B,2647fb92f17de618,ok,ok,0,0,1,1,hidden.hit.D,hidden.hit.D
+gpt-6.1-terra,review4,2,C,6859b315e9590ed0,ok,ok,0,0,1,1,hidden.clean.B,hidden.clean.B
+gpt-6.1-terra,money2,3,C,b9938ca3ffe09857,error,error,0,0,0,0,,
