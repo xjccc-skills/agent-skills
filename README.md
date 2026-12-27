@@ -19,10 +19,11 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
-[R21 按需加载与本机三组盲测](evals/development-upgrade/r21/README.md)
-covers 20 tasks with anonymous prompts, optional public feedback and offline
-scoring. See the [R20 实测与离线复核](evals/development-upgrade/r20/results/REPORT.md)
-for the previous trial and its receipts.
+[R22 证据核对与本机盲测](evals/development-upgrade/r22/README.md)
+compares 24 development tasks across three groups and tests reference
+selection separately on 12 requests. See the
+[R21 实测与离线复核](evals/development-upgrade/r21/results/REPORT.md)
+for the previous trial, frozen guides and receipts.
 
 ## Global development policy
 
