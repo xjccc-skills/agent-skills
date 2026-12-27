@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design System"
+  short_description: "Plan interface decisions and reusable design tokens"
+  default_prompt: "Use $design-system to map this screen to our project components and propose checks for the affected layouts."

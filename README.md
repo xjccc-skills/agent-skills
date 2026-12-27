@@ -10,6 +10,7 @@
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Apply Clean Code and Refactoring principles to maintainability reviews and scoped improvements that preserve behavior. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
+| [**design-system**](design-system/) | Plan screens, reuse project components and tokens, and maintain design decisions for web, mobile and desktop. |
 | [**creative-director**](creative-director/) | Use [cinetic-native](creative-director/skills/cinetic-native/SKILL.md) for concepts, timed storyboards, production and review with [Leonxlnx’s Cinetic](creative-director/THIRD_PARTY_NOTICES.md). |
 
 Development Delivery includes the shorter `deliver` entry. Use
@@ -37,6 +38,7 @@ validation commands, and acceptance scenarios in the project's instructions.
 /plugin install development-delivery@xjccc-skills
 /plugin install clean-code@xjccc-skills
 /plugin install development-team@xjccc-skills
+/plugin install design-system@xjccc-skills
 /plugin install creative-director@xjccc-skills
 ```
 
@@ -48,6 +50,8 @@ codex plugin marketplace add xjccc-skills/agent-skills
 
 Install the plugins you need from the catalog. For example, run
 `codex plugin add development-team@xjccc-skills` for the team roles.
+For interface design, run `codex plugin add design-system@xjccc-skills`.
+See the [design guide and examples](design-system/README.md).
 For film projects, run `codex plugin add creative-director@xjccc-skills`
 when the catalog includes this version. For a local checkout, see the
 [installation and usage guide](creative-director/README.md#install-and-invoke)
@@ -58,6 +62,10 @@ See [migration from earlier versions](creative-director/README.md#migration).
 The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
+
+The [design trials](evals/design-system/README.md) prepare anonymous prompts
+and score independent reviews of four web tasks. They run offline and
+do not require an installed plugin or a configured model.
 
 For changes to the native adapter, run the [Cinetic evaluation cases](evals/cinetic-native/)
 in fresh sessions. Keep reviewer notes and reference answers outside the plugin.

@@ -1,0 +1,53 @@
+# Design System
+
+Plan the visual decisions for a screen before implementation. Use the
+[design-system entry](skills/design-system/SKILL.md) on its own or with
+Development Team. The host chooses the model. No framework, package install
+in the target project or network connection is required to read the guides.
+
+## 使用方法
+
+- **已有项目**　先读项目记录、主题、公共控件和相邻页面。已确定的模式直接复用。小修只检查受影响状态。
+- **新页面或改版**　先确定主要任务和视觉层级。按问题选读 Apple HIG、Material 3、Fluent 2 或 Carbon。需要时再读排版、色彩、响应式布局、无障碍或设计变量。每个界面保留一套主要视觉语言。
+- **需要设计稿**　有确认稿时沿用它。用户需要探索方向时，可用宿主提供的图像能力生成概念稿。无图像能力时明确说明，按需给出可渲染原型。用相同内容、视口、字体和主题对照实现。图片无法验证点击与恢复行为。
+- **需要长期记录**　按[模板](skills/design-system/assets/DESIGN.md)生成或局部更新项目的设计文档。已有等价文档时沿用原位置。用真实主题键和组件路径标清来源，区分已确认规则和提议。
+- **需要实现**　把决策交给对应开发者，审查者只读核验。遇到已确认问题，由负责修改的人修复后重新渲染并验证受影响的交互。没有运行过的平台单独标出。
+
+### 可以直接使用的请求
+
+> 用 design-system 检查现有相册编辑器，沿用公共工具栏和已确认的设计稿。输出窄屏下标题、保存和错误提示的布局建议，先不改文件。
+
+> 为待办浮窗更新项目 DESIGN.md，保留已有配色和平台例外。写明长标题、窗口缩放、键盘焦点与撤销的验收步骤。
+
+> 用 Development Team 改造库存对照页。按需调用 design-system，复用现有表格和筛选组件。在手机和桌面分别检查缺货、空状态和筛选恢复。
+
+### 选读与交接
+
+例如调整 Windows 待办浮窗的键盘操作，先读项目约定和 Fluent 2 的命令布局。焦点或辅助技术受影响时补读无障碍规范。仅修复保存接口时，无需加载设计材料。
+
+已有项目设计稿和视觉规范优先。若宿主只支持手动选择，直接点名 `design-system`。需要在项目中固定调用条件时，可以把以下约定加入项目已有开发说明。
+
+> 新增页面、改版或修改共享视觉规则时，先复用已确认的设计决策。仍有未决设计问题时调用 design-system，把组件、主题键、关键状态和验收示例交给开发与审查人员。
+
+## Install and invoke
+
+Use a checkout or marketplace revision that contains this plugin. A draft
+branch does not change a default-branch installation.
+
+| Host | With the xjccc-skills marketplace already registered | Entry |
+| --- | --- | --- |
+| Codex | `codex plugin add design-system@xjccc-skills` | `design-system:design-system` |
+| Claude Code | `/plugin install design-system@xjccc-skills` | `/design-system:design-system` |
+
+For a standalone copy, keep the entire `skills/design-system/` directory
+together, including `references/`, `assets/` and `agents/`. Use the host's
+skill selector or request `design-system` by name. The optional team
+integration uses the host's skill discovery. It adds no background process.
+
+## Example handoff
+
+A user selects a third photo on a wide screen and starts editing its
+caption. In the compact layout the editor keeps the same photo and draft.
+The builder reuses the project's text field and save action. The reviewer
+checks both sides of the pane transition, including an invalid caption,
+retry and back navigation. A browser result covers the web target only.

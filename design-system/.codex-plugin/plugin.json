@@ -1,0 +1,24 @@
+{
+  "name": "design-system",
+  "version": "1.0.0",
+  "description": "Plan UI changes with existing components, design tokens and responsive checks. Maintain project design decisions across clients.",
+  "author": {
+    "name": "xjccc"
+  },
+  "homepage": "https://github.com/xjccc-skills/agent-skills",
+  "repository": "https://github.com/xjccc-skills/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "design-system",
+    "ui-design",
+    "design-tokens",
+    "accessibility",
+    "responsive-layout"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Design System",
+    "shortDescription": "Plan interfaces and reuse project design tokens",
+    "longDescription": "Choose a design language for a new screen, map it to project components and record decisions in DESIGN.md. Compare the implementation with the selected reference on the affected devices."
+  }
+}
