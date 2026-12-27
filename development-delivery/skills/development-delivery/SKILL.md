@@ -12,14 +12,18 @@ grants no permission to merge, deploy or write to production.
 
 ## Work from observable behavior
 
-Inspect the actual entry, consumers and required checks. Reproduce a defect
-or identify missing evidence before editing. Respect project contracts,
-language and dependencies. For a reversible mechanical edit, check usages
-and output. For changed behavior, test success, boundaries, failure and
-retained behavior through the affected path. Isolate destructive tests.
+Inspect the entry, consumers and required checks. Respect project language,
+dependencies and contracts. For a defect, reproduce or trace the original
+input before proposing a fix. If unavailable, state what evidence is missing.
+Verify the proposed result independently against the contract. Label
+predictions, missing evidence and observed results accurately. A plausible
+repair cannot establish the original failure.
 
-Load only the relevant guidance as each risk arises. Skip unrelated files.
-If access is unavailable, apply the checks here and disclose verification gaps.
+For a reversible mechanical edit check usages and output. For changed
+behavior test success, boundaries, failure and retained behavior through
+the affected path. Isolate destructive tests. Load only guidance that
+addresses a live risk. Reconsider it when new evidence changes the task.
+If a page is unavailable, apply the checks here and disclose gaps.
 
 - For amounts or coupled limits, verify the resulting state against
   [invariants](references/invariants.md).
@@ -33,10 +37,10 @@ If access is unavailable, apply the checks here and disclose verification gaps.
 
 ## Decide and review
 
-Bind results to the candidate, target, dependencies, configuration, inputs
-and expectations. Inspect assertions and receipts. Distinguish failure from
-stale, conflicting, blocked or missing evidence. Obtain the smallest decisive
-observation. For rejected edits, regressions or repeated failures, use
+Check each required result against its assertion, candidate, target, inputs
+and environment. Distinguish failure from stale, conflicting or missing
+evidence. Identify the smallest decisive observation. Before claiming
+completion, check for an unverified requirement or a counterexample. For rejected edits, regressions or repeated failures, use
 [repair guidance](references/recheck.md). Stop equivalent attempts without
 new evidence. Respect budgets. Never weaken checks or extend timeouts to pass.
 

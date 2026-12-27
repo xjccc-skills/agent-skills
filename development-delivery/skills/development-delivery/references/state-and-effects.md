@@ -3,6 +3,9 @@
 Use when the change touches durable writes, retries, overlapping work, permissions,
 restored data or effects beyond its own transaction.
 
+- Trace events in arrival order from the actual prior state. Separate
+  event type, permission to apply it and resulting state. Check the full
+  state and effect count after each step, including ignored events.
 - Name the durable state owner, operation identity, invariant and authorization.
   Record the intent and stable execution identity before dispatch; claim once at
   the owner with the supported atomic transition. Check duplicates, late replies,

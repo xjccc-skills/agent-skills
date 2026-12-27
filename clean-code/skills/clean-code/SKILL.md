@@ -15,14 +15,15 @@ Compare the diff and deliverables with the request. Follow the affected
 input to a consumer. For a mechanical edit, stop after checking usages,
 output and required project checks if equivalence is clear.
 
-Report a new defect only when a valid trigger yields a newly wrong
-observable result. Compare both versions on that input. Separate existing
-issues, omissions, uncertainty and optional cleanup. When evidence is
-missing, state what to check. Never manufacture a finding.
+For a suspected regression, establish what the old code actually did,
+what the edit changes on the same valid input and what the contract requires.
+Only report a new defect with evidence of new harm. An unchanged violation
+belongs under existing issues. Separate omissions and optional cleanup.
+If the baseline is unknown, identify the missing check.
 
 ## Expand only where needed
 
-- For disputed equivalence or mixed changes, use [regression checks](references/regressions.md).
+- For disputed equivalence, existing failures or interacting edits, use [regression checks](references/regressions.md).
 - At a trust boundary validate shape, type, units and meaning before use.
   Preserve untouched values and distinguish absence from zero or false.
 - For overlapping work, establish ownership, feasible order and cost

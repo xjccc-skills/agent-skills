@@ -1,18 +1,21 @@
 # Establish a regression
 
-Start with the supported input domain and the promised observation. Compare
-the original with one change at a time on identical data, then check their
-interaction in the full diff. Record the first observable divergence and
-why the new outcome violates the contract. A different intermediate value
-may disappear before the caller can observe it.
+Choose one supported input and one observable outcome. Hold dependencies
+and initial state fixed. Obtain three facts independently.
 
-Trace value types, aliasing, mutation and side effects to their consumers.
-A fresh container can still share elements. Check whether any observer sees
-a write to the container or to an element. Consider order, ties, exceptions,
-missing values and boundary inputs only where the contract permits them.
+1. Follow the original code, including early exits, ordering and side effects.
+   Never fill in an unknown original result with the intended behavior.
+2. Apply only the suspected edit. Follow the same input through the consumer.
+   Verify the proposed witness actually produces both reported outcomes.
+3. Consult the contract. Identify who is newly harmed. An unchanged failure
+   predates this edit. A change toward the required outcome can be a fix.
 
-Try to disprove a suspected defect with the strongest counterexample.
-Check adjacent inputs that should behave differently. When equivalence
-holds throughout the supported domain, discard the suspicion. If evidence
-is incomplete, name the uncertainty separately. Check each remaining change
-even if one defect already explains a failing example.
+Trace aliases, value types, exceptions, ties and boundary inputs where
+relevant. A new container can share mutable elements. Discard suspicions
+that disappear before any observer sees a difference.
+
+Test a neighboring case that could disprove the finding. Check the full
+diff separately for cancellation and interaction. If only a combination
+causes harm, isolate the smallest combination and attribute it together.
+Keep uncertainty explicit when evidence is missing. Distinguish a traced
+prediction from an actual execution.

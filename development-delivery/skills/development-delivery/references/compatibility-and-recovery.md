@@ -13,6 +13,9 @@ difficult-to-undo operations. A readiness review remains read-only.
   or clean the incomplete artifact created by that attempt; never overwrite a
   previously verified copy or leave invalid output available for recovery. Apply
   the gate to all supported paths, including manual install and automatic update.
+- Trace each statement against the object and transaction that exist at
+  that step. Verify the final schema, constraints, indexes and reader output
+  after reopening. A successful write to a replaced object proves little.
 - Verify transaction/commit boundaries, restart/resume, re-entry, interrupted/failed
   writes and recovery using isolated synthetic fixtures. A failed operation must
   not publish a new schema/version or lose an old durable result.

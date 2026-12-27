@@ -24,8 +24,10 @@ work directly and identify self-review. Never invent workers or approvals.
 
 ## Integrate before accepting
 
-Inspect actual artifacts and receipts. For connected components verify each
-side independently and then together using [integration checks](references/integration.md).
+Compare each owner's claim with the artifact and raw evidence on the same
+revision. For connected components use [integration checks](references/integration.md)
+to verify each side independently and then together. If results disagree,
+isolate the first failing boundary before reopening any work.
 On resume reconcile revision, ownership, scope, dependencies and uncertain
 effects before retrying. Keep missing responses pending.
 

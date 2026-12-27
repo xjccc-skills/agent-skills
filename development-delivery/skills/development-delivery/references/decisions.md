@@ -7,8 +7,10 @@ rules. Check prerequisites and contradictions. Reuse evidence only when
 allowed. A green wrapper, a skipped assertion and a receipt for another
 artifact cannot establish the required result.
 
-Identify the first unmet requirement and the smallest check that could
-resolve it. Keep failed, stale, missing and conflicting evidence distinct.
+Distinguish a demonstrated failure from insufficient evidence. Both can
+block delivery. Report confirmed failures. Repair them only within authorized
+scope. For a gap, name the missing observation. For a contradiction,
+check which receipt is authoritative. Do not infer approval from silence.
 Do not add gates beyond the contract. When every required outcome is
 established, say so. State recommendation, authorization and observed
 rollout separately. For automated receipt validation see
