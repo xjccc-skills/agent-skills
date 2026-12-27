@@ -1,6 +1,6 @@
 # D2 设计三组盲测
 
-用同一组离线 Web 原型，比较指导材料对界面和交互的影响。默认每个模型每轮 4 题、12 份首答。可用 [bench.py](bench.py) 逐个型号批跑、截图和评分，也可独立进行人工评分。
+用同一组离线 Web 原型，比较指导材料对界面和交互的影响。默认每个模型每轮 4 题、12 份首答。可用 [bench.py](bench.py) 逐个型号批跑、截图和评分。视觉效果可以交给[图文模型](#模型自动视觉盲评)或人工独立评审。
 
 | 组 | 随卷材料 |
 | --- | --- |
@@ -36,7 +36,7 @@ python3 -B evals/design-system/bench.py list --host codex
 
 ## 自动批测
 
-**只有 run 和 resume 会向模型发题，可能占用订阅额度、算力或产生费用。** 先看对应宿主的 `list`。以下批次按需选择。首条试跑待办和库存，第二条完整跑四题。第三条单独跑新题，观察未在 D1 测过的交互。每个型号每轮每题 3 次独立请求，不返工。9 个型号跑四题一轮共 108 次，全部可渲染时有 216 张初始视口截图。
+**生成页面时只有 bench.py 的 run 和 resume 会向模型发题。可选的模型视觉评审另计请求。** 先看对应宿主的 `list`。以下批次按需选择。首条试跑待办和库存，第二条完整跑四题。第三条单独跑新题，观察未在 D1 测过的交互。每个型号每轮每题 3 次独立请求，不返工。9 个型号跑四题一轮共 108 次，全部可渲染时有 216 张初始视口截图。
 
 ```sh
 python3 -B evals/design-system/bench.py run --host codex --all --tasks tasks stock --out ~/design-d2-pilot
@@ -53,7 +53,38 @@ python3 -B evals/design-system/bench.py run --host command --program /path/to/ad
 
 可用 `--models 型号1 型号2` 代替 `--all` 选择清单子集，`--tasks album stock` 选题，`--repeats 3` 设轮数，`--timeout 600` 设客户端超时秒数。默认串行，可用 `--jobs 2` 并行两个型号，同型号串行。每个型号、每道题随机错开发卷顺序，三轮中各组在三个位置各出现一次，六轮覆盖六种顺序。发给模型的只有随卷文字。每组末尾统一追加[控件标记约定](page_checks.py)，不含组号、测试代码、示例答案或其他模型回复。
 
-## 先盲评，再看自动报告
+## 模型自动视觉盲评
+
+[judge.py](judge.py) 直接使用已完成的 D2 批次。需要原目录的 `scores.csv`、`visual-evidence.json` 和 `shots/`，保留 `plan.json` 可核对 Ollama 生成型号的权重。无需重新生成页面、启动浏览器或填写人工表格。模型视觉分、人工视觉分和自动交互分分别报告。
+
+### 先估算
+
+默认使用本机 Ollama，筛选明确支持图片与文本生成的本机权重。以下命令只读目录和已有批次，不请求推理。把批次路径换成要评的那一批，生成和评审可使用不同宿主。
+
+```sh
+python3 -B evals/design-system/judge.py list --host ollama
+python3 -B evals/design-system/judge.py run ~/design-d2 --host ollama --all --dry-run
+python3 -B evals/design-system/judge.py list --host codex
+python3 -B evals/design-system/judge.py run ~/design-d2 --host codex --all --dry-run
+```
+
+每位评委每份答卷一次请求，同时看窄屏和宽屏。仅分发三卷都有双图的组合，跳过同名自评。Ollama 还按可核对的权重摘要去重和排除自评。不同名称且无法核对权重的别名需自行排查。若 9 个生成型号也全部担任评委，四题都完整时共有 108 × 8 = 864 次双图请求。可用 `--models 型号1 型号2` 代替 `--all`。只有一个评委且与作者同名时，作者的三卷均不评。
+
+### 开始评审
+
+**以下两条按需选用，会消耗算力或额度。** 示例将整批上限设为 108 次，超过时整批不发，按预估与预算调整。先检查截图有无署名或私人信息。Ollama 只直连本机回环地址，不下载模型，建议使用已关闭云端功能的服务。Codex 使用本机 CLI，推理可能在远端进行，只有显式传入 `--allow-remote` 才会发送图片。
+
+```sh
+python3 -B evals/design-system/judge.py run ~/design-d2 --host ollama --all --max-requests 108
+python3 -B evals/design-system/judge.py run ~/design-d2 --host codex --all --allow-remote --max-requests 108
+```
+
+- 每次用独立会话，只附统一量表和一对截图。评委收不到分组、作者、原答、自动分或人工评分。要求层次、排版、留白、配色、一致性各给 0–2 分，分别写出两张图的可见依据。图中文字可能干扰判断，建议抽查分歧较大的样本。
+- 超时、工具调用、截断、格式不符或缺少依据记为缺评。每个作者、题目和轮次只采用评齐三卷的共同评委，先对每项取评委均值，再按完整组合等权汇总。报告展示 C 相对 B 的均分差、分歧与逐图依据。缺少共同评委时排除整组，真实零分保留。
+- 默认在批次的 `judges/` 内保存截图副本和独立结果。打开 `judge-report.html`，或将 `judge-results.zip` 用于复核。包内包括揭盲报告、`judge-summary.json`、评委评分依据和配套截图，不能发给待评人员。原有 `blind.zip`、`results.zip` 和人工表格保持不变。
+- 中断后确认原进程已停止，在原命令末尾加 `--resume`。仅派发未签发请求，失败、超时或回执丢失均不重发。评委、图版或计划变化会停止续跑。缺评或无完整配对时仍输出已完成的报告并返回非零。换评委或新开评审使用 `--out ~/design-d2-panel2` 指定新目录，会重新计费。请保留原目录。
+
+## 人工视觉盲评与离线打包
 
 收齐答卷后，可以先在本机离线打包。浏览器与宿主均无需启动。两个 ZIP 生成在批次目录，重复执行会刷新压缩包，不会发送或上传文件。
 

@@ -67,7 +67,10 @@ The [design trials](evals/design-system/README.md) compare three sets of
 guidance on four web tasks and an optional editing task. Run a local model
 batch for paired scores and browser screenshots. Use the offline demo to
 test the workflow, then score visual quality independently on anonymized images.
-Only the batch runner's `run` and `resume` commands request model answers.
+Use [judge.py](evals/design-system/judge.py) to get a separate visual
+report from image-capable models. Preview the request count with `--dry-run`.
+Only `bench.py run`, `bench.py resume` and `judge.py run` without a dry run
+request inference. Codex image judging requires explicit remote opt-in.
 
 For changes to the native adapter, run the [Cinetic evaluation cases](evals/cinetic-native/)
 in fresh sessions. Keep reviewer notes and reference answers outside the plugin.

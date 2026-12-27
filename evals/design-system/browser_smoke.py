@@ -5,10 +5,12 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright
 
 import bench
+import judge
 from page_checks import VIEWPORTS
 from render_page import render
 
@@ -42,10 +44,15 @@ class BrowserSmoke(unittest.TestCase):
             self.assertEqual(bench.main(["visual", str(out)]), 0)
             visual = json.loads((out / "visual-summary.json").read_bytes())
             self.assertEqual(visual["models"][bench.DEMO]["paired"], 4)
+            vote = dict(scores=[1, 2, 0, 1, 2], narrow="窄屏标题清晰", wide="宽屏层级可辨")
+            with patch("vision_hosts.catalog", return_value=("demo", {"reviewer": "a" * 64})), \
+                    patch("vision_hosts.request", return_value=(json.dumps(vote), {}, "ok")) as request:
+                self.assertEqual(judge.main(["run", str(out), "--all"]), 0)
+                self.assertEqual(request.call_count, 12)
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome", chromium_sandbox=True)
                 page = browser.new_page(offline=True)
-                for filename in ("report.html", "blind.html", "visual-report.html"):
+                for filename in ("report.html", "blind.html", "visual-report.html", "judges/judge-report.html"):
                     page.goto((out / filename).as_uri())
                     page.evaluate("""() => {
                         for (const group of document.querySelectorAll('details')) group.open = true;
