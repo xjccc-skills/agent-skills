@@ -1,0 +1,56 @@
+{
+  "files": {
+    "clean-code.md": {
+      "file": "clean-code/skills/clean-code/SKILL.md",
+      "sha256": "5951bf5e4aafca60e22931b582fb2287d503aceb81dcb308f7eb78eb5dfb7a01",
+      "source": "1139dd8813457246a783a6f6496540a0b799457ccfcc05363463be49ee48d9fd"
+    },
+    "compatibility-and-recovery.md": {
+      "file": "development-delivery/skills/development-delivery/references/compatibility-and-recovery.md",
+      "sha256": "5fb2f62ebef069a43654e10a953ad2a396d505380fd128d8a013d61899f180f1",
+      "source": "5fb2f62ebef069a43654e10a953ad2a396d505380fd128d8a013d61899f180f1"
+    },
+    "decisions.md": {
+      "file": "development-delivery/skills/development-delivery/references/decisions.md",
+      "sha256": "705df8666c1f80596d674f6aa45dd081e7f5d61b25a1d2d5fdbde730f038b3f7",
+      "source": "705df8666c1f80596d674f6aa45dd081e7f5d61b25a1d2d5fdbde730f038b3f7"
+    },
+    "development-delivery.md": {
+      "file": "development-delivery/skills/development-delivery/SKILL.md",
+      "sha256": "2acc0be3eeadd13a3590871106b924922191ad08edeb3177e49db64f153cbcd7",
+      "source": "66d7e580e0090cc0744d96a2d99918043b0e091ccf2b95813d2f5daef1fac2ea"
+    },
+    "development-team.md": {
+      "file": "development-team/skills/development-team/SKILL.md",
+      "sha256": "00f96e0cc3ff3f3cb2de142dbcc2ef25f0d104823fa3bc57eb191df946ee00f1",
+      "source": "c5e9b093c9d4fe94d79689280a9b085f3d197ef108614e1cb6a6cfdb91701adf"
+    },
+    "integration.md": {
+      "file": "development-team/skills/development-team/references/integration.md",
+      "sha256": "63caddaf90001b07453308170f470d66dd6025c95d719d3ee55f5a39394d7d95",
+      "source": "63caddaf90001b07453308170f470d66dd6025c95d719d3ee55f5a39394d7d95"
+    },
+    "invariants.md": {
+      "file": "development-delivery/skills/development-delivery/references/invariants.md",
+      "sha256": "78295e9f79f71c7d00c6b202c915be383c9a1b4ae93b6023bf148172c4fc8131",
+      "source": "78295e9f79f71c7d00c6b202c915be383c9a1b4ae93b6023bf148172c4fc8131"
+    },
+    "recheck.md": {
+      "file": "development-delivery/skills/development-delivery/references/recheck.md",
+      "sha256": "b241c049a223d7c7a5e26bb3c9021c5228a30327c0b60f39c8b36a06d73ec89d",
+      "source": "b241c049a223d7c7a5e26bb3c9021c5228a30327c0b60f39c8b36a06d73ec89d"
+    },
+    "regressions.md": {
+      "file": "clean-code/skills/clean-code/references/regressions.md",
+      "sha256": "97f9648a08a077214adcdb0b028343c2477778f979d3d402b6e0bc3a0059e304",
+      "source": "97f9648a08a077214adcdb0b028343c2477778f979d3d402b6e0bc3a0059e304"
+    },
+    "state-and-effects.md": {
+      "file": "development-delivery/skills/development-delivery/references/state-and-effects.md",
+      "sha256": "4e268af94afcbbadc56d6c788634f4023cbeb26d004cfdecb6804b753979781f",
+      "source": "4e268af94afcbbadc56d6c788634f4023cbeb26d004cfdecb6804b753979781f"
+    }
+  },
+  "kind": "report-based reconstruction",
+  "parent": "5116f7617d39ce5cfef40036ed40bb88a78f2a12"
+}
