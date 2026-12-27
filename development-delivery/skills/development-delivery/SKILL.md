@@ -9,16 +9,16 @@ Apply silently. Confirm scope, authority, acceptance and preserved behavior.
 Keep plans and reviews read-only except for requested artifacts. Readiness
 never authorizes merging, deploying or production writes.
 
-Trace the original input to the consumer before fixing a defect. Flag
-missing evidence. Verify the candidate independently against the contract
-and project rules. For mechanical edits check uses and output. For changed
-behavior test success, failure, boundaries and retained cases. Isolate
-destructive tests.
+Trace defects from input to consumer before repair. Verify against the
+contract and project rules. Check uses and output for mechanical edits.
+For shared contracts, state, permissions or external effects test success,
+failure, boundaries and preserved behavior. Isolate test writes.
 
 ## Choose by current action
 
-Open only pages that change a check now. Skip background mentions and
-future steps. Reassess as work changes.
+Start here. In this session read only pages that change the current
+action or check. Reuse current material. Skip background mentions,
+future steps and separate calls for page selection.
 
 - [Calculate coupled amounts or enforce limits](references/invariants.md)
 - [Writes, stale updates, races, permissions or retries](references/state-and-effects.md).
@@ -31,15 +31,14 @@ future steps. Reassess as work changes.
 - [Instructions or settings](references/conditional-guidance.md)
 - [Specialized repairs, handoffs or templates](references/index.md)
 
-After a rejection or failed check, [diagnose the failure](references/recheck.md).
+After a rejection or failed check, [diagnose it](references/recheck.md).
 Stop equivalent attempts without new evidence. Respect budgets. Never
 weaken checks or extend timeouts to pass.
 
 ## Verify before completion
 
-Match each assertion to evidence for this revision, target, inputs and
-environment. Separate observations, predictions, conflicts and gaps.
-Seek the smallest check that could disprove success.
+Match evidence to revision, target, inputs and environment. Separate
+observations, predictions, conflicts and gaps. Try to disprove success.
 
 Every integrated implementation, fix or refactor requires project checks,
 Development Delivery for scope and acceptance, and Clean Code Review via
