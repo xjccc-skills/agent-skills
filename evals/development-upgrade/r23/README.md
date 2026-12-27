@@ -4,6 +4,8 @@
 
 本轮复用 [R22 的 24 道开发题](../r22/cases/)，移除可直接照抄的 JSON 示例，给出字段与类型要求。三组共用 72 项公开检查和 168 项独立检查，另有 12 个新选读情境。R22 旧成绩保持原样，必须用[原提交](https://github.com/xjccc-skills/agent-skills/tree/db9746e1505f2a182524822b1810f239566d12d2)复算。R23 没有预填模型成绩。
 
+> [R23 单型号实测归档](../r24/R23-RESULTS.md)和 [R24 单会话复测](../r24/README.md)已另列。下文体积和双会话流程描述的是 [R23 原提交](https://github.com/xjccc-skills/agent-skills/tree/5116f7617d39ce5cfef40036ed40bb88a78f2a12)。当前工作树已按报告修正边界检查、计时、放行分母和宿主终态。R23 发题器的 C 组读取工作树中的指南。复算旧批次须使用原发卷快照。
+
 ## 先试一题
 
 在完整工作树的 `evals/development-upgrade/r23` 运行。需要 Python 3.12 标准库和 SQLite。以下前两条命令只做离线验证，第三条查看本机客户端的型号目录。

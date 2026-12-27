@@ -150,3 +150,7 @@ jobs:
       - name: Verify R23 routing, evidence integrity and offline grading
         working-directory: evals/development-upgrade/r23
         run: python3 -B -m unittest discover -p 'test_*.py'
+
+      - name: Verify R24 single-session material and paired trials offline
+        working-directory: evals/development-upgrade/r24
+        run: python3 -B -m unittest discover -p 'test_*.py'
