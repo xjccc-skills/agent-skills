@@ -1,0 +1,321 @@
+"""Three-arm design trials. Only run and resume send prompts to a model."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+from threading import Event
+import time
+
+from compare_report import write_report
+import model_hosts
+from page_checks import instructions
+from render_page import document, render
+from trial import ARMS, CASES, HERE, ROOT, paper
+
+HOSTS = ("codex", "ollama", "command")
+CHANNELS = ("chrome", "chromium")
+ORDERS = ("ABC", "BCA", "CAB", "ACB", "CBA", "BAC")
+DEMO = "demo-fixtures"
+FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py", "compare_report.py")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def publish(path, data):
+    if isinstance(data, dict):
+        data = (json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+    temporary = path.with_suffix(".part")
+    temporary.write_bytes(data)
+    temporary.replace(path)
+
+
+def fixture(case):
+    return (HERE / "fixtures" / f"{case}.html").read_text(encoding="utf-8")
+
+
+def preflight(channel):
+    probe = render(channel, "album", fixture("album"))
+    if "checks" not in probe or not all(probe["checks"].values()):
+        failed = [name for name, passed in probe.get("checks", {}).items() if not passed]
+        raise RuntimeError(f"相册样例预检失败，请检查浏览器与字体。未通过项 {failed}")
+    return probe["version"]
+
+
+def environment(host, program, models):
+    if host == "command":
+        if not models or not program or not program.is_file() or not os.access(program, os.X_OK):
+            raise ValueError("command 需要 --models 和可信的可执行 --program")
+        with program.open("rb") as stream:
+            fingerprint = hashlib.file_digest(stream, "sha256").hexdigest()
+        return models, dict(program=str(program.resolve()), sha256=fingerprint)
+    if program:
+        raise ValueError("仅 command 可指定 --program")
+    version, catalog = model_hosts.catalog(host)
+    selected = models or sorted(catalog)
+    if not selected or not set(selected).issubset(catalog):
+        raise ValueError("目录为空或型号不在可用清单，请先用 list 核对")
+    return selected, dict(version=version, digests={name: catalog[name] for name in selected})
+
+
+def validate(config):
+    host = config["host"]
+    if host not in (*HOSTS, "demo") or config["browser"] not in CHANNELS:
+        raise ValueError("未知宿主或浏览器")
+    for key in ("repeats", "timeout"):
+        if type(config[key]) is not int or config[key] < 1:
+            raise ValueError(f"{key} 应为正整数")
+    for key in ("tasks", "models"):
+        names = config[key]
+        if not isinstance(names, list) or not names or len(names) != len(set(names)):
+            raise ValueError(f"{key} 不能为空或重复")
+    if not set(config["tasks"]).issubset(CASES):
+        raise ValueError("题目未知")
+    for name in config["models"]:
+        model_hosts.validate_model(name)
+    if config["effort"] is not None and (host != "codex" or not config["effort"].isalnum()):
+        raise ValueError("只有 Codex 可指定 --effort，使用客户端支持的档位")
+
+
+def prompt(case, arm):
+    return paper(case, arm) + ("\n" + instructions(case) +
+        "\n只返回一个从 <html> 到 </html> 的完整文档，可含 doctype。不要添加说明。\n").encode()
+
+
+def build_plan(config, seed):
+    validate(config)
+    trials = []
+    offset = int(seed, 16) % len(ORDERS)
+    for i, model in enumerate(config["models"]):
+        for j, case in enumerate(config["tasks"]):
+            start = (offset + i + j) % len(ORDERS)
+            for n in range(config["repeats"]):
+                # Counterbalance positions within each three repeats, then reverse direction.
+                cycle = (start // 3 + n // 3) % 2
+                for arm in ORDERS[cycle * 3 + (start + n) % 3]:
+                    key = digest(f"{seed}/{model}/{case}/{n}/{arm}".encode())[:16]
+                    trials.append(dict(id=key, model=model, case=case, repeat=n + 1,
+                                       arm=arm, sha256=digest(prompt(case, arm))))
+    sources = {name: digest((HERE / name).read_bytes()) for name in FILES}
+    fingerprint = digest(json.dumps(config, sort_keys=True).encode())
+    return dict(config=config, config_sha256=fingerprint, seed=seed, sources=sources, trials=trials)
+
+
+def prepare(out, config):
+    plan = build_plan(config, secrets.token_hex(16))
+    out.mkdir(mode=0o700, parents=True)
+    for name in ("papers", "issued", "answers", "receipts", "shots"):
+        (out / name).mkdir()
+    for row in plan["trials"]:
+        publish(out / "papers" / (row["id"] + ".md"), prompt(row["case"], row["arm"]))
+    publish(out / "plan.json", plan)
+    return plan
+
+
+def read_plan(out):
+    plan = json.loads((out / "plan.json").read_bytes())
+    if plan != build_plan(plan["config"], plan["seed"]):
+        raise ValueError("计划、题面或代码已改变，请切回原版本")
+    for row in plan["trials"]:
+        key = row["id"]
+        if digest((out / "papers" / f"{key}.md").read_bytes()) != row["sha256"]:
+            raise ValueError(f"{key} 试卷发生变化")
+        if not (out / "issued" / key).exists() and any(
+            (out / folder / (key + suffix)).exists() for folder, suffix in
+            (("answers", ".txt"), ("receipts", ".json"))
+        ):
+            raise ValueError(f"{key} 已有记录却缺少签发标记")
+        read_record(out, row)
+    return plan
+
+
+def collect(out, row, config):
+    key = row["id"]
+    payload = (out / "papers" / f"{key}.md").read_bytes()
+    if digest(payload) != row["sha256"]:
+        raise ValueError(f"{key} 试卷发生变化")
+    try:
+        (out / "issued" / key).touch(exist_ok=False)
+    except FileExistsError:
+        return
+    print(row["model"], row["case"], key, flush=True)
+    start = time.monotonic()
+    error = ""
+    try:
+        if config["host"] == "demo":
+            text, usage, status = fixture(row["case"]), {}, "ok"
+        else:
+            text, usage, status = model_hosts.request(config, row["model"], payload.decode())
+        data = text.encode()
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        data, usage, status, error = b"", {}, "error", type(exc).__name__
+    seconds = None if config["host"] == "demo" else round(time.monotonic() - start, 3)
+    publish(out / "answers" / f"{key}.txt", data)
+    publish(out / "receipts" / f"{key}.json", dict(id=key, prompt=row["sha256"], answer=digest(data),
+            status=status, error=error, usage=usage, seconds=seconds))
+
+
+def dispatch(out, plan, jobs):
+    stopped = Event()
+
+    def run_model(model):
+        for row in plan["trials"]:
+            if stopped.is_set():
+                return
+            if row["model"] == model:
+                collect(out, row, plan["config"])
+
+    models = plan["config"]["models"]
+    if jobs == 1:
+        for model in models:
+            run_model(model)
+        return
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        try:
+            list(pool.map(run_model, models))
+        finally:
+            # On Ctrl-C let in-flight work finish without sending another paper.
+            stopped.set()
+
+
+def read_record(out, row):
+    key = row["id"]
+    receipt = out / "receipts" / f"{key}.json"
+    answer = out / "answers" / f"{key}.txt"
+    if not receipt.exists() or not answer.exists():
+        return None
+    record, data = json.loads(receipt.read_bytes()), answer.read_bytes()
+    if (record["id"] != key or record["prompt"] != row["sha256"] or record["answer"] != digest(data)
+            or record["status"] not in ("ok", "error", "truncated")):
+        raise ValueError(f"{key} 回执或原答不匹配")
+    elapsed = record["seconds"]
+    if elapsed is not None and (type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0):
+        raise ValueError(f"{key} 耗时无效")
+    if not isinstance(record["usage"], dict) or not isinstance(record["error"], str):
+        raise ValueError(f"{key} 回执字段无效")
+    for name in ("input_tokens", "output_tokens"):
+        n = record["usage"].get(name)
+        if n is not None and (type(n) is not int or n < 0):
+            raise ValueError(f"{key} 用量无效")
+    return record, data
+
+
+def grade(out, row, config):
+    key = row["id"]
+    result = dict(row, status="missing", reason="未收齐回执", seconds=None, tokens=None,
+                  points=None, checks={}, screenshots=[])
+    completed = read_record(out, row)
+    if completed is None:
+        return result
+    record, data = completed
+    if record["status"] == "error":
+        return dict(result, reason="模型请求失败 · " + record["error"])
+    counts = [record["usage"].get(k) for k in ("input_tokens", "output_tokens")]
+    if None not in counts:
+        result["tokens"] = sum(counts)
+    result["seconds"] = record["seconds"]
+    html = document(data.decode())
+    if record["status"] == "truncated" or not html:
+        reason = "输出被截断" if record["status"] == "truncated" else "需要一份独立 HTML 文档"
+        return dict(result, status="invalid", points=0, reason=reason)
+    try:
+        measured = render(config["browser"], row["case"], html, out, key)
+    except (RuntimeError, subprocess.TimeoutExpired, ValueError):
+        return dict(result, reason="浏览器超时或检查未完成")
+    if measured["version"] != config["browser_version"]:
+        raise ValueError("浏览器版本已改变，请恢复原版本")
+    if "error" in measured:
+        return dict(result, reason=measured["error"])
+    if "invalid" in measured:
+        return dict(result, status="invalid", points=0, reason=measured["invalid"])
+    return dict(result, status="rated", points=sum(measured["checks"].values()), reason="",
+                checks=measured["checks"], screenshots=measured["screenshots"])
+
+
+def score(out, plan):
+    results = []
+    for row in plan["trials"]:
+        result = grade(out, row, plan["config"])
+        results.append(result)
+        print(f"{row['id']} {result['status']}", flush=True)
+    write_report(out, results)
+    rated = sum(r["status"] == "rated" for r in results)
+    print(f"可评 {rated}/{len(results)} · {out / 'report.html'}")
+    return 0 if rated == len(results) else 1
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="mode", required=True)
+    listing = modes.add_parser("list", help="list models without inference")
+    listing.add_argument("--host", choices=HOSTS[:2], required=True)
+    run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
+    resume = modes.add_parser("resume", help="send unissued trials only, may consume quota")
+    demo = modes.add_parser("demo", help="use synthetic answers, no inference")
+    modes.add_parser("score", help="render and score saved answers offline").add_argument("out", type=Path)
+    for mode in (run, resume, demo):
+        mode.add_argument("--out", type=Path, required=True)
+    for mode in (run, resume):
+        mode.add_argument("--host", choices=HOSTS, required=True)
+        mode.add_argument("--program", type=Path)
+        mode.add_argument("--jobs", type=int, default=1)
+    for mode in (run, demo):
+        mode.add_argument("--browser", choices=CHANNELS, default="chrome")
+        mode.add_argument("--tasks", nargs="+", choices=CASES, default=list(CASES))
+    demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None)
+    selection = run.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--models", nargs="+")
+    selection.add_argument("--all", action="store_true")
+    run.add_argument("--effort")
+    run.add_argument("--timeout", type=int, default=600)
+    run.add_argument("--repeats", type=int, default=1)
+    args = parser.parse_args(argv)
+    if args.mode == "list":
+        version, catalog = model_hosts.catalog(args.host)
+        print(version, f"· {len(catalog)} 款，单轮四题共 {len(catalog) * len(CASES) * len(ARMS)} 次请求")
+        print(*sorted(catalog), sep="\n")
+        return 0
+    out = args.out.expanduser().resolve()
+    if out.is_relative_to(ROOT) or getattr(args, "jobs", 1) < 1:
+        raise ValueError("使用仓库外的目录，并发数至少为 1")
+    if args.mode in ("resume", "score"):
+        plan = read_plan(out)
+        config = plan["config"]
+        if args.mode == "resume":
+            if args.host != config["host"]:
+                raise ValueError("宿主不匹配")
+            _, env = environment(args.host, args.program, config["models"])
+            if env != config["environment"]:
+                raise ValueError("客户端、程序或模型已改变")
+        if preflight(config["browser"]) != config["browser_version"]:
+            raise ValueError("浏览器版本已改变，请恢复原版本")
+    else:
+        if out.exists():
+            raise ValueError("目录已存在，请使用新目录")
+        if args.mode == "demo":
+            models, env = [DEMO], {}
+        else:
+            models, env = environment(args.host, args.program, args.models)
+        config = dict(host=args.host, models=models, environment=env, tasks=args.tasks,
+                      repeats=args.repeats, effort=args.effort, timeout=args.timeout, browser=args.browser)
+        validate(config)
+        config["browser_version"] = preflight(args.browser)
+        plan = prepare(out, config)
+    if args.mode != "score":
+        print(f"{len(plan['trials'])} 份匿名卷 · {out}")
+        dispatch(out, plan, args.jobs)
+    return score(out, plan)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError, KeyError, TypeError) as error:
+        sys.exit(f"批测中止 · {error}")

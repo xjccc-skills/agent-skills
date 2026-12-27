@@ -63,9 +63,10 @@ The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
 
-The [design trials](evals/design-system/README.md) prepare anonymous prompts
-and score independent reviews of four web tasks. They run offline and
-do not require an installed plugin or a configured model.
+The [design trials](evals/design-system/README.md) compare three sets of
+guidance on four web tasks. Run a local model batch for paired scores and
+browser screenshots, or use the offline demo and manual review tools.
+Only the batch runner's `run` and `resume` commands request model answers.
 
 For changes to the native adapter, run the [Cinetic evaluation cases](evals/cinetic-native/)
 in fresh sessions. Keep reviewer notes and reference answers outside the plugin.
