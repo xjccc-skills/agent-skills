@@ -28,7 +28,20 @@ def document(raw):
     return text
 
 
-def capture(browser, html, case, size, path):
+def format_issue(raw):
+    """Describe rejected output without extracting, repairing or exposing answer text."""
+    if not raw.strip():
+        return "空答卷"
+    if len(re.findall(r"<html\b", raw, re.I)) > 1:
+        return "检测到多个 HTML 起始标记"
+    if not re.search(r"<html\b", raw, re.I):
+        return "缺少 HTML 起始标记"
+    if not re.search(r"</html\s*>", raw, re.I):
+        return "缺少 HTML 结束标记"
+    return "HTML 外有附加内容或文档边界不合规"
+
+
+def capture(browser, html, case, size, path, diagnostics):
     width, height = VIEWPORTS[case][SIZES.index(size)]
     context = browser.new_context(viewport={"width": width, "height": height}, locale="zh-CN",
                                   offline=True, service_workers="block", accept_downloads=False,
@@ -59,7 +72,7 @@ def capture(browser, html, case, size, path):
     try:
         page.goto(ORIGIN, wait_until="load", timeout=5000)
         page.screenshot(path=path, animations="disabled", timeout=5000)
-        checks = measure(page, case) if size == "narrow" and not blocked else {}
+        checks = measure(page, case, diagnostics) if size == "narrow" and not blocked else {}
         if blocked or page.url.split("#")[0] != ORIGIN:
             raise ValueError("违反离线页面约束")
         return checks
@@ -79,9 +92,10 @@ def worker(channel, case):
         )
         try:
             # Each screenshot starts from an independent initial page, before any interactions.
-            capture(browser, html, case, "wide", Path("wide.png"))
-            checks = capture(browser, html, case, "narrow", Path("narrow.png"))
-            return dict(version=browser.version, checks=checks)
+            diagnostics = []
+            capture(browser, html, case, "wide", Path("wide.png"), diagnostics)
+            checks = capture(browser, html, case, "narrow", Path("narrow.png"), diagnostics)
+            return dict(version=browser.version, checks=checks, diagnostics=diagnostics)
         except ValueError:
             return dict(version=browser.version, invalid="违反离线页面约束")
         except Error:

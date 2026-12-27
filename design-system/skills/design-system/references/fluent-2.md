@@ -1,7 +1,12 @@
 # Microsoft Fluent 2
 
-Use for Fluent interfaces and command-heavy desktop workflows. Keep the
-host's established controls, input conventions and shortcut behavior.
+## Screen decisions
+
+Use a single activation path for native keyboard and pointer input. A native
+button already activates on its supported keys. Avoid toggling twice. When
+a focused item disappears, move focus to a useful visible control. Make
+recovery restore the affected record by ID and position without resetting
+the current view. Keep commands reachable at narrow widths.
 
 ## Platform guidance
 
@@ -18,10 +23,9 @@ host's established controls, input conventions and shortcut behavior.
 
 ## Project example and checks
 
-For a task window, keep Add visible. Move infrequent commands such as Export
-to the existing overflow menu as space contracts. Keep the same command
-handler and enabled state in both presentations. Distinguish persistent
-selection from transient hover, press and keyboard focus.
+When a toolbar overflows, keep frequent actions visible and move secondary
+ones into the existing menu. Keep the same handler and enabled state in both
+presentations. Distinguish selection from hover, press and keyboard focus.
 
 Resize through the first overflow point using long localized labels. Check
 that each command is reachable exactly once in the toolbar or its menu.

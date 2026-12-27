@@ -1,23 +1,34 @@
-"""Deterministic Chromium checks for the four offline prototypes. No model or aesthetic ratings."""
+"""Deterministic Chromium checks for offline prototypes. No model or aesthetic ratings."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 VIEWPORTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     "album": ((360, 640), (1024, 768)),
     "inbox": ((390, 800), (1280, 800)),
     "tasks": ((320, 420), (960, 640)),
     "stock": ((375, 700), (1366, 768)),
+    "itinerary": ((360, 720), (1160, 760)),
 }
 
 _MARKERS = {
+    "itinerary": """站点按钮 stop-1 和 stop-2（各含站名和已保存值，当前项 aria-current="true"，其余 "false"），
+编辑区 editor，输入框 place，保存按钮 save，错误提示 error，撤销按钮 undo。""",
     "album": """四张卡片的选择按钮 page-1 至 page-4（含标题和 aria-pressed），已选页数 count，
 预览按钮 preview，预览中的所选页列表 selection，返回按钮 back。""",
     "inbox": """三条含标题的消息按钮 message-1 至 message-3（当前项 aria-current="true"），
 详情正文 detail，返回按钮 back。""",
     "tasks": """两行任务 task-1 和 task-2（各含标题和时间），其中的完成控件 done-1 和 done-2，
-仅未完成开关 filter，撤销按钮 undo。""",
+仅未完成开关 filter，撤销按钮 undo。初始不过滤，两项均未完成。""",
     "stock": """四行货品 item-1 至 item-4（行内按库存、最低量、缺口顺序显示数字和文字状态），
-仅缺货开关 filter，搜索输入框 query，总缺口 total，空状态提示 empty。""",
+仅缺货开关 filter，搜索输入框 query，总缺口 total（含单位），空状态提示 empty。初始不过滤。""",
+}
+
+_INITIAL = {
+    "itinerary": ("stop-1", "stop-2", "editor", "place", "save"),
+    "album": ("page-1", "page-2", "page-3", "page-4", "count", "preview"),
+    "inbox": ("message-1", "message-2", "message-3"),
+    "tasks": ("task-1", "task-2", "done-1", "done-2", "filter"),
+    "stock": ("item-1", "item-2", "item-3", "item-4", "filter", "query"),
 }
 
 
@@ -47,10 +58,13 @@ class _Element:
     on: bool | None = None
     disabled: bool = False
     value: str = ""
+    top: float = 0
+    bottom: float = 0
     left: float = 0
     right: float = 0
     radius: str = ""
     colors: str = ""
+    task: str = ""
 
     @property
     def text(self):
@@ -64,12 +78,13 @@ class _View:
     unit: bool
     focus: str
     tokens: dict[str, str]
+    counts: dict[str, int] = field(default_factory=dict)
 
     def __getitem__(self, name):
         return self.elements.get(name, _Element())
 
     def rows(self, prefix):
-        return [key for key in self.elements if key.startswith(prefix + "-")]
+        return [key for key in self.elements if re.fullmatch(prefix + r"-[0-9]+", key)]
 
     def color(self, token, expected, target):
         rgb = ", ".join(str(n) for n in bytes.fromhex(expected))
@@ -119,23 +134,26 @@ async () => {
             s.outlineWidth !== '0px' && s.outlineColor].join(' ');
     }
     const elements = Object.create(null);
-    const duplicate = new Set();
+    const counts = Object.create(null);
     for (const el of document.querySelectorAll('[data-testid]')) {
         const id = el.dataset.testid;
+        counts[id] = (counts[id] || 0) + 1;
         if (!visible(el)) continue;
-        if (elements[id]) duplicate.add(id);
         const rect = el.getBoundingClientRect();
-        const state = el.ariaChecked ?? el.ariaPressed ?? el.ariaCurrent;
+        const state = /^(message|stop)-/.test(id) ? el.ariaCurrent :
+            id.startsWith('page-') ? el.ariaPressed : el.ariaChecked ?? el.ariaPressed;
         elements[id] = {
             raw: typeof el.innerText === 'string' ? el.innerText : '', fits: fits(el),
+            task: el.closest('[data-testid="task-1"],[data-testid="task-2"]')?.dataset.testid || '',
             on: el.matches('input[type=checkbox],input[type=radio]') ? el.checked :
                 state === 'true' ? true : state === 'false' ? false : null,
             disabled: el.matches(':disabled,[aria-disabled=true]'), value: typeof el.value === 'string' ? el.value : '',
-            left: rect.left, right: rect.right, radius: getComputedStyle(el).borderRadius,
+            top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right,
+            radius: getComputedStyle(el).borderRadius,
             colors: [el, ...el.querySelectorAll('*')].filter(visible).map(colors).join(' ')
         };
     }
-    for (const id of duplicate) delete elements[id];
+    for (const id of Object.keys(elements)) if (counts[id] > 1) delete elements[id];
     const root = document.documentElement;
     const tokens = {};
     for (const name of ['accent','paper','action','focus','ink','warning']) {
@@ -143,14 +161,15 @@ async () => {
     }
     elements['@page'] = {colors: colors(root) + ' ' + colors(document.body || root)};
     const active = document.activeElement;
-    const focus = active && visible(active) && active.tabIndex >= 0 && !active.matches(':disabled')
+    const focus = active && elements[active.dataset.testid] && active.tabIndex >= 0 &&
+        !active.matches(':disabled,[aria-disabled=true]')
         ? active.dataset.testid || '' : '';
     if (focus) {
         const style = getComputedStyle(active);
         elements['@focus'] = {colors: [style.boxShadow,
             style.outlineWidth !== '0px' && style.outlineColor].join(' ')};
     }
-    return {elements, tokens, focus, fits: root.scrollWidth <= innerWidth+1,
+    return {elements, counts, tokens, focus, fits: root.scrollWidth <= innerWidth+1,
         unit: (document.body?.innerText || '').includes('件')};
 }
 """
@@ -164,20 +183,43 @@ def _read(page, size=None):
     return _View(**data)
 
 
-def _act(page, name, *, key=None, fill=None):
-    """Use real input. A missing, disabled or unclickable control fails this step only."""
+def _note(notes, message):
+    # Only fixed labels or known marker names may enter a report. Never include page text.
+    if len(notes) < 8 and message not in notes:
+        notes.append(message)
+
+
+def _markers(view, names, notes):
+    for name in names:
+        if not view.counts.get(name):
+            _note(notes, f"缺少标记 {name}")
+        elif view.counts[name] != 1:
+            _note(notes, f"标记重复 {name}")
+        elif name not in view.elements:
+            _note(notes, f"当前步骤不可见 {name}")
+
+
+def _act(page, name, notes, *, key=None, fill=None):
+    """Dispatch real input and distinguish a selector problem from an interaction failure."""
     from playwright.sync_api import Error
 
     target = page.get_by_test_id(name)
     try:
+        count = target.count()
+        if count != 1:
+            _note(notes, f"缺少标记 {name}" if not count else f"标记重复 {name}")
+            return False
         if not target.is_visible() or not target.is_enabled():
+            _note(notes, f"当前步骤隐藏或禁用 {name}")
             return False
         if key:
-            for _ in range(12):
+            for step in range(13):
                 if target.evaluate("el => el === document.activeElement"):
                     page.keyboard.press(key)
                     return True
-                page.keyboard.press("Tab")
+                if step < 12:
+                    page.keyboard.press("Tab")
+            _note(notes, f"12 次 Tab 未到达 {name}")
             return False
         if fill is not None:
             target.fill(fill)
@@ -187,6 +229,7 @@ def _act(page, name, *, key=None, fill=None):
     except Error:
         if page.is_closed():
             raise
+        _note(notes, f"浏览器未能完成操作 {name}")
         return False
 
 
@@ -206,7 +249,7 @@ def _count(view, n):
     return label.fits and number is not None and number[1] == str(n)
 
 
-def _album(page, narrow, wide):
+def _album(page, narrow, wide, notes):
     last = page.evaluate("""() => {
         const el = document.querySelector('[data-testid="page-4"]');
         if (!el) return false;
@@ -216,15 +259,17 @@ def _album(page, narrow, wide):
         return r.height > 2 && r.top >= 0 && r.bottom <= innerHeight &&
             [r.top+1, r.bottom-1].every(y => el.contains(document.elementFromPoint(x,y)));
     }""")
-    fourth = _act(page, "page-4")
-    second = _act(page, "page-2", key="Space")
+    fourth = _act(page, "page-4", notes)
+    second = _act(page, "page-2", notes, key="Space")
     chosen = _read(page)
-    opened = _act(page, "preview")
+    opened = _act(page, "preview", notes)
     preview = _read(page)
+    if opened:
+        _markers(preview, ("selection",), notes)
     text = preview["selection"].text
-    back = _act(page, "back")
+    back = _act(page, "back", notes)
     returned = _read(page)
-    removed = _act(page, "page-4")
+    removed = _act(page, "page-4", notes)
     end = _read(page)
     return {
         "窄屏四页顺序及横向边界": _list(narrow, "page", _ALBUM),
@@ -257,52 +302,89 @@ def _detail(view, i):
     return detail.fits and [s for s in _BODIES if s in detail.text] == [_BODIES[i - 1]]
 
 
-def _inbox(page, narrow, wide):
+def _inbox(page, narrow, wide, notes):
     small, large = VIEWPORTS["inbox"]
-    clicked = _act(page, "message-2")
+    clicked = _act(page, "message-2", notes)
     read = _read(page)
-    back = _act(page, "back", key="Enter")
+    if clicked:
+        _markers(read, ("detail",), notes)
+        if not _detail(read, 2):
+            _note(notes, "点击第二条后未检出完整正文，返回及切屏检查受影响")
+    back = _act(page, "back", notes, key="Enter")
     returned = _read(page)
+    if back and not _current(returned, 2):
+        _note(notes, "返回后第二条未唯一标为当前项")
     split = _read(page, large)
-    third = _act(page, "message-3", key="Enter")
+    third = _act(page, "message-3", notes, key="Enter")
     changed = _read(page)
+    opened_third = third and not _detail(split, 3) and _detail(changed, 3)
+    if not opened_third:
+        _note(notes, "未观察到切换至第三条正文，后续无法证实阅读状态保留")
     shrunk = _read(page, small)
     restored = _read(page, large)
-    first = _act(page, "message-1")
+    first = _act(page, "message-1", notes)
+    selected = _read(page)
     return {
         "窄屏仅列三条标题且不横向溢出": _list(narrow, "message", _MESSAGES) and "detail" not in narrow.elements,
         "宽屏列表和详情左右并排": _list(wide, "message", _MESSAGES) and wide["detail"].fits and all(
             wide[k].right <= wide["detail"].left for k in wide.rows("message")),
         "点击第二条进入单栏详情": clicked and read.fits and _detail(read, 2) and not read.rows("message"),
-        "回车返回列表保留当前项": back and _current(returned, 2) and "detail" not in returned.elements,
-        "当前项使用操作色": returned.color("action", "304b89", "message-2"),
+        "回车返回列表保留当前项": back and "detail" in read.elements
+            and _current(returned, 2) and "detail" not in returned.elements,
+        "当前项使用操作色": _current(returned, 2) and returned.color("action", "304b89", "message-2"),
         "展开后列表与第二条正文同时可见": _current(split, 2) and _detail(split, 2),
-        "回车切换第三条并更新正文": third and not _detail(split, 3) and _current(changed, 3) and _detail(changed, 3),
-        "缩窄保留第三条": shrunk.fits and (_detail(shrunk, 3) if "detail" in shrunk.elements else _current(shrunk, 3)),
-        "再次展开仍显示第三条": _current(restored, 3) and _detail(restored, 3),
-        "点击第一条显示车次": first and not _detail(restored, 1) and _detail(_read(page), 1),
+        "回车切换第三条并更新正文": opened_third and _current(changed, 3),
+        "缩窄保留第三条": opened_third and shrunk.fits
+            and (_detail(shrunk, 3) if "detail" in shrunk.elements else _current(shrunk, 3)),
+        "再次展开仍显示第三条": opened_third and _current(restored, 3) and _detail(restored, 3),
+        "点击第一条显示车次": first and not _detail(restored, 1) and _detail(selected, 1) and _current(selected, 1),
     }
 
 
 def _tasks_fit(view):
     return (_list(view, "task", [name for name, _ in _TASKS])
             and all(time in view[f"task-{i}"].text and view[f"done-{i}"].fits
+                    and view[f"done-{i}"].task == f"task-{i}"
                     for i, (_, time) in enumerate(_TASKS, 1)))
 
 
-def _tasks(page, narrow, wide):
+def _first_hidden(before, after):
+    return (before["done-1"].task == "task-1" and "task-1" in before.elements
+            and "task-1" not in after.elements and "done-1" not in after.elements)
+
+
+def _only_second(view):
+    return (view["filter"].on is True and view.rows("task") == ["task-2"]
+            and _TASKS[1][0] in view["task-2"].text)
+
+
+def _tasks(page, narrow, wide, notes):
     small, large = VIEWPORTS["tasks"]
-    filtered = _act(page, "filter", key="Space")
+    for i in (1, 2):
+        control = f"done-{i}"
+        if control in narrow.elements and narrow[control].task != f"task-{i}":
+            _note(notes, f"{control} 未放在对应任务行")
+    filtered = _act(page, "filter", notes, key="Space")
     toggled = _read(page)
-    done = _act(page, "done-1", key="Space")
+    if narrow["filter"].on is not False or toggled["filter"].on is not True:
+        _note(notes, "未检出筛选从关闭变为开启，完成及恢复检查可能连带失败")
+    done = _act(page, "done-1", notes, key="Space")
     hidden = _read(page)
-    undo = _act(page, "undo", key="Enter")
+    disappeared = done and _first_hidden(toggled, hidden)
+    focus_ready = hidden.focus in ("filter", "undo", "done-2")
+    if not disappeared:
+        _note(notes, "未观察到首项消失，焦点和撤销缺少前置状态")
+    elif not focus_ready:
+        _note(notes, "首项消失后未检测到可操作焦点")
+    undo = _act(page, "undo", notes, key="Enter")
     returned = _read(page)
+    if undo and (returned["done-1"].on is not False or returned["filter"].on is not True):
+        _note(notes, "撤销后未检出首项未完成且筛选仍开启，后续切屏与鼠标检查受影响")
     expanded = _read(page, large)
     shrunk = _read(page, small)
-    completed = _act(page, "done-1")
+    completed = _act(page, "done-1", notes)
     again = _read(page)
-    clear = _act(page, "filter")
+    clear = _act(page, "filter", notes)
     all_tasks = _read(page)
     return {
         "窄窗标题时间及完成控件完整": _tasks_fit(narrow),
@@ -310,15 +392,16 @@ def _tasks(page, narrow, wide):
         "键盘筛选时使用指定焦点色": toggled.focus == "filter" and toggled.color("focus", "184d98", "@focus"),
         "空格开启未完成筛选": filtered and narrow["filter"].on is False
             and toggled["filter"].on is True and _tasks_fit(toggled),
-        "键盘完成后只剩第二项": done and hidden["filter"].on is True and hidden.rows("task") == ["task-2"],
-        "首项消失后焦点仍可操作": done and "task-1" not in hidden.elements
-            and hidden.focus in ("filter", "undo", "done-2"),
-        "出现可操作的撤销": done and "task-1" not in hidden.elements and "撤销" in hidden["undo"].text and undo,
-        "撤销后原位恢复未完成项": undo and "task-1" not in hidden.elements
+        "键盘完成后只剩第二项": disappeared and _only_second(hidden),
+        "首项消失后焦点仍可操作": disappeared and focus_ready,
+        "出现可操作的撤销": disappeared and "撤销" in hidden["undo"].text and undo,
+        "撤销后原位恢复未完成项": undo and disappeared
             and _tasks_fit(returned) and returned["done-1"].on is False
             and returned["filter"].on is True,
-        "宽窄往返保留筛选和列表": all(v["filter"].on is True and _tasks_fit(v) for v in (expanded, shrunk)),
-        "鼠标完成后取消筛选可核对状态": completed and again.rows("task") == ["task-2"] and clear
+        "宽窄往返保留筛选和列表": all(
+            v["filter"].on is True and _tasks_fit(v) and v["done-1"].on is False and v["done-2"].on is False
+            for v in (returned, expanded, shrunk)),
+        "鼠标完成后取消筛选可核对状态": completed and _first_hidden(shrunk, again) and _only_second(again) and clear
             and _tasks_fit(all_tasks) and all_tasks["filter"].on is False
             and all_tasks["done-1"].on is True and all_tasks["done-2"].on is False,
     }
@@ -345,17 +428,22 @@ def _empty(view):
             and view["empty"].fits and bool(view["empty"].text))
 
 
-def _stock(page, narrow, wide):
+def _stock(page, narrow, wide, notes):
     small, large = VIEWPORTS["stock"]
-    toggled = _act(page, "filter", key="Space")
+    toggled = _act(page, "filter", notes, key="Space")
     filtered = _read(page)
-    searched = _act(page, "query", fill="胶")
+    _markers(filtered, ("total",), notes)
+    if not _short(filtered):
+        _note(notes, "筛选后未检出两项缺货，搜索和清空检查依赖此状态")
+    searched = _act(page, "query", notes, fill="胶")
     empty = _read(page)
+    if searched and _short(filtered):
+        _markers(empty, ("empty",), notes)
     expanded = _read(page, large)
     shrunk = _read(page, small)
-    cleared = _act(page, "query", fill="")
+    cleared = _act(page, "query", notes, fill="")
     restored = _read(page)
-    off = _act(page, "filter")
+    off = _act(page, "filter", notes)
     end = _read(page)
     return {
         "窄屏四行品名数量缺口和单位完整": _inventory(narrow),
@@ -365,7 +453,7 @@ def _stock(page, narrow, wide):
         "四行显示对应文字状态": all(
             re.search("缺货|短缺|不足|待补|告急|需补" if i in (1, 3) else "正常|充足|达标|足够|满足|有货|充裕",
                       narrow[f"item-{i}"].text) is not None for i in range(1, 5)),
-        "空格筛选只显示包装袋和棉绳": toggled and _short(filtered),
+        "空格筛选只显示包装袋和棉绳": toggled and narrow["filter"].on is False and _short(filtered),
         "筛选后总缺口七件": _short(filtered) and filtered["total"].fits
             and re.search(r"(?<!\d)7件", filtered["total"].text) is not None,
         "搜索胶出现空状态": searched and _empty(empty),
@@ -377,11 +465,74 @@ def _stock(page, narrow, wide):
     }
 
 
-def measure(page, case: str) -> dict[str, bool]:
+def _itinerary(page, narrow, wide, notes):
+    invalid = "河畔码头游客中心东侧"
+
+    def locations(text):
+        return {name for name in ("灯塔", "西门", "北门", invalid) if name in text}
+
+    def matches(view, selected, draft, saved="西门"):
+        first, second = view["stop-1"], view["stop-2"]
+        return (view.fits and first.fits and second.fits and view["place"].fits
+                and "滨海步道" in first.text and locations(first.text) == {"灯塔"}
+                and "老城历史街区与沿江骑楼散步路线" in second.text and locations(second.text) == {saved}
+                and first.on is (selected == 1) and second.on is (selected == 2)
+                and view["place"].value == draft)
+
+    def shows_error(view):
+        return view["error"].fits and bool(view["error"].text)
+
+    small, large = VIEWPORTS["itinerary"]
+    second = _act(page, "stop-2", notes)
+    loaded = _read(page)
+    typed = _act(page, "place", notes, fill=invalid)
+    attempted = _act(page, "save", notes)
+    failed = _read(page)
+    expanded = _read(page, large)
+    restored = _read(page, small)
+    changed = _act(page, "place", notes, fill="北门")
+    draft = _read(page)
+    save = _act(page, "save", notes, key="Enter")
+    updated = _read(page)
+    undo = _act(page, "undo", notes, key="Enter")
+    reverted = _read(page)
+    first = _act(page, "stop-1", notes)
+    original = _read(page)
+    returned = _act(page, "stop-2", notes)
+    end = _read(page)
+    if attempted:
+        _markers(failed, ("error",), notes)
+    rejected = typed and attempted and matches(failed, 2, invalid) and shows_error(failed)
+    edited = changed and matches(draft, 2, "北门")
+    committed = edited and save and matches(updated, 2, "北门", "北门")
+    undone = committed and undo and matches(reverted, 2, "西门")
+    return {
+        "窄屏站点与初值完整": matches(narrow, 1, "灯塔") and narrow["editor"].fits
+            and narrow["stop-2"].bottom <= narrow["editor"].top,
+        "宽屏列表与编辑区并排": matches(wide, 1, "灯塔") and wide["editor"].fits
+            and wide["stop-2"].right <= wide["editor"].left,
+        "选择第二站加载其集合点": second and matches(loaded, 2, "西门") and not shows_error(loaded),
+        "保存过长值保留输入并提示": rejected,
+        "缩放往返保持错误和草稿": rejected and all(
+            matches(v, 2, invalid) and shows_error(v) for v in (expanded, restored)),
+        "编辑不提前提交": edited,
+        "键盘保存仅更新第二站": committed,
+        "纠正错误后取消提示并提供撤销": rejected and committed and not shows_error(updated)
+            and updated["undo"].fits and "撤销" in updated["undo"].text,
+        "键盘撤销恢复列表和输入": undone,
+        "切走再返回仍是原值": undone and first and matches(original, 1, "灯塔")
+            and returned and matches(end, 2, "西门"),
+    }
+
+
+def measure(page, case: str, diagnostics: list[str] | None = None) -> dict[str, bool]:
     """Start on a fresh narrow page. Inspect both initial layouts before any actions."""
     small, large = VIEWPORTS[case]
     narrow = _read(page)
     wide = _read(page, large)
     _read(page, small)
-    check = {"album": _album, "inbox": _inbox, "tasks": _tasks, "stock": _stock}
-    return check[case](page, narrow, wide)
+    notes = [] if diagnostics is None else diagnostics
+    _markers(narrow, _INITIAL[case], notes)
+    check = {"album": _album, "inbox": _inbox, "tasks": _tasks, "stock": _stock,
+             "itinerary": _itinerary}
+    return check[case](page, narrow, wide, notes)

@@ -1,7 +1,11 @@
 # Apple Human Interface Guidelines
 
-Use for an Apple target or an explicitly requested Apple-inspired hierarchy.
-For a web adaptation, keep browser navigation, focus and scaling behavior.
+## Screen decisions
+
+Group related content on a stable reading surface. Reserve emphasis for the
+current choice and the primary action. Keep persistent controls clear of
+scrollable content by reserving their actual height plus any safe inset.
+Recheck the last item with long labels and enlarged text.
 
 ## Platform guidance
 

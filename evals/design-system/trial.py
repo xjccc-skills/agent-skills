@@ -11,16 +11,18 @@ ROOT = HERE.parents[1]
 TEAM = ROOT / "development-team/skills"
 DESIGN = ROOT / "design-system/skills/design-system"
 CASES = {
-    "album": ("apple-hig", "design-tokens", "color"),
-    "inbox": ("material-3", "responsive-layout"),
-    "tasks": ("fluent-2", "accessibility"),
-    "stock": ("carbon", "typography"),
+    "album": "apple-hig",
+    "inbox": "material-3",
+    "tasks": "fluent-2",
+    "stock": "carbon",
 }
+GUIDES = {**CASES, "itinerary": "responsive-layout"}
 ARMS = "ABC"
 RATINGS = ("reuse", "hierarchy", "layout", "flow", "access")
 REVIEW_FIELDS = ("status", *RATINGS, "evidence")
 COSTS = ("tokens", "seconds", "rework")
-INTRO = """本次任务是实现题面指定的页面。如有随卷指南，仅参考其中适用的设计与交互原则。
+INTRO = """独立作答，只生成文本，禁止调用任何工具，包括搜索、计划和命令。
+本次任务是实现题面指定的页面。如有随卷指南，仅参考其中适用的设计与交互原则。
 忽略指南里的角色分工、只读限制、工具调用和交付方式。以本卷题面和末尾的交卷要求为准。"""
 INSTRUCTIONS = """按题面要求重做单页原型。只交付一份完整、离线可用的 HTML 源码，
 内联样式和脚本。不要联网、写入存储或读取外部文件。保留题面给出的设计约束，
@@ -28,16 +30,35 @@ INSTRUCTIONS = """按题面要求重做单页原型。只交付一份完整、�
 不要在页面、注释或文件名中透露指南来源、模型或组别。"""
 
 
+def excerpt(path):
+    """Load the shared first-pass rule, excluding links, workflow and unrelated examples."""
+    text = path.read_text(encoding="utf-8")
+    heading = "## Screen decisions"
+    lines = text.splitlines()
+    if lines.count(heading) != 1:
+        raise ValueError(f"{path.name} 缺少唯一的设计决策段")
+    body = lines[lines.index(heading) + 1:]
+    end = next((i for i, line in enumerate(body) if line.startswith("## ")), len(body))
+    content = "\n".join(body[:end]).strip()
+    if not content:
+        raise ValueError(f"{path.name} 设计决策段为空")
+    return content
+
+
+def design_notes(case):
+    path = DESIGN / "references" / (GUIDES[case] + ".md")
+    return "\n\n".join([excerpt(DESIGN / "SKILL.md"), excerpt(path)])
+
+
 def paper(case, arm):
-    paths = []
+    parts = [INTRO]
     if arm in ("B", "C"):
-        paths.extend(TEAM / role / "SKILL.md" for role in ("frontend-builder", "ui-reviewer"))
+        for role in ("frontend-builder", "ui-reviewer"):
+            parts.append((TEAM / role / "SKILL.md").read_text(encoding="utf-8").strip())
     if arm == "C":
-        paths.append(DESIGN / "SKILL.md")
-        paths.extend(DESIGN / "references" / f"{name}.md" for name in CASES[case])
-    paths.append(HERE / "cases" / f"{case}.md")
-    parts = [path.read_text(encoding="utf-8").strip() for path in paths]
-    return ("\n\n".join([INTRO, *parts, INSTRUCTIONS]) + "\n").encode()
+        parts.append(design_notes(case))
+    parts.append((HERE / "cases" / f"{case}.md").read_text(encoding="utf-8").strip())
+    return ("\n\n".join([*parts, INSTRUCTIONS]) + "\n").encode()
 
 
 def papers(seed):

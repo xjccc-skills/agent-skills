@@ -9,6 +9,37 @@ from contextlib import closing
 from pathlib import Path
 
 
+class _ToolActivity(ValueError):
+    """The host reported a tool call or tool output, even if it also returned HTML."""
+
+
+class _Incomplete(ValueError):
+    """No complete answer was received for this turn."""
+
+
+class _HostChanged(ValueError):
+    """The selected program or model no longer matches the original plan."""
+
+
+def diagnostic(exc: Exception) -> str:
+    """Only fixed labels may enter receipts. Exceptions can contain transcript data."""
+    if isinstance(exc, _ToolActivity):
+        return "含工具调用事件，按规则排除"
+    if isinstance(exc, _Incomplete):
+        return "未收到完整答卷"
+    if isinstance(exc, _HostChanged):
+        return "本机模型或适配程序已变更"
+    if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
+        return "客户端请求超时"
+    if isinstance(exc, OSError):
+        return "本机服务或文件不可用"
+    if isinstance(exc, (RuntimeError, subprocess.SubprocessError)):
+        return "客户端或服务运行失败"
+    if isinstance(exc, ValueError):
+        return "回执格式或校验异常"
+    return "未识别的客户端错误"
+
+
 def _cli(args, prompt="", timeout=30):
     with tempfile.TemporaryDirectory(prefix="design-trial-") as directory:
         try:
@@ -105,18 +136,35 @@ def catalog(host: str) -> tuple[str, dict[str, str | None]]:
 
 
 def _answer(text, usage, status="ok"):
+    if text is None:
+        raise _Incomplete("missing answer text")
     if not isinstance(text, str):
-        raise ValueError("missing answer text")
+        raise ValueError("invalid answer text")
     counts = {key: usage.get(key) for key in ("input_tokens", "output_tokens")}
     if any(n is not None and (type(n) is not int or not 0 <= n < 2**63) for n in counts.values()):
         raise ValueError("invalid token usage")
     return text, counts, status
 
 
+def _reject_tools(event):
+    # Unknown items remain ineligible, without calling every protocol change a tool.
+    if (event.get("type") in ("command_execution", "mcp_tool_call", "dynamic_tool_call", "collab_tool_call",
+                              "web_search", "file_change", "todo_list", "image_generation", "tool_call")
+            or event.get("tool_calls") or event.get("function_call")):
+        raise _ToolActivity("tool activity")
+
+
 def _codex(raw):
     events = [_object(json.loads(line)) for line in raw.split("\n") if line.strip()]
-    if (len(events) < 4 or events[0].get("type") != "thread.started" or not events[0].get("thread_id")
-            or events[1].get("type") != "turn.started" or events[-1].get("type") != "turn.completed"):
+    for event in events:
+        _reject_tools(event)
+        if "item" in event:
+            _reject_tools(_object(event["item"]))
+    if not events or events[-1].get("type") != "turn.completed":
+        raise _Incomplete("unfinished Codex turn")
+    if (len(events) < 3 or events[0].get("type") != "thread.started"
+            or not isinstance(events[0].get("thread_id"), str) or not events[0]["thread_id"]
+            or events[1].get("type") != "turn.started"):
         raise ValueError("expected one completed Codex turn")
     answer = None
     pending, completed = {}, set()
@@ -127,7 +175,7 @@ def _codex(raw):
         key, kind = item.get("id"), item.get("type")
         if (not isinstance(key, str) or not key or kind not in ("agent_message", "reasoning")
                 or key in completed or pending.get(key, kind) != kind):
-            raise ValueError("invalid item or tool activity")
+            raise ValueError("invalid Codex item")
         if event["type"] == "item.completed":
             pending.pop(key, None)
             completed.add(key)
@@ -136,8 +184,9 @@ def _codex(raw):
         else:
             pending[key] = kind
     if pending:
-        raise ValueError("unfinished Codex item")
-    return _answer(answer, _object(events[-1].get("usage", {})))
+        raise _Incomplete("unfinished Codex item")
+    usage = events[-1].get("usage")
+    return _answer(answer, {} if usage is None else _object(usage))
 
 
 def request(config: dict, model: str, prompt: str) -> tuple[str, dict, str]:
@@ -151,7 +200,9 @@ def request(config: dict, model: str, prompt: str) -> tuple[str, dict, str]:
                 "--skip-git-repo-check", "--sandbox", "read-only", "--model", model,
                 "-c", "project_doc_max_bytes=0", "-c", 'approval_policy="never"',
                 "-c", 'web_search="disabled"', "-c", "features={shell_tool=false, unified_exec=false, "
-                "apps=false, plugins=false, memories=false, hooks=false, multi_agent=false, "
+                "apps=false, plugins=false, memories=false, hooks=false, multi_agent=false, multi_agent_v2=false, "
+                "skill_search=false, skill_mcp_dependency_install=false, tool_suggest=false, sleep_tool=false, "
+                "goals=false, unbounded_connection_retries=false, "
                 "browser_use=false, computer_use=false, image_generation=false, view_image=false, "
                 "code_mode_host=false, skip_host_skill_discovery=true}"]
         if config["effort"]:
@@ -164,20 +215,23 @@ def request(config: dict, model: str, prompt: str) -> tuple[str, dict, str]:
             raise ValueError("expected an absolute adapter path")
         with program.open("rb") as file:
             if hashlib.file_digest(file, "sha256").hexdigest() != env["sha256"]:
-                raise ValueError("adapter changed")
+                raise _HostChanged("adapter changed")
         return _answer(_cli([str(program), model], prompt, timeout), {})
     if host != "ollama":
         raise ValueError("unknown model host")
     expected = config["environment"]["digests"].get(model)
     if not expected or _weights(timeout).get(model) != expected:
-        raise ValueError("local model changed")
+        raise _HostChanged("local model changed")
     body = dict(model=model, messages=[dict(role="user", content=prompt)], stream=False,
                 keep_alive=0, options=dict(temperature=0, num_ctx=32768, num_predict=16384))
     result = _ollama("chat", body, timeout)
     message = _object(result.get("message"))
     reason = result.get("done_reason")
-    if (result.get("model") != model or result.get("done") is not True or reason not in ("stop", "length")
-            or message.get("role") != "assistant" or message.get("tool_calls")):
-        raise ValueError("incomplete Ollama response")
+    _reject_tools(result)
+    _reject_tools(message)
+    if result.get("model") != model or message.get("role") != "assistant":
+        raise ValueError("unexpected Ollama response")
+    if result.get("done") is not True or reason not in ("stop", "length"):
+        raise _Incomplete("incomplete Ollama response")
     usage = dict(input_tokens=result.get("prompt_eval_count"), output_tokens=result.get("eval_count"))
     return _answer(message.get("content"), usage, "ok" if reason == "stop" else "truncated")

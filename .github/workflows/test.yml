@@ -76,4 +76,4 @@ jobs:
           source "$RUNNER_TEMP/design-test/bin/activate"
           python3 -m pip install --quiet playwright==1.56.0
           google-chrome --version
-          python3 -B evals/design-system/browser_smoke.py
+          python3 -B -m unittest discover -s evals/design-system -p 'browser_*.py' -v

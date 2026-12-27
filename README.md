@@ -64,8 +64,9 @@ The [development guide](development-team/) covers individual development skills.
 ## Repository maintenance
 
 The [design trials](evals/design-system/README.md) compare three sets of
-guidance on four web tasks. Run a local model batch for paired scores and
-browser screenshots, or use the offline demo and manual review tools.
+guidance on four web tasks and an optional editing task. Run a local model
+batch for paired scores and browser screenshots. Use the offline demo to
+test the workflow, then score visual quality independently on anonymized images.
 Only the batch runner's `run` and `resume` commands request model answers.
 
 For changes to the native adapter, run the [Cinetic evaluation cases](evals/cinetic-native/)

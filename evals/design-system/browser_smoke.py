@@ -31,10 +31,21 @@ class BrowserSmoke(unittest.TestCase):
                         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
                         self.assertEqual(struct.unpack(">II", png[16:24]), expected)
             print("12 synthetic submissions, 120 checks, 24 viewport PNGs")
+            with (out / "visual.csv").open(encoding="utf-8", newline="") as file:
+                header, *marks = csv.reader(file)
+            self.assertEqual(len(marks), 12)
+            with (out / "visual.csv").open("w", encoding="utf-8", newline="") as file:
+                writer = csv.writer(file)
+                writer.writerow(header)
+                for row in marks:
+                    writer.writerow([*row[:3], "2", "1", "2", "2", "1", "合成评分，验证配对"])
+            self.assertEqual(bench.main(["visual", str(out)]), 0)
+            visual = json.loads((out / "visual-summary.json").read_bytes())
+            self.assertEqual(visual["models"][bench.DEMO]["paired"], 4)
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome", chromium_sandbox=True)
                 page = browser.new_page(offline=True)
-                for filename in ("report.html", "blind.html"):
+                for filename in ("report.html", "blind.html", "visual-report.html"):
                     page.goto((out / filename).as_uri())
                     page.evaluate("""() => {
                         for (const group of document.querySelectorAll('details')) group.open = true;
@@ -47,6 +58,18 @@ class BrowserSmoke(unittest.TestCase):
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                     print(filename, "all 24 images load, layout fits 390 and 1440 px")
                 browser.close()
+
+    def test_itinerary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "extra"
+            self.assertEqual(bench.main(["demo", "--out", str(out), "--tasks", "itinerary"]), 0)
+            with (out / "scores.csv").open(encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual(len(rows), 3)
+            for row in rows:
+                self.assertEqual(row["points"], "10", (row["checks"], row["diagnostics"]))
+            self.assertEqual(len(list((out / "shots").glob("*.png"))), 6)
+            print("3 itinerary submissions, 30 checks, 6 viewport PNGs")
 
     def test_negative_controls(self):
         blank = render("chrome", "tasks", "<html><body>无可用控件</body></html>")

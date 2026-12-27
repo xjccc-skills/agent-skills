@@ -1,7 +1,11 @@
 # Material Design 3
 
-Use when the project follows Material or a task needs adaptive panes.
-Adopt the relevant layout pattern independently of the rendering framework.
+## Screen decisions
+
+Keep selection by stable ID separate from which pane is visible. Back can
+close a detail pane while the current item stays selected. Let both panes
+read the same state when they fit. Recheck the active row, its details,
+return focus and scroll position after resizing in both directions.
 
 ## Platform guidance
 
@@ -17,10 +21,6 @@ Adopt the relevant layout pattern independently of the rendering framework.
   space the content needs in local units.
 
 ## Project example and checks
-
-For an inbox, keep one selection by message ID. Show list and detail together
-when both fit. On collapse, keep an open message visible. With no selection,
-show the list and use a placeholder for the additional pane when expanded.
 
 Open a message partway down a filtered list. Narrow the window, use Back and
 verify the filter and scroll position. Reopen the message and widen the window.

@@ -29,7 +29,7 @@ class DesignTrial(unittest.TestCase):
 
     def test_same_tasks_and_only_selected_guides(self):
         self.assertEqual(len(self.batch), 12)
-        for case, refs in trial.CASES.items():
+        for case, ref in trial.GUIDES.items():
             a, b, c = (trial.paper(case, arm) for arm in trial.ARMS)
             intro = trial.INTRO.encode() + b"\n\n"
             self.assertTrue(all(prompt.startswith(intro) for prompt in (a, b, c)))
@@ -40,12 +40,18 @@ class DesignTrial(unittest.TestCase):
             self.assertNotIn(b"name: ui-reviewer", a)
             self.assertIn(b"name: ui-reviewer", b)
             self.assertNotIn(b"name: design-system", b)
-            self.assertIn(b"name: design-system", c)
-            for names in trial.CASES.values():
-                for name in names:
-                    doc = trial.DESIGN / "references" / f"{name}.md"
-                    contents = doc.read_text(encoding="utf-8").strip().encode()
-                    self.assertEqual(contents in c, name in refs)
+            self.assertEqual(c, b.replace(shared, trial.design_notes(case).encode() + b"\n\n" + shared))
+            self.assertNotIn(b"## Project example", c)
+            for name in trial.GUIDES.values():
+                doc = trial.DESIGN / "references" / f"{name}.md"
+                self.assertEqual(trial.excerpt(doc).encode() in c, name == ref)
+
+    def test_empty_or_duplicate_sections_stop_dispatch(self):
+        path = self.out / "guide.md"
+        for text in ("other", "x\n## Screen decisions\n", "x\n## Screen decisions\ntext\n## Screen decisions\n"):
+            path.write_text(text, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                trial.excerpt(path)
 
     def test_excludes_missing_triple_but_counts_failed_submission(self):
         self.fill(missing=["album"], invalid=["stock"])

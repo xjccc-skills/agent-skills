@@ -10,7 +10,19 @@ import re
 from trial import ARMS
 
 
-CASES = {"album": "相册选页", "inbox": "旅行收件箱", "tasks": "待办浮窗", "stock": "仓库盘点"}
+RUBRIC = (
+    "对照同一编号的两张原图，按层次（主次与操作入口）、排版（文字可读与对齐）、"
+    "留白（间距与分组）、配色（辨识与协调）、一致性（两种宽度下的视觉语言）分别评分。"
+    "每项 0 分表示有明显问题，1 分表示基本可用但有不足，2 分表示两种宽度均表现良好。"
+    "只评截图中看得见的效果，不推断交互。"
+)
+SHEET_INSTRUCTIONS = (
+    "保留编号、题目和图版。在 visual.csv 填五个整数，并在依据栏写下具体可见的细节。未评请将这六栏全部留空。"
+)
+
+
+CASES = {"album": "相册选页", "inbox": "旅行收件箱", "tasks": "待办浮窗", "stock": "仓库盘点",
+         "itinerary": "行程编辑"}
 STATUS = {"rated": "有效", "invalid": "无效", "missing": "缺测"}
 VIEWPORTS = {"narrow": "窄屏", "wide": "宽屏"}
 
@@ -61,6 +73,8 @@ def _summarize(groups):
         arms[arm] = {
             **{status: statuses.count(status) for status in STATUS},
             "points": points,
+            "perfect": sum(group[arm]["points"] == 10 for group in paired) if paired else None,
+            "below_six": sum(group[arm]["points"] < 6 for group in paired) if paired else None,
             "mean_points": points / len(paired) if paired else None,
             "delta_vs_b": sum(diffs) / len(diffs) if diffs else None,
             "wins": sum(d > 0 for d in diffs) if diffs else None,
@@ -82,7 +96,7 @@ def _write_csv(path, models):
     fields = ("id", "model", "case", "repeat", "arm", "status", "points", "tokens", "seconds", "reason")
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow([*fields, "paired", "checks", *VIEWPORTS])
+        writer.writerow([*fields, "paired", "checks", *VIEWPORTS, "diagnostics"])
         for groups in models.values():
             for group in groups.values():
                 for row in group.values():
@@ -91,6 +105,7 @@ def _write_csv(path, models):
                         *(_csv_value(row[name]) for name in fields),
                         _paired(group), json.dumps(row["checks"], ensure_ascii=False),
                         *(shot if shot in row["screenshots"] else "" for shot in shots),
+                        json.dumps(row.get("diagnostics", []), ensure_ascii=False),
                     ])
 
 
@@ -98,7 +113,7 @@ def _number(value, spec="d"):
     return "—" if value is None else format(value, spec)
 
 
-def _table(model, stats, index):
+def _table(model, stats, index=None):
     def record(arm):
         if arm["wins"] is None:
             return "—"
@@ -106,8 +121,9 @@ def _table(model, stats, index):
 
     planned, paired = stats["planned"], stats["paired"]
     headers = "".join(f'<th scope="col">{arm} 组</th>' for arm in ARMS)
+    link = "" if index is None else f'　<a href="#samples-{index}">逐题查看 ↓</a>'
     table = [
-        f'<h2>{escape(model)}</h2><p>完整配对 {paired} / {planned}　<a href="#samples-{index}">逐题查看 ↓</a></p>',
+        f'<h2>{escape(model)}</h2><p>完整配对 {paired} / {planned}{link}</p>',
         f'<table><thead><tr><th scope="col">指标</th>{headers}</tr></thead><tbody>',
     ]
     metrics = {
@@ -116,6 +132,8 @@ def _table(model, stats, index):
         "缺测": lambda a: a["missing"],
         "总分": lambda a: _number(a["points"]),
         "均分 / 10": lambda a: _number(a["mean_points"], ".2f"),
+        "满分卷": lambda a: _number(a["perfect"]),
+        "低于 6 分": lambda a: _number(a["below_six"]),
         "均分差（对 B）": lambda a: _number(a["delta_vs_b"], "+.2f"),
         "胜 / 平 / 负（对 B）": record,
         "总耗时（秒）": lambda a: _number(a["seconds"], ",.2f"),
@@ -127,7 +145,7 @@ def _table(model, stats, index):
     return "".join(table) + "</tbody></table>"
 
 
-def _screenshots(row):
+def screenshots(row):
     figures = []
     for size, path in _paths(row["id"]).items():
         label = VIEWPORTS[size]
@@ -139,13 +157,13 @@ def _screenshots(row):
     return "".join(figures)
 
 
-def _blind(rows):
-    page = [HEAD, "<main><h1>匿名截图</h1>"]
+def blind_page(rows):
+    page = [HEAD, "<main><h1>匿名截图</h1>", f"<p>{escape(RUBRIC + SHEET_INSTRUCTIONS)}</p>"]
     by_id = sorted(rows, key=itemgetter("case", "id"))
     for case, items in groupby(by_id, key=itemgetter("case")):
         page.append(f'<h2>{CASES[case]}</h2><div class="samples">')
         for row in items:
-            page.append(f'<article><code>{row["id"]}</code>{_screenshots(row)}</article>')
+            page.append(f'<article><code>{row["id"]}</code>{screenshots(row)}</article>')
         page.append("</div>")
     return "".join(page) + "</main></body></html>\n"
 
@@ -159,10 +177,13 @@ def _sample(row):
     ]
     if row["reason"]:
         info.append(f'<p>{escape(row["reason"])}</p>')
+    if row.get("diagnostics"):
+        notes = "。".join(escape(note) for note in row["diagnostics"])
+        info.append(f'<p class="notes">复核线索　{notes}</p>')
     failed = [escape(name) for name, passed in row["checks"].items() if not passed]
     if failed:
         info.append("<strong>未通过</strong><ul>" + "".join(f"<li>{name}</li>" for name in failed) + "</ul>")
-    return f'<article><div>{"".join(info)}</div>{_screenshots(row)}</article>'
+    return f'<article><div>{"".join(info)}</div>{screenshots(row)}</article>'
 
 
 def _details(model, groups, index):
@@ -198,6 +219,7 @@ details{padding:0;margin-bottom:.6rem}summary{cursor:pointer;padding:1rem;font-w
 summary span{float:right}.samples{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 1rem 1rem}
 article{display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
 img{display:block;max-width:100%;max-height:26rem;margin:.5rem auto 0;border:1px solid #d7dcd7}
+.notes{padding:.6rem;background:#fff3dd;color:#744306;border-radius:.4rem}
 code,article span{color:#55605e}ul{margin:0;padding-left:1.3rem}
 @media(max-width:46rem){
 body{padding:1rem}h1{font-size:1.6rem}.samples{grid-template-columns:1fr}summary span{float:none;display:block}
@@ -206,9 +228,9 @@ table{font-size:.875rem}section,.samples,summary,article{padding:.65rem}th,td{pa
 </style></head><body id="top">
 """
 
-INTRO = """<header><h1>设计三组盲测 · 自动评分</h1>
+INTRO = """<header><h1>D2 设计盲测 · 自动评分</h1>
 <p>A 组只看公共题面。B 组另有前端实现和界面审查指南。C 组在 B 组基础上增加设计系统指南。</p>
-<p>每卷 10 项可测要求，每项 1 分。分数不评价审美。截图仅供复核，交互以实测记录为准。</p>
+<p>每卷 10 项可测要求，每项 1 分。视觉评分单独汇总。复核线索帮助定位首个失败步骤，后续失分可能来自同一处问题。</p>
 <p>有效、无效和缺测覆盖全部计划。其余指标只比较同模型、同题、同轮的完整三卷。
 无效卷计 0 分，任一卷缺测则三卷均排除。任一纳入卷用量不全时，三组该项总计均留空。— 表示数据不足或不适用。</p>
 <a href="scores.csv">逐卷分数 CSV</a>　<a href="summary.json">汇总 JSON</a></header>
@@ -221,10 +243,20 @@ def write_report(out: Path, rows: list[dict]) -> None:
     stats = {model: _summarize(groups) for model, groups in models.items()}
     tables = "".join(f"<section>{_table(model, stats[model], i)}</section>" for i, model in enumerate(models))
     samples = "".join(_details(model, groups, i) for i, (model, groups) in enumerate(models.items()))
-    page = HEAD + INTRO + f'<main><div class="tables">{tables}</div>{samples}</main></body></html>\n'
-    summary = json.dumps({"models": stats}, ensure_ascii=False, indent=2, allow_nan=False)
+    combined = {(model, case, repeat): group for model, groups in models.items()
+                for (case, repeat), group in groups.items()}
+    overall = _summarize(combined)
+    by_case = {case: _summarize({k: g for k, g in combined.items() if k[1] == case})
+               for case in sorted({k[1] for k in combined})}
+    case_tables = "".join(f"<section>{_table(CASES[k], v)}</section>" for k, v in by_case.items())
+    page = (HEAD + INTRO + '<main><div class="tables"><section>' + _table("全部配对", overall)
+            + '</section></div><details><summary>按题汇总</summary>'
+            + f'<div class="tables">{case_tables}</div></details><h2>按模型查看</h2>'
+            + f'<div class="tables">{tables}</div>{samples}</main></body></html>\n')
+    summary = json.dumps({"suite": "D2", "overall": overall, "cases": by_case, "models": stats},
+                         ensure_ascii=False, indent=2, allow_nan=False)
     out.mkdir(exist_ok=True, parents=True)
     _write_csv(out / "scores.csv", models)
     (out / "summary.json").write_text(summary + "\n", encoding="utf-8")
-    (out / "blind.html").write_text(_blind(rows), encoding="utf-8")
+    (out / "blind.html").write_text(blind_page(rows), encoding="utf-8")
     (out / "report.html").write_text(page, encoding="utf-8")

@@ -1,8 +1,11 @@
 # IBM Carbon
 
-Use for dense comparisons, filtering and batch operations. In a product
-with another visual language, reuse its table and borrow only the relevant
-information structure.
+## Screen decisions
+
+Keep each value, unit and plain-language status associated with its record
+across layouts. Align comparable values. Derive visible rows and totals
+from the same query and filters. Distinguish no matches from a failed load.
+Clearing one constraint should preserve the others.
 
 ## System guidance
 

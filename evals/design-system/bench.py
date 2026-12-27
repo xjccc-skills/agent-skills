@@ -14,15 +14,17 @@ import time
 
 from compare_report import write_report
 import model_hosts
+import visual_review
 from page_checks import instructions
-from render_page import document, render
-from trial import ARMS, CASES, HERE, ROOT, paper
+from render_page import document, format_issue, render
+from trial import ARMS, CASES, GUIDES, HERE, ROOT, paper
 
 HOSTS = ("codex", "ollama", "command")
 CHANNELS = ("chrome", "chromium")
 ORDERS = ("ABC", "BCA", "CAB", "ACB", "CBA", "BAC")
 DEMO = "demo-fixtures"
-FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py", "compare_report.py")
+FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py",
+         "compare_report.py", "visual_review.py")
 
 
 def digest(data):
@@ -76,7 +78,7 @@ def validate(config):
         names = config[key]
         if not isinstance(names, list) or not names or len(names) != len(set(names)):
             raise ValueError(f"{key} 不能为空或重复")
-    if not set(config["tasks"]).issubset(CASES):
+    if not set(config["tasks"]).issubset(GUIDES):
         raise ValueError("题目未知")
     for name in config["models"]:
         model_hosts.validate_model(name)
@@ -85,8 +87,10 @@ def validate(config):
 
 
 def prompt(case, arm):
-    return paper(case, arm) + ("\n" + instructions(case) +
-        "\n只返回一个从 <html> 到 </html> 的完整文档，可含 doctype。不要添加说明。\n").encode()
+    contract = ("\n" + instructions(case) +
+                "\n交卷前自行核对控件标记和完整操作路径。只返回一个从 <html> 到 </html> 的完整文档，"
+                "可含 doctype。不要添加说明。\n")
+    return paper(case, arm) + contract.encode()
 
 
 def build_plan(config, seed):
@@ -105,7 +109,12 @@ def build_plan(config, seed):
                                        arm=arm, sha256=digest(prompt(case, arm))))
     sources = {name: digest((HERE / name).read_bytes()) for name in FILES}
     fingerprint = digest(json.dumps(config, sort_keys=True).encode())
-    return dict(config=config, config_sha256=fingerprint, seed=seed, sources=sources, trials=trials)
+    materials = {
+        case: dict(guide=GUIDES[case], extra_bytes=len(prompt(case, "C")) - len(prompt(case, "B")))
+        for case in config["tasks"]
+    }
+    return dict(suite="D2", config=config, config_sha256=fingerprint, seed=seed,
+                sources=sources, materials=materials, trials=trials)
 
 
 def prepare(out, config):
@@ -121,6 +130,8 @@ def prepare(out, config):
 
 def read_plan(out):
     plan = json.loads((out / "plan.json").read_bytes())
+    if plan.get("suite") != "D2":
+        raise ValueError("批次版本不匹配。请用原提交复算 D1，D2 另开目录")
     if plan != build_plan(plan["config"], plan["seed"]):
         raise ValueError("计划、题面或代码已改变，请切回原版本")
     for row in plan["trials"]:
@@ -155,7 +166,7 @@ def collect(out, row, config):
             text, usage, status = model_hosts.request(config, row["model"], payload.decode())
         data = text.encode()
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
-        data, usage, status, error = b"", {}, "error", type(exc).__name__
+        data, usage, status, error = b"", {}, "error", model_hosts.diagnostic(exc)
     seconds = None if config["host"] == "demo" else round(time.monotonic() - start, 3)
     publish(out / "answers" / f"{key}.txt", data)
     publish(out / "receipts" / f"{key}.json", dict(id=key, prompt=row["sha256"], answer=digest(data),
@@ -221,9 +232,10 @@ def grade(out, row, config):
     if None not in counts:
         result["tokens"] = sum(counts)
     result["seconds"] = record["seconds"]
-    html = document(data.decode())
+    raw = data.decode()
+    html = document(raw)
     if record["status"] == "truncated" or not html:
-        reason = "输出被截断" if record["status"] == "truncated" else "需要一份独立 HTML 文档"
+        reason = "输出被截断" if record["status"] == "truncated" else format_issue(raw)
         return dict(result, status="invalid", points=0, reason=reason)
     try:
         measured = render(config["browser"], row["case"], html, out, key)
@@ -236,7 +248,8 @@ def grade(out, row, config):
     if "invalid" in measured:
         return dict(result, status="invalid", points=0, reason=measured["invalid"])
     return dict(result, status="rated", points=sum(measured["checks"].values()), reason="",
-                checks=measured["checks"], screenshots=measured["screenshots"])
+                checks=measured["checks"], screenshots=measured["screenshots"],
+                diagnostics=measured.get("diagnostics", []))
 
 
 def score(out, plan):
@@ -246,6 +259,7 @@ def score(out, plan):
         results.append(result)
         print(f"{row['id']} {result['status']}", flush=True)
     write_report(out, results)
+    visual_review.prepare(out, results)
     rated = sum(r["status"] == "rated" for r in results)
     print(f"可评 {rated}/{len(results)} · {out / 'report.html'}")
     return 0 if rated == len(results) else 1
@@ -259,6 +273,8 @@ def main(argv=None):
     run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
     resume = modes.add_parser("resume", help="send unissued trials only, may consume quota")
     demo = modes.add_parser("demo", help="use synthetic answers, no inference")
+    modes.add_parser("pack", help="export anonymous and scored ZIPs offline").add_argument("out", type=Path)
+    modes.add_parser("visual", help="reveal independent visual scores offline").add_argument("out", type=Path)
     modes.add_parser("score", help="render and score saved answers offline").add_argument("out", type=Path)
     for mode in (run, resume, demo):
         mode.add_argument("--out", type=Path, required=True)
@@ -268,7 +284,7 @@ def main(argv=None):
         mode.add_argument("--jobs", type=int, default=1)
     for mode in (run, demo):
         mode.add_argument("--browser", choices=CHANNELS, default="chrome")
-        mode.add_argument("--tasks", nargs="+", choices=CASES, default=list(CASES))
+        mode.add_argument("--tasks", nargs="+", choices=GUIDES, default=list(CASES))
     demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None)
     selection = run.add_mutually_exclusive_group(required=True)
     selection.add_argument("--models", nargs="+")
@@ -285,8 +301,17 @@ def main(argv=None):
     out = args.out.expanduser().resolve()
     if out.is_relative_to(ROOT) or getattr(args, "jobs", 1) < 1:
         raise ValueError("使用仓库外的目录，并发数至少为 1")
+    if args.mode == "pack":
+        visual_review.pack(out)
+        print(out / "blind.zip", out / "results.zip", sep="\n")
+        return 0
+    if args.mode == "visual":
+        visual_review.reveal(out)
+        print(out / "visual-report.html")
+        return 0
     if args.mode in ("resume", "score"):
         plan = read_plan(out)
+        visual_review.check_rerender(out)
         config = plan["config"]
         if args.mode == "resume":
             if args.host != config["host"]:

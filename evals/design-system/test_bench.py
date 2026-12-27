@@ -139,3 +139,73 @@ class Batch(unittest.TestCase):
         self.assertEqual(document(f"```html\n{html}\n```"), html)
         for raw in ("", "<html>未完成", "说明" + html, html + html):
             self.assertIsNone(document(raw))
+
+    def test_visual_and_pack_commands_are_offline_and_keep_the_blind_copy_clean(self):
+        from zipfile import ZipFile
+
+        self.assertEqual(bench.main(["demo", "--out", str(self.out), "--tasks", "itinerary"]), 0)
+        self.assertEqual(len(self.read("plan.json")["trials"]), 3)
+        with (self.out / "visual.csv").open(encoding="utf-8", newline="") as file:
+            header, *marks = csv.reader(file)
+        with (self.out / "visual.csv").open("w", encoding="utf-8", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(header)
+            for row in marks:
+                writer.writerow([*row[:3], "1", "1", "2", "2", "2", "private reviewer"])
+        self.browser.reset_mock()
+        self.assertEqual(bench.main(["visual", str(self.out)]), 0)
+        # A stale or accidentally replaced blind page must not expose the scored report.
+        (self.out / "blind.html").write_bytes((self.out / "report.html").read_bytes())
+        self.assertEqual(bench.main(["pack", str(self.out)]), 0)
+        self.browser.assert_not_called()
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+        self.assertEqual(self.read("visual-summary.json")["models"][bench.DEMO]["paired"], 1)
+        expected = sorted("shots/" + f.name for f in (self.out / "shots").glob("*.png"))
+        with ZipFile(self.out / "blind.zip") as bundle:
+            self.assertEqual(bundle.namelist(), ["blind.html", "visual.csv", *expected])
+            for name in bundle.namelist():
+                self.assertNotIn(b"private reviewer", bundle.read(name))
+                self.assertNotIn(bench.DEMO.encode(), bundle.read(name))
+            self.assertEqual(len({entry.date_time for entry in bundle.infolist()}), 1)
+        with ZipFile(self.out / "results.zip") as bundle:
+            self.assertEqual(bundle.namelist(), ["report.html", "scores.csv", "summary.json", *expected])
+
+    def test_legacy_batch_cannot_auto_dispatch(self):
+        self.out.mkdir()
+        (self.out / "plan.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "原提交"):
+            bench.main(self.resume_args)
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+
+    def test_output_diagnostics_do_not_disclose_the_answer(self):
+        from render_page import format_issue
+
+        for raw, label in [("", "空答卷"), ("私有", "缺少 HTML 起始"), ("<html>私有", "缺少 HTML 结束"),
+                           ("<html>私有</html><html></html>", "多个 HTML"), ("私有<html></html>", "附加内容")]:
+            with self.subTest(raw=raw):
+                self.assertIsNone(document(raw))
+                self.assertNotIn("私有", format_issue(raw))
+                self.assertIn(label, format_issue(raw))
+
+    def test_visual_marks_and_published_reports_protect_the_original_screenshots(self):
+        self.assertEqual(bench.main(self.run_args + ["--tasks", "album"]), 0)
+        sheet = self.out / "visual.csv"
+        with sheet.open(encoding="utf-8", newline="") as file:
+            header, *rows = csv.reader(file)
+        rows[0][3:] = ["2"] * 5 + ["旧图证据"]
+        with sheet.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(header)
+            writer.writerows(rows)
+        self.browser.reset_mock()
+        self.request.reset_mock()
+        with self.assertRaisesRegex(ValueError, "视觉评分"):
+            bench.main(self.resume_args)
+        self.assertEqual(bench.main(["visual", str(self.out)]), 0)
+        sheet.rename(self.out / "saved.csv")
+        with self.assertRaisesRegex(ValueError, "视觉评分"):
+            bench.main(["score", str(self.out)])
+        self.browser.assert_not_called()
+        self.request.assert_not_called()

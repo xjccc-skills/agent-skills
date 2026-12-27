@@ -1,5 +1,14 @@
 # Adapt to the space the content has
 
+## Screen decisions
+
+Separate draft state from viewport state. Keep input, validation feedback
+and saved values attached to stable record IDs as controls move or wrap.
+Keep recovery within reach and distinguish cancelling an edit from undoing
+an accepted change. Check the return path with the keyboard open.
+
+## Check available space
+
 Start from the host's available content area after insets, navigation,
 keyboard and persistent tools. Inspect the existing grid, column minima,
 gaps and outer gutters. Test actual window sizes, including split view.

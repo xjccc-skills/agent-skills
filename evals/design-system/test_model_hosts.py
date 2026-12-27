@@ -62,6 +62,9 @@ class CodexHost(unittest.TestCase):
             self.assertIn("--ephemeral", args)
             self.assertIn("read-only", args)
             self.assertIn('web_search="disabled"', args)
+            flags = next(arg for arg in args if arg.startswith("features={"))
+            for feature in ("shell_tool", "skill_search", "tool_suggest", "multi_agent_v2", "sleep_tool"):
+                self.assertIn(feature + "=false", flags)
             self.assertIn('model_reasoning_effort="high"', args)
             output = "\n".join(map(json.dumps, self.events))
             return subprocess.CompletedProcess(args, 0, stdout=output.encode())
@@ -70,6 +73,63 @@ class CodexHost(unittest.TestCase):
         answer = hosts.request(dict(config("codex"), effort="high"), "first", "题面")
         self.assertEqual(answer, ("<html>答卷</html>", {"input_tokens": 40, "output_tokens": 15}, "ok"))
         self.assertFalse(Path(run.call_args.kwargs["cwd"]).exists())
+
+    def test_optional_usage_keeps_missing_counts_unknown(self):
+        for completion in (dict(type="turn.completed"), dict(type="turn.completed", usage=None)):
+            events = [*self.events[:-1], completion]
+            answer, usage, status = hosts._codex("\n".join(map(json.dumps, events)))
+            self.assertEqual((answer, status), ("<html>答卷</html>", "ok"))
+            self.assertEqual(usage, {"input_tokens": None, "output_tokens": None})
+        with self.assertRaises(ValueError):
+            hosts._codex("\n".join(map(json.dumps, [*self.events[:-1], dict(type="turn.completed", usage=[])])))
+
+    @patch.object(hosts, "_cli")
+    def test_tool_events_excluded_even_if_followed_by_html(self, cli):
+        for item in (dict(type="command_execution"), dict(type="mcp_tool_call"),
+                     dict(type="agent_message", tool_calls=[{"name": "private"}]),
+                     dict(type="reasoning", function_call={"name": "private"})):
+            for stage in ("started", "updated", "completed"):
+                event = dict(type="item." + stage, item=dict(item, id="tool"))
+                cli.return_value = "\n".join(map(json.dumps, [*self.events[:2], event, *self.events[2:]]))
+                with self.subTest(stage=stage, item=item), self.assertRaises(ValueError) as caught:
+                    hosts.request(config("codex"), "first", "paper")
+                self.assertEqual(hosts.diagnostic(caught.exception), "含工具调用事件，按规则排除")
+                cli.assert_called_once()
+                cli.reset_mock()
+
+    def test_protocol_and_incomplete_errors_do_not_claim_tool_activity(self):
+        unknown = dict(type="item.completed", item=dict(id="x", type="private"))
+        cases = [
+            ([*self.events[:2], unknown, *self.events[2:]], "回执格式或校验异常"),
+            (self.events[:-1], "未收到完整答卷"),
+            (self.events[:4] + self.events[-1:], "未收到完整答卷"),
+            (self.events[:2] + self.events[-1:], "未收到完整答卷"),
+        ]
+        for events, expected in cases:
+            with self.subTest(events=events), self.assertRaises(ValueError) as caught:
+                hosts._codex("\n".join(map(json.dumps, events)))
+            self.assertEqual(hosts.diagnostic(caught.exception), expected)
+
+    def test_tool_signal_survives_a_failed_turn_or_an_unexpected_envelope(self):
+        command = dict(type="item.started", item=dict(id="cmd", type="command_execution"))
+        completion = dict(self.events[-1], tool_calls=[{"name": "private"}])
+        for events in (self.events[:2] + [command, dict(type="turn.failed")],
+                       self.events[:-1] + [completion]):
+            with self.assertRaises(ValueError) as caught:
+                hosts._codex("\n".join(map(json.dumps, events)))
+            self.assertEqual(hosts.diagnostic(caught.exception), "含工具调用事件，按规则排除")
+
+    def test_diagnostics_are_fixed_and_do_not_include_transcript_or_paths(self):
+        cases = [
+            (OSError("private"), "本机服务或文件不可用"),
+            (RuntimeError("private"), "客户端或服务运行失败"),
+            (TimeoutError("private"), "客户端请求超时"),
+            (subprocess.TimeoutExpired(["private"], 1), "客户端请求超时"),
+            (ValueError("private"), "回执格式或校验异常"),
+            (Exception("private"), "未识别的客户端错误"),
+        ]
+        for exc, expected in cases:
+            self.assertEqual(hosts.diagnostic(exc), expected)
 
     @patch.object(hosts, "_cli")
     def test_rejects_multiple_turns_tools_and_unfinished_items(self, cli):
@@ -98,6 +158,15 @@ class OllamaHost(unittest.TestCase):
                  message=dict(role="assistant", content="答卷"))
 
     @patch.object(hosts, "_ollama")
+    def test_tool_activity_counts_as_missing_with_same_reason_as_codex(self, api):
+        message = dict(self.reply["message"], tool_calls=[{"name": "private"}])
+        api.side_effect = [dict(models=[self.tag]), dict(self.reply, message=message)]
+        with self.assertRaises(ValueError) as caught:
+            hosts.request(self.settings, "local", "paper")
+        self.assertEqual(hosts.diagnostic(caught.exception), "含工具调用事件，按规则排除")
+        self.assertEqual(api.call_count, 2)
+
+    @patch.object(hosts, "_ollama")
     def test_lists_only_verified_local_completion_models(self, api):
         tags = [self.tag, dict(self.tag, name="unknown", digest="bad"), dict(self.tag, name="x:cloud"),
                 dict(self.tag, name="alias", remote_host="elsewhere"), dict(self.tag, name="embedding"),
@@ -121,8 +190,9 @@ class OllamaHost(unittest.TestCase):
         self.assertEqual(body["messages"], [dict(role="user", content="题目")])
         self.assertGreaterEqual(body["options"]["num_predict"], 8192)
         self.assertEqual(hosts.request(self.settings, "local", "题目")[2], "truncated")
-        with self.assertRaisesRegex(ValueError, "changed"):
+        with self.assertRaisesRegex(ValueError, "changed") as caught:
             hosts.request(self.settings, "local", "题目")
+        self.assertEqual(hosts.diagnostic(caught.exception), "本机模型或适配程序已变更")
         self.assertEqual([call.args[0] for call in api.call_args_list], ["tags", "chat", "tags", "chat", "tags"])
 
     @patch.object(hosts, "_ollama")

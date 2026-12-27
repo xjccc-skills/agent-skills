@@ -100,3 +100,20 @@ class ComparisonReport(unittest.TestCase):
         self.assertIn(f'src="{path}"', page)
         for private in ("model-", "private", "A 组", "B 组", "C 组", "检查", "无效", "缺测", "轮", "/ 10"):
             self.assertNotIn(private, page)
+
+    def test_aggregate_counts_only_paired_rows_and_reports_private_diagnostics(self):
+        self.add_triple("x", 1, (7, 10, 4))
+        self.add_triple("y", 1, (8, 9, 10))
+        self.add_triple("x", 1, (10, 10, None), case="stock")
+        self.rows[2]["diagnostics"] = ["<hidden> 控件无法操作"]
+        self.report()
+        data = json.loads((self.out / "summary.json").read_bytes())
+        self.assertEqual(data["overall"]["paired"], 2)
+        self.assertEqual(data["cases"]["stock"]["paired"], 0)
+        self.assertEqual(data["cases"]["album"]["arms"]["C"]["below_six"], 1)
+        self.assertEqual(data["overall"]["arms"]["C"]["perfect"], 1)
+        self.assertEqual(data["overall"]["arms"]["B"]["points"], 19)
+        self.assertIn("&lt;hidden&gt;", (self.out / "report.html").read_text())
+        self.assertNotIn("控件无法操作", (self.out / "blind.html").read_text())
+        with (self.out / "scores.csv").open(encoding="utf-8", newline="") as file:
+            self.assertEqual(json.loads(list(csv.DictReader(file))[2]["diagnostics"]), self.rows[2]["diagnostics"])
