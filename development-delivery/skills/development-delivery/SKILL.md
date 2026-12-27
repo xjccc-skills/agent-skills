@@ -1,58 +1,50 @@
 ---
 name: development-delivery
-description: Verify implementations, fixes and refactors against observable acceptance criteria. Use for delivery evidence, readiness decisions, releases and live incidents. Require Development Delivery and Clean Code Review before completing changes.
+description: Verify implementations, fixes and refactors. Assess delivery evidence, readiness, releases and live incidents.
 ---
 
 # Development Delivery
 
-Apply silently. Identify the requested outcome, authorization, acceptance
-criteria and behavior to preserve. Reassess on scope or phase changes.
+Apply silently. Confirm scope, authority, acceptance and preserved behavior.
 Keep plans and reviews read-only except for requested artifacts. Readiness
-grants no permission to merge, deploy or write to production.
+never authorizes merging, deploying or production writes.
 
-## Work from observable behavior
+Trace the original input to the consumer before fixing a defect. Flag
+missing evidence. Verify the candidate independently against the contract
+and project rules. For mechanical edits check uses and output. For changed
+behavior test success, failure, boundaries and retained cases. Isolate
+destructive tests.
 
-Inspect the entry, consumers and required checks. Respect project language,
-dependencies and contracts. For a defect, reproduce or trace the original
-input before proposing a fix. If unavailable, state what evidence is missing.
-Verify the proposed result independently against the contract. Label
-predictions, missing evidence and observed results accurately. A plausible
-repair cannot establish the original failure.
+## Choose by current action
 
-For a reversible mechanical edit check usages and output. For changed
-behavior test success, boundaries, failure and retained behavior through
-the affected path. Isolate destructive tests. Load only guidance that
-addresses a live risk. Reconsider it when new evidence changes the task.
-If a page is unavailable, apply the checks here and disclose gaps.
+Open only pages that change a check now. Skip background mentions and
+future steps. Reassess as work changes.
 
-- For amounts or coupled limits, verify the resulting state against
-  [invariants](references/invariants.md).
-- For writes, permissions, retries or overlap, use [state and effects](references/state-and-effects.md).
-  Reconcile uncertain outcomes under the original identity before any permitted retry.
-- For migration, release or rollback, check [compatibility and recovery](references/compatibility-and-recovery.md).
-  For UI, files or media, inspect [visible output](references/visible-and-exported-output.md).
-- For readiness or release, verify [evidence](references/decisions.md).
-  For phase changes, releases or durable writes see [phase checks](references/phase-checks.md).
-  For incidents isolate the fault using [incident evidence](references/incident-evidence.md).
+- [Calculate coupled amounts or enforce limits](references/invariants.md)
+- [Writes, stale updates, races, permissions or retries](references/state-and-effects.md).
+  Reconcile uncertain effects by original identity before retrying.
+- [Compatibility, migration or rollback](references/compatibility-and-recovery.md)
+- [UI or exported output](references/visible-and-exported-output.md)
+- [Assess readiness evidence](references/decisions.md)
+- [Release or durable writes](references/phase-checks.md)
+- [Incident investigation](references/incident-evidence.md)
+- [Instructions or settings](references/conditional-guidance.md)
+- [Specialized repairs, handoffs or templates](references/index.md)
 
-## Decide and review
+After a rejection or failed check, [diagnose the failure](references/recheck.md).
+Stop equivalent attempts without new evidence. Respect budgets. Never
+weaken checks or extend timeouts to pass.
 
-Check each required result against its assertion, candidate, target, inputs
-and environment. Distinguish failure from stale, conflicting or missing
-evidence. Identify the smallest decisive observation. Before claiming
-completion, check for an unverified requirement or a counterexample. For rejected edits, regressions or repeated failures, use
-[repair guidance](references/recheck.md). Stop equivalent attempts without
-new evidence. Respect budgets. Never weaken checks or extend timeouts to pass.
+## Verify before completion
 
-Require project checks and both reviews on every integrated implementation,
-fix or refactor. Development Delivery verifies scope, artifacts and observed
-acceptance. Clean Code Review uses `clean-code`. If unavailable, inspect the
-diff, contracts, errors and maintainability directly and disclose that method.
-Preserve required independent review. Fix authorized findings and repeat
-affected checks and reviews. Withhold completion until all required passes.
-Report candidate, verdicts, self-review, evidence and gaps. Never invent
-observations or approvals.
+Match each assertion to evidence for this revision, target, inputs and
+environment. Separate observations, predictions, conflicts and gaps.
+Seek the smallest check that could disprove success.
 
-For instruction edits or runtime settings see [conditional guidance](references/conditional-guidance.md).
-For specialized repair, automation, handoffs or Chinese templates open the
-[reference index](references/index.md) only when needed.
+Every integrated implementation, fix or refactor requires project checks,
+Development Delivery for scope and acceptance, and Clean Code Review via
+`clean-code`. If unavailable, check the diff, contracts, errors and upkeep
+directly and disclose the substitution. Fix authorized findings. Repeat
+affected checks and reviews until all pass, including required independent
+reviews. Report candidate, verdicts, self-review, evidence and gaps.
+Never invent observations or approvals.

@@ -1,17 +1,14 @@
-# Decide whether the evidence is sufficient
+# Assess readiness
 
-List the required outcomes for this phase. For each, identify a receipt
-that proves the actual assertion for this candidate, target, inputs and
-environment. Apply the project's identity, validity period and supersession
-rules. Check prerequisites and contradictions. Reuse evidence only when
-allowed. A green wrapper, a skipped assertion and a receipt for another
-artifact cannot establish the required result.
+For each required assertion inspect the observation, target, revision,
+inputs, environment and source. Replay events in order per target.
+Verify that each record belongs to the operation and session valid then.
+Reject stale evidence. Resolve conflicts by project rules for validity,
+reuse and precedence. Skipped checks and unrelated successes leave gaps.
 
-Distinguish a demonstrated failure from insufficient evidence. Both can
-block delivery. Report confirmed failures. Repair them only within authorized
-scope. For a gap, name the missing observation. For a contradiction,
-check which receipt is authoritative. Do not infer approval from silence.
-Do not add gates beyond the contract. When every required outcome is
-established, say so. State recommendation, authorization and observed
-rollout separately. For automated receipt validation see
-[evidence checks](evidence-gate.md).
+Classify outcomes separately. Retain confirmed failures alongside gaps.
+Name the smallest decisive check for each gap. Recommend readiness only
+when all requirements hold. Never add gates or assume approval. Separate
+recommendation, permission and observed rollout. Repair only within scope.
+
+For automated validation see [evidence checks](evidence-gate.md).

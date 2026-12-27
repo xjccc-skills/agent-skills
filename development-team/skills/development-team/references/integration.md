@@ -1,23 +1,22 @@
 # Check the handoff
 
-Freeze one contract example and derive expected values independently
-of the implementation under test. Capture the original failure before
-comparing a repair. Use one revision and configuration for these checks.
+Capture the failure. Derive a fixture from the contract alone.
+Use one revision and configuration.
 
-- Inspect the actual sender output against the agreed wire representation.
-- Feed a known-good message to the reader and verify its observable effect.
-- Send a fresh event through both and verify what crosses the boundary
-  and what the consumer retains. Offsetting errors can hide in a round trip.
+1. Check sender output for agreed units, format, presence and precision.
+2. Feed the reader a known-good message and verify its effect.
+3. Send a fresh event through both. Check the message and retained result.
 
-Check units, presence, precision and allowed tolerance. For overlapping
-updates exercise both orders. Record which observation each receipt proves.
-An untested endpoint stays unverified even if the joined example passes.
+A round trip can hide offsetting errors. Apply agreed tolerances. Check
+amount bounds separately when calculations or limits are in scope. Test
+both orders for overlapping updates. Record evidence per check and flag
+untested endpoints.
 
-Send the first mismatch to the responsible owner with the agreed example,
-actual message and a contrasting case. If both ends pass separately, inspect
-the connection. Reopen another owner only for an independent defect. Split
-omitted work into smaller independent batches and preserve verified edits.
+Share the first mismatch, agreed example, actual payload and contrasting
+case with its owner. If both sides pass alone, inspect the connection.
+Reopen others only for independent defects. Preserve verified edits and
+split omitted work into smaller independent batches.
 
-For incidents share safe identifiers, time and version. After rollback,
-restage only on a matching baseline. Rerun the repaired side in isolation,
-both contract checks and the joined path before accepting.
+For incidents share safe IDs, time and version. After rollback restage
+only on a matching baseline. Rerun the repaired side, both contract checks
+and the joined path before acceptance.
