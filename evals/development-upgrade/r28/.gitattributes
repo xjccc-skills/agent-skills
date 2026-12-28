@@ -1,0 +1,5 @@
+# Sealed plans bind the frozen guide and evaluator bytes.
+*.py text eol=lf
+baseline/* text eol=lf
+cases/*.md text eol=lf
+R27-focus.csv text eol=lf
