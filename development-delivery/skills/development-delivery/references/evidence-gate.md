@@ -38,6 +38,10 @@ python3 "$GATE" plan.json --receipts ../receipts.json > ../report.json
 
 The host must check the process exit status. Exit 0 means the listed checks have matching observations, 1 means hold, 2 means invalid input. Any nonzero status must prevent acceptance. Only pass with a matching scope and exact JSON result counts. Object key order is ignored, types and array order matter. Other states are fail, blocked, skipped and unrun. Missing receipts become unrun. An optional separate --claims file maps check names to the states reported by the submitter. Disagreement holds the decision. Claims never create a pass.
 
+Read plan and receipt numbers directly from the source JSON. The checker compares decimal and exponent forms exactly, ignoring trailing zeros (`1.20` matches `12e-1`). Integers, decimals, strings and booleans stay distinct. Signed decimal zero retains its sign. Values beyond the supported decimal range are invalid. Python hosts should use `read(path)` or `Decimal` from the original text. A binary float in a plan is rejected and a float observation cannot match a decimal.
+
+Recapture old scopes and receipts for checks with decimal inputs or expectations. Keep the prior failures and review the original values before starting the new plan. Do not relabel old evidence with a fresh scope.
+
 ## Rework
 
 Keep the failed report immutable. Add the original failing input and expected result as checks if not already present. Pass the same prior report to both commands below. Do not replace old scopes on old observations.

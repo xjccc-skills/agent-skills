@@ -1,5 +1,6 @@
 """Check project-defined observations without running project or model-supplied code."""
 import argparse
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 from pathlib import Path
@@ -21,12 +22,29 @@ def unique(pairs):
     return result
 
 
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+def canonical(value, *, allow_float=True):
+    """One representation for JSON comparisons and the scopes bound to them."""
+    if isinstance(value, Decimal):
+        require(value.is_finite(), "expected a finite decimal")
+        # normalize() can round to the ambient Decimal precision. Strip only
+        # insignificant zeros, without expanding large exponents. Uppercase E
+        # also separates these tokens from old float-based receipt scopes.
+        sign, digits, exponent = value.as_tuple()
+        coefficient = "".join(map(str, digits)).rstrip("0")
+        scale = exponent + len(digits) - len(coefficient) if coefficient else 0
+        return ("-" if sign else "") + (coefficient or "0") + "E" + str(scale)
+    if isinstance(value, dict):
+        require(all(isinstance(k, str) for k in value), "expected JSON object keys")
+        items = (json.dumps(k) + ":" + canonical(value[k], allow_float=allow_float) for k in sorted(value))
+        return "{" + ",".join(items) + "}"
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(canonical(v, allow_float=allow_float) for v in value) + "]"
+    require(allow_float or not isinstance(value, float), "use Decimal from source text for plan numbers")
+    return json.dumps(value, allow_nan=False)
 
 
-def digest(value):
-    return hashlib.sha256(canonical(value).encode()).hexdigest()
+def digest(value, *, allow_float=True):
+    return hashlib.sha256(canonical(value, allow_float=allow_float).encode()).hexdigest()
 
 
 def label(value):
@@ -70,7 +88,7 @@ def snapshot(plan, root, previous=None):
         files = rule["files"]
         require(isinstance(files, list) and all(label(f) for f in files) and
                 len(files) == len(set(files)), f"{key}: invalid files")
-        case = digest([key, rule["target"], rule["input"], rule["expected"]])
+        case = digest([key, rule["target"], rule["input"], rule["expected"]], allow_float=False)
         if key in required:
             require(required[key] == case, f"{key}: retry changed failed case or expectation")
         contents = {name: file_id(root, name) for name in files}
@@ -126,7 +144,10 @@ def reconcile(plan, receipts, root, *, claims, previous=None):
 
 
 def read(path):
-    obj = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique)
+    try:
+        obj = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique, parse_float=Decimal)
+    except InvalidOperation as exc:
+        raise ValueError("decimal outside supported range") from exc
     canonical(obj)
     require(mapping(obj), "expected a JSON object")
     return obj

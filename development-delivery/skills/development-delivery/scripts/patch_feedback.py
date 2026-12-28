@@ -1,9 +1,28 @@
 """Select public counterexamples and compare proposed edits on a fixed scope."""
 import ast
 from copy import deepcopy
+import re
 import textwrap
 
 from evidence_gate import canonical, digest, mapping, require
+
+
+def _unwrap_ts(header, raw):
+    """Check the wrapper of a scalar edit. The host still parses and validates TypeScript."""
+    prefix = header if raw.startswith("export ") else header.removeprefix("export ")
+    raw = raw.rstrip()
+    require(re.match(r"(?:export\s+)?(?:async\s+)?function\s+\S+", prefix)
+            and prefix.endswith("{") and raw.startswith(prefix) and raw.endswith("}"), "signature mismatch")
+    body = raw[len(prefix):-1]
+    # The scalar host accepts blocks and division. Reject constructs that can
+    # hide delimiters or introduce another function rather than guess at a parse.
+    require(not re.search(r"""['"`]|//|/\*|\bfunction\b|=>""", body), "unsupported TypeScript wrapper")
+    depth = 0
+    for brace in re.findall(r"[{}]", body):
+        depth += 1 if brace == "{" else -1
+        require(depth >= 0, "expected a single declaration")
+    require(depth == 0, "unclosed TypeScript block")
+    return body
 
 
 def function_body(header, proposal, language):
@@ -23,10 +42,8 @@ def function_body(header, proposal, language):
                 "expected a single declaration")
         raw = raw[len(header):]
         wrapped = True
-    if language == "ts" and raw.lstrip().startswith(("function ", "export ", "async ")):
-        prefix = header if raw.startswith("export ") else header.removeprefix("export ")
-        require(raw.startswith(prefix) and raw.rstrip().endswith("}"), "signature mismatch")
-        raw = raw.rstrip()[len(prefix):-1]
+    if language == "ts" and re.match(r"\s*(?:function|export|async)\b", raw):
+        raw = _unwrap_ts(header, raw)
         wrapped = True
     body = textwrap.dedent(raw).strip()
     require(body and len(body.encode()) <= 1400 and len(body.splitlines()) <= 24, "invalid body size")
