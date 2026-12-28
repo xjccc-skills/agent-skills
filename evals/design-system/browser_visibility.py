@@ -24,11 +24,12 @@ class Visibility(unittest.TestCase):
 
     def test_decoration_covers_endpoint_only_on_narrow_load(self):
         # A pseudo-element intercepts no clicks. The endpoint is still in the DOM.
+        # Cover the final two of five characters even when fallback glyphs are narrower than 1em.
         html = fixture("routes").replace("</style>", """
             @media(max-width:600px) {
-              [data-testid=panel] {position:relative}
+              [data-testid=panel] {position:relative;width:max-content;font-size:24px}
               [data-testid=panel]::after {
-                content:"";position:absolute;left:2.5em;top:0;bottom:0;width:4em;
+                content:"";position:absolute;inset:0 0 0 60%;
                 background:white;pointer-events:none
               }
             }</style>""")
