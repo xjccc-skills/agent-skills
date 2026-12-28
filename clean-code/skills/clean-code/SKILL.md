@@ -5,29 +5,24 @@ description: Review regressions, contracts and maintenance costs. Use for final 
 
 # Clean Code
 
-Review read-only against the request. Before authorized edits show
-the failure or cost. Make the smallest useful change in project style.
-Preserve unrelated work.
+Review read-only. Compare old and new with the contract on identical
+inputs. Check local edits and side effects, including writes on rejection.
+Verify external types, shape, units and meaning. Separate absent, zero
+and false. Trace harm to consumers. Distinguish prior defects, omissions
+and optional cleanup. Flag baseline gaps.
 
-Compare both versions with the contract using identical inputs.
-Include required rejections and side effects. Trace new harm to the
-consumer. Separate prior defects, omissions and optional cleanup.
-Name baseline gaps. For mechanical edits verify uses, output and
-required checks.
+For mechanical edits verify uses, output and required checks. For active
+risks read matching pages together in this session. Reuse until scope
+or evidence changes.
 
-Check rejection paths for unintended writes. Verify external types,
-shape, units and meaning. Distinguish absence, zero and false.
-Check local edits directly. Read only pages that change this check,
-together in this session. Reuse them.
+- [Regressions](references/regressions.md) for disputed equivalence,
+  prior defects or interacting edits
+- [Concurrency](references/concurrency.md) for ownership, feasible order
+  and cost before synchronization
+- [Principles](references/principles.md) or [examples](references/decision-examples.md)
+  for design disputes, [refactoring](references/refactoring.md) for structural edits
 
-- Use [regression checks](references/regressions.md) for disputed
-  equivalence, prior defects or interacting edits.
-- Before adding synchronization, verify ownership, feasible order and
-  cost with [concurrency checks](references/concurrency.md).
-- For design trade-offs use [principles](references/principles.md) or
-  [examples](references/decision-examples.md). For structural edits use
-  [refactoring](references/refactoring.md).
-
-Report location, trigger, impact and smallest fix or test. State coverage
-and gaps. After edits recheck the failure, each prior pass and integration.
-Preserve required project checks and independent reviews.
+Report location, trigger, impact, smallest fix or test and coverage gaps.
+Before authorized edits show failure or cost. Follow project style.
+Minimize changes and preserve unrelated work. Recheck failure, prior
+passes, integration, project checks and required independent reviews.

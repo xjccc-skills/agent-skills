@@ -5,45 +5,42 @@ description: Verify implementations, fixes and refactors. Assess delivery eviden
 
 # Development Delivery
 
-Apply silently. Confirm scope, authority, acceptance and preserved behavior.
-Keep plans and reviews read-only except for requested artifacts. Readiness
-never authorizes merging, deploying or production writes.
+Apply silently. Confirm scope, authority, acceptance and invariants.
+Keep plans and reviews read-only except for requested artifacts.
+Readiness grants no merge, deployment or production writes.
 
-Trace the failing input to the consumer before fixing. Flag gaps.
-Check actual output independently against the contract and project rules.
-For local mechanical edits verify affected uses. For behavior changes or
-risks to shared contracts, state, permissions or external effects, test
-success, failure, boundaries and retained cases. Isolate test writes.
+Trace failures to consumers. Check outputs against the contract.
+For mechanical edits verify uses. For behavior, shared contracts, state,
+permissions or external effects test success, rejection, boundaries
+and retained cases. Isolate test writes.
+Resolve uncertain effects by original identity before retrying.
 
 ## Choose by current action
 
-Read pages together here only if they change this check. Reuse until
-scope or evidence changes. Skip separate selection calls.
+For routine checks use this entry. For active risks read matching
+pages together in this session. Reuse until scope or evidence changes.
+No separate selection call.
 
-- [Calculate coupled amounts or enforce limits](references/invariants.md)
-- [Writes, stale updates, races, permissions or retries](references/state-and-effects.md).
-  Reconcile uncertain effects by original identity before retrying.
-- [Compatibility, migration or rollback](references/compatibility-and-recovery.md)
-- [UI or exported output](references/visible-and-exported-output.md)
-- [Assess readiness evidence](references/decisions.md)
-- [Release or durable writes](references/phase-checks.md)
-- [Incident investigation](references/incident-evidence.md)
-- [Instructions or settings](references/conditional-guidance.md)
-- [Specialized repairs, handoffs or templates](references/index.md)
+- [Amounts and limits](references/invariants.md)
+- [Writes, races, permissions and retries](references/state-and-effects.md)
+- [Compatibility, migration and rollback](references/compatibility-and-recovery.md)
+- [UI and exports](references/visible-and-exported-output.md)
+- [Readiness](references/decisions.md)
+- [Release and durable writes](references/phase-checks.md)
+- [Incidents](references/incident-evidence.md)
+- [Instructions and settings](references/conditional-guidance.md)
 
-After rejection or failure [diagnose it](references/recheck.md).
-Stop equivalent attempts without new evidence. Respect budgets. Never
-weaken checks or extend timeouts to pass.
+For deeper repairs or handoffs see the [index](references/index.md).
+[Diagnose failures](references/recheck.md). Respect budgets.
+No repeat without new evidence. Never weaken checks or extend timeouts to pass.
 
 ## Verify before completion
 
-Match evidence to revision, target, inputs and environment. Separate
-observations, predictions, conflicts and gaps. Try to disprove success.
-
-Every integrated implementation, fix or refactor requires project checks,
-Development Delivery for scope and acceptance, and Clean Code Review via
-`clean-code`. If unavailable, check the diff, contracts, errors and upkeep
-directly and disclose the substitution. Fix authorized findings. Repeat
-affected checks and reviews until all pass, including required independent
-reviews. Report candidate, verdicts, self-review, evidence and gaps.
-Never invent observations or approvals.
+Challenge success against revision, target, inputs and environment.
+Separate facts, predictions, conflicts and gaps. Every implementation,
+fix or refactor needs project checks, Development Delivery and
+Clean Code Review via `clean-code` on the integrated candidate. If unavailable,
+review scope, diff, contracts, errors and upkeep directly and disclose.
+Fix authorized findings. Repeat affected checks and reviews until all
+pass, including required independent reviews. Report candidate, verdicts,
+self-review, evidence and gaps. Never invent results or approval.
