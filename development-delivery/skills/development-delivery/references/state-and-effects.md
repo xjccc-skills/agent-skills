@@ -2,11 +2,11 @@
 
 ## Verify a transition
 
-Trace events in arrival order from actual prior state. Check eligibility
-directly, even when accepting and rejecting produce identical state.
-For each guard hold other conditions valid and try equality and neighboring
-values. Include duplicates, late replies and competing attempts. Check
-resulting state and effect count after each step, including ignored events.
+Replay the original in arrival order. At each event write down prior
+state, guard result, next state and effect count. Include ignored events.
+Check eligibility even if outputs coincide. Vary one guard at a time
+around equality. Reverse competing attempts and inject duplicate or late
+replies. Verify which owner may commit after each change.
 
 ## Dispatch and recovery
 

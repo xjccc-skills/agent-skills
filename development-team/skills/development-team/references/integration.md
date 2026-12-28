@@ -3,15 +3,12 @@
 Hold candidate and config fixed. Derive fixtures from the contract. Isolate
 writes. Record each check, failure and gap. Redact shared evidence.
 
-1. Check sender output for presence, units, format and precision.
-2. Verify reader effects on known-good input.
-3. Send a fresh event through both. Inspect payload, persisted result
-   and required artifacts directly, independent of receipts. Check content as
-   well as existence.
+1. Capture the unmodified sender output, including units and precision.
+2. Give the consumer an independent known input and verify its effects.
+3. Connect both sides. Inspect actual payloads, stored values and
+   artifacts after success, rejection and recovery. Check receipts against
+   the same revision and inputs.
 
-Apply agreed tolerances. Check amount bounds and both orders of
-overlapping updates. A round trip can mask faults. Give the owner the
-first mismatch, expected example, actual payload and contrasting case.
 If both ends pass, inspect the connection. Reopen others only for
 independent defects. Keep verified edits. Split omissions into smaller
 independent tasks.

@@ -5,15 +5,14 @@ description: Review regressions, contracts and upkeep. Use for final Clean Code 
 
 # Clean Code
 
-Review read-only, including local edits. Compare baseline and candidate
-on identical inputs against the contract. Trace intermediate values,
-outputs and writes even on rejection. Test changes alone and together.
-Only prior passes now failing are regressions. Separate fixes, old
-defects, omissions and cleanup. Flag missing evidence.
+Review read-only, including local edits. Trace baseline, each edit
+and combined changes on identical inputs. Check intermediate values,
+writes and rejection against the contract. Only prior passes now
+failing are regressions. Separate old defects, fixes and omissions.
 
-For mechanical edits check uses and output. Report location, trigger,
-impact, smallest fix or test and gaps. Edit only as authorized.
-Recheck failures, prior passes, integration and required reviews.
+For mechanical edits check uses and output. Report trigger, location,
+impact, smallest fix or test and gaps. If authorized to repair,
+recheck prior passes, integration and required reviews.
 
 ## Deeper checks
 

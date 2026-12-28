@@ -5,24 +5,23 @@ description: Verify implementations, fixes and refactors. Assess evidence, readi
 
 # Development Delivery
 
-Confirm authority, scope, acceptance and invariants. Plans and reviews
-are read-only except requested artifacts. Readiness grants no merge,
-deploy or production writes. Preserve unrelated work.
+Confirm scope, authority and acceptance. Preserve unrelated work.
+Plans and reviews allow only requested artifacts. Readiness grants
+no merge, deployment or production writes.
 
-Use the lowest sufficient level in this session. No routing call.
-Reuse pages until scope or evidence changes.
+Combine active clauses in any order. Ignore examples and exclusions.
+Use the highest needed level. Reuse pages in this session.
 
-- L0 Verify facts. Stop if satisfied.
-- L1 Check local uses, output and prior passes.
-- L2 Trace risks to consumers. Read relevant pages together.
+- L0 Facts or mechanical text only. Verify output.
+- L1 Check local uses and prior passes.
+- L2 Trace risks. Read relevant pages together.
 - L3 Coordinate requested teams or useful parallel work.
 
-Check fields, types, scope and hard limits before submission. Count
-nodes in bounded expressions. Factor repeated work without losing cases. Verify
-actual artifacts after integration. Changes require project checks,
-Development Delivery and Clean Code Review via `clean-code`. Disclose
-equivalent checks if unavailable. Fix authorized issues. Repeat
-affected checks and reviews until all pass. Report evidence, verdicts and gaps.
+Trace original behavior first. Check fields, types, scope and limits.
+Recount bounded ASTs. Verify integrated outputs. Changes require
+project checks, Development Delivery and Clean Code Review via
+`clean-code`. Disclose substitutes. Fix authorized issues and repeat
+affected checks and reviews until all pass. Report evidence and gaps.
 
 ## Risk and failure
 

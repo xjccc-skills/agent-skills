@@ -1,6 +1,6 @@
 # R26 · 本机复核与单会话盲测
 
-> 本页数字对应原版 R26。当前工作树重跑时 C 会读取 R27 入口。复核原批次请用 [R27 离线复评](../r27/README.md) 和 [R26 冻结指南](../r27/baseline/manifest.json)。
+> 本页数字对应原版 R26。当前工作树重跑时 C 会读取 R28 入口。复核原批次请用 [R27 离线复评](../r27/README.md) 和 [R26 冻结指南](../r27/baseline/manifest.json)。
 
 [已复评的 R25 实测](R25-RESULTS.md) · [逐组数字](R25-regrade.csv) · [R25 冻结清单](baseline/manifest.json) · [24 道新题](cases/) · [读页情境](routing26.py)
 

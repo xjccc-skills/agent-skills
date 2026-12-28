@@ -1,17 +1,17 @@
 # Coupled values
 
-Trace inputs through storage and readback. Track each field's source,
-unit, bounds and conserved totals. Distinguish totals from signed changes,
-remaining from original limits and missing from zero. Unlimited has no
-finite cap. Preserve large values and IDs without truncation. Parse
-decimals exactly from source text. Honor precision and rounding rules at
-the specified step.
+Trace the original calculation through storage and readback. Record
+source, unit and bounds per field. Separate totals from signed changes,
+remaining from original limits, unlimited from finite and missing from
+zero. Preserve large values and IDs. Parse decimal text exactly and
+round at the required step.
 
-Guard each calculation before use. Compute all proposed fields before
-commit. Check both bounds and cross-field rules after adjustments.
-On rejection verify unchanged records and no side effects.
+Compute proposed fields before committing. Check bounds and conserved
+totals after adjustment. Distinguish a valid zero change from rejection.
+Verify unchanged records and no effects on rejection.
 
-Where applicable, test each limit and one step either side, an empty
-allocation, zero, unlimited and very large inputs, a reversal after
-partial use and a single invalid field. Include a valid case that catches
-overstrict guards.
+In bounded expressions count repeated terms, operators and loads.
+Simplify guards within the allowed syntax. Retest equality and signs.
+
+Try either side of each limit, zero, unlimited, large values, empty
+allocations, partial reversals, one invalid field and a valid control.
