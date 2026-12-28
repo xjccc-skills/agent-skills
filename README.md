@@ -19,6 +19,11 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R27 四级单会话加载与本地盲测](evals/development-upgrade/r27/README.md)
+covers 78 regression tasks, 24 new cases, 12 isolated engineering tasks,
+72 guide selection scenarios and a separate contribution study.
+See the [R26 results and offline regrade](evals/development-upgrade/r27/R26-RESULTS.md).
+
 [R26 单会话盲测和快速复核](evals/development-upgrade/r26/README.md)
 covers 54 regression tasks, 24 new tasks, 48 guide selection scenarios
 and a separate study of each skill's contribution. See the
