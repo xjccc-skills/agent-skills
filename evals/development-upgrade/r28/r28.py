@@ -27,7 +27,15 @@ def replay(out, plan, book, papers):
             if key in reader.issued:
                 raise ValueError("reused material has its own dispatch")
             continue
-        rows.append(trial(book, row, papers[key], reader.read))
+        result = trial(book, row, papers[key], reader.read)
+        # A first dispatch marker covers the whole trial. A missing earned retry
+        # may have reached the host, but there is no independent retry marker.
+        result["unissued"] = int(not reader.manual and key not in reader.issued)
+        result["first_unknown"] = int(key in reader.issued and not result["first_sent"])
+        result["retry_unknown"] = int(bool(result["retry_reason"]) and not result["retry_sent"])
+        if result["first_unknown"] and result["read_state"] == "unissued":
+            result["read_state"] = "unverified"
+        rows.append(result)
     reader.done()
     return rows
 
@@ -59,9 +67,13 @@ def progress(out):
     rows = replay(out, plan, book, papers)
     for model in plan["config"]["models"]:
         group = [r for r in rows if r["model"] == model]
-        started = sum((out / "issued" / r["id"]).exists() for r in group)
-        print(model, "unique", len(group), "issued", started, "first receipts",
-              sum(r["first_sent"] for r in group), "missing results",
+        unissued = sum(r["unissued"] for r in group)
+        issued = 0 if plan["config"]["host"] == "manual" else len(group) - unissued
+        print(model, "unique", len(group), "issued", issued, "unissued", unissued,
+              "first unknown", sum(r["first_unknown"] for r in group),
+              "retry unknown", sum(r["retry_unknown"] for r in group),
+              "first receipts", sum(r["first_sent"] for r in group),
+              "retry receipts", sum(r["retry_sent"] for r in group), "missing results",
               sum(r["status"] == "missing" for r in group), "host errors",
               sum(r["status"] == "error" for r in group))
     return 0

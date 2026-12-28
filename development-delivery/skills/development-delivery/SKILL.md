@@ -9,19 +9,19 @@ Confirm scope, authority and acceptance. Preserve unrelated work.
 Plans and reviews allow only requested artifacts. Readiness grants
 no merge, deployment or production writes.
 
-Combine active clauses in any order. Ignore examples and exclusions.
-Use the highest needed level. Reuse pages in this session.
+Combine active tasks at the highest needed level. Omit examples
+and forbidden work. Reuse pages in session.
 
-- L0 Facts or mechanical text only. Verify output.
-- L1 Check local uses and prior passes.
+- L0 Facts or mechanical text. Verify output.
+- L1 Local edits. Check uses and prior passes.
 - L2 Trace risks. Read relevant pages together.
 - L3 Coordinate requested teams or useful parallel work.
 
-Trace original behavior first. Check fields, types, scope and limits.
-Recount bounded ASTs. Verify integrated outputs. Changes require
-project checks, Development Delivery and Clean Code Review via
-`clean-code`. Disclose substitutes. Fix authorized issues and repeat
-affected checks and reviews until all pass. Report evidence and gaps.
+Trace prior behavior. Check edit scope, output schema and limits.
+Count all AST nodes if bounded. Verify integrated outputs.
+Changes require project checks, Development Delivery and Clean Code
+Review via `clean-code`. Fix authorized issues and repeat affected
+checks and reviews until all pass. Report evidence, substitutes and gaps.
 
 ## Risk and failure
 

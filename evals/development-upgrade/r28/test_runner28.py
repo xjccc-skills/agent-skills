@@ -234,20 +234,58 @@ class Runner(TestCase):
         self.assertEqual(pairs["demand-A"]["pairs"], "0")
         self.assertEqual([pairs["fixed-C"][k] for k in ("first_token_change", "retry_token_change", "change")],
                          ["0", "-20", "-20"])
+        totals = {r["mode"] + r["arm"]: r for r in from_csv(self.out, "totals")
+                  if r["suite"] == "overall" and r["dimension"] == "all"}
+        self.assertEqual(totals["fixedC"]["retry_tokens"], "20")
+        self.assertEqual(totals["demandC"]["retry_tokens"], "0")
+        self.assertEqual(totals["demandA"]["retry_tokens"], "")
 
     def test_interruption_does_not_redispatch_ambiguous_receipt(self):
         with patch("host23.request") as host:
             self.assertEqual(r28.main(["budget", "--host", "ollama", "--all", "--quick", "--both"]), 0)
             host.assert_not_called()
         with patch("host23.request", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
-            r28.main(self.args + ["--both", "--quick", "--tasks", "eng13"])
+            r28.main(self.args + ["--both", "--quick", "--tasks", "eng13", "--repeats", "2"])
         self.assertEqual(r28.main(["progress", str(self.out)]), 0)
+        self.assertIn("unissued 9 first unknown 1 retry unknown 0", self.log.getvalue())
         with patch("host23.request", return_value=replied(answer("eng13"))) as request:
             self.assertEqual(r28.main(["resume", "--host", "ollama", "--out", str(self.out)]), 1)
-            self.assertEqual(request.call_count, 4)
+            self.assertEqual(request.call_count, 9)
         rows = from_csv(self.out, "summary")
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 10)
         self.assertEqual(sum(r["status"] == "missing" for r in rows), 1)
+        self.assertEqual(sum(int(r["first_unknown"]) for r in rows), 1)
+        self.assertFalse(any(int(r["unissued"]) for r in rows))
+        group, = [r for r in from_csv(self.out, "totals")
+                  if r["dimension"] == "all" and r["suite"] == "overall" and r["first_unknown"] == "1"]
+        self.assertEqual((group["attempts"], group["measured_tokens"]), ("1", "20"))
+        for key in ("first_tokens", "first_input_tokens", "first_output_tokens", "tokens", "input_tokens", "output_tokens"):
+            self.assertEqual(group[key], "", key)
+
+    def test_interrupted_retry_is_unknown_and_never_reissued(self):
+        with patch("host23.request", side_effect=[replied("{"), KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
+            r28.main(self.args + ["--retry", "--tasks", "eng13", "--repeats", "2"])
+        self.assertEqual(r28.main(["progress", str(self.out)]), 0)
+        self.assertIn("unissued 5 first unknown 0 retry unknown 1", self.log.getvalue())
+        with patch("host23.request", side_effect=[replied("{"), replied(answer("eng13"))] * 5) as host:
+            self.assertEqual(r28.main(["resume", "--host", "ollama", "--out", str(self.out)]), 1)
+            self.assertEqual(host.call_count, 10)
+        row, = [r for r in from_csv(self.out, "summary") if r["status"] == "missing"]
+        self.assertEqual((row["first_unknown"], row["retry_unknown"], row["unissued"]), ("0", "1", "0"))
+        group, = [r for r in from_csv(self.out, "totals")
+                  if r["dimension"] == "all" and r["suite"] == "overall" and r["arm"] == row["arm"]]
+        self.assertEqual((group["attempts"], group["retry_unknown"], group["first_tokens"], group["measured_tokens"]),
+                         ("3", "1", "40", "60"))
+        for key in ("retry_tokens", "retry_input_tokens", "retry_output_tokens", "tokens", "input_tokens", "output_tokens"):
+            self.assertEqual(group[key], "", key)
+
+    def test_unmetered_retry_is_not_zero(self):
+        raw, _, status, diag = replied(answer("eng13"))
+        responses = [replied("{"), (raw, {}, status, diag)] * 3
+        with patch("host23.request", side_effect=responses):
+            self.assertEqual(r28.main(self.args + ["--retry", "--tasks", "eng13"]), 0)
+        for group in from_csv(self.out, "totals"):
+            self.assertEqual((group["retry_sent"], group["retry_unknown"], group["retry_tokens"]), ("1", "0", ""))
 
     def test_manual_impact_unknown_usage_never_becomes_free(self):
         self.assertEqual(r28.main(["prepare", "--study", "impact", "--both", "--out", str(self.out)]), 0)

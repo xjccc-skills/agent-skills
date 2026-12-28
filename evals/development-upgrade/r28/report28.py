@@ -6,7 +6,7 @@ from materials28 import ARMS, MODES, PROBES, REMOVED
 from report23 import fmt, table, triple
 from report24 import splits, fraction
 from report26 import differences, matched
-from report27 import TITLES, metrics, variability
+from report27 import TITLES, metrics as prior_metrics, variability
 from scoring import measured_sum, write_csv
 
 DESCRIPTIONS = {
@@ -32,6 +32,25 @@ def comparisons(modes, study):
         if study == "main":
             for arm in "AB":
                 yield ("fixed", arm), ("demand", "C")
+
+
+def metrics(rows, retry):
+    result = prior_metrics(rows, retry)
+    for key in ("unissued", "first_unknown", "retry_unknown"):
+        result[key] = sum(r[key] for r in rows)
+    # Prior totals sum only phases with receipts. Keep measured_tokens as the
+    # observed subtotal when a phase or a whole trial may be missing.
+    if result["first_unknown"]:
+        result["first_seconds"] = None
+    for prefix, unknown in (("first_", result["first_unknown"]), ("retry_", result["missing"]),
+                            ("", result["missing"])):
+        if unknown:
+            for key in ("tokens", "input_tokens", "output_tokens", "cached_input_tokens",
+                        "uncached_input_tokens", "reasoning_output_tokens"):
+                result[prefix + key] = None
+    if not result["missing"] and result["first_sent"] and not result["retry_sent"]:
+        result["retry_tokens"] = 0
+    return result
 
 
 def token_delta(left, right, keys, field):
@@ -76,12 +95,16 @@ def header(plan, rows):
              plan_type + "宿主异常和缺卷只列入全量。格式无效和截断计失败。"
              + ("允许一次公开返工。" if cfg["retry"] else "未启用返工。"), "",
              "用量包含工具交互和返工。缺失计量显示为横线，缓存输入和推理输出不重复累加。"
-             "同材料引用详见 plan.json。", "", "## 全批次记录", ""]
+             "同材料引用详见 plan.json。", "", "## 全批次记录", "",
+             "回执数含宿主错误和手工答卷。签发后缺首答回执或应返工却缺返工回执时，"
+             "该阶段是否实际请求及消耗未知。", ""]
     buckets = defaultdict(list)
     for row in rows:
         buckets[row["model"], row["mode"], row["arm"]].append(row)
-    table(lines, ["型号", "加载", "组", "已计量/已发", "已计量 Token", "部分 Token", "实读", "跳过", "未核实", "异常", "缺卷"],
-          ((m, mode, a, fraction(s["measured"], s["attempts"]), fmt(s["measured_tokens"]), fmt(s["partial_tokens"]),
+    table(lines, ["型号", "加载", "组", "已计量/回执", "未签发", "首答未知", "返工未知",
+                  "已计量 Token", "部分 Token", "实读", "跳过", "未核实", "异常", "缺卷"],
+          ((m, mode, a, fraction(s["measured"], s["attempts"]), s["unissued"], s["first_unknown"], s["retry_unknown"],
+            fmt(s["measured_tokens"]), fmt(s["partial_tokens"]),
             s["read"], s["skipped"], s["unverified"], s["error"], s["missing"])
            for (m, mode, a), group in buckets.items() for s in [metrics(group, cfg["retry"])]))
     if cfg["study"] == "probe":
@@ -153,8 +176,8 @@ def deliver(out, plan, rows, root):
                 s["first_ast_limit"], fmt(s["first_review_misses"]), fmt(s["first_false_positives"]),
                 fmt(s["first_uncached_input_tokens"])) for s in breakdown if s["dimension"] == "all" and s["planned"]))
         if study == "main" and "demand" in modes:
-            lines.extend(["", "## 按需加载（已发首答）", ""])
-            table(lines, ["组", "级别", "通过/实发", "返工", "入口字节", "预载字节", "实读", "漏页", "首答 Token"],
+            lines.extend(["", "## 按需加载（有回执的首答）", ""])
+            table(lines, ["组", "级别", "通过/回执", "返工", "入口字节", "预载字节", "实读", "漏页", "首答 Token"],
                   ((arm, level, fraction(s["first"], len(sub)), s["retry"], s["entry_bytes"], s["preload_bytes"],
                     s["read"], s["omitted_pages"], fmt(s["first_tokens"]))
                    for arm in "BC" for level in ("L0", "L1", "L2", "L3")

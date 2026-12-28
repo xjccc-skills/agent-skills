@@ -71,6 +71,40 @@ class Routing(TestCase):
             with self.subTest(text=text):
                 self.assertNotEqual(r.select(text).level, "L3")
 
+    def test_solo_limits_delegation_without_erasing_the_requested_work(self):
+        for limit in ("不得使用团队", "禁止使用子代理", "请单人", "不要用团队",
+                      "不要使用 development-team ", "无需并行", "不需要分工"):
+            for work in ("修复金额计算", "修复异步队列", "修复跨组件协议"):
+                with self.subTest(limit=limit, work=work):
+                    choice = r.select(limit + work)
+                    self.assertEqual(choice.entries, (DELIVERY, REVIEW))
+                    self.assertEqual(choice.pages, r.select(work).pages)
+        self.assertEqual(r.select("示例是禁止使用团队。现在请团队协作修复跨组件协议").level, "L3")
+        self.assertEqual(r.select("禁止使用团队，修复跨组件协议").level, "L2")
+        self.assertEqual(r.select("不要用团队，不要修复异步队列，只审查变更"), r.select("只审查变更"))
+
+    def test_negated_delegation_stays_excluded_in_review_only_requests(self):
+        for limit in ("不要并行修改代码", "禁止使用子代理修复金额计算", "不需要修复金额计算"):
+            for parts in permutations(["只审查变更", limit]):
+                with self.subTest(parts=parts):
+                    self.assertEqual(r.select("，".join(parts)), r.select("只审查变更"))
+        self.assertEqual(r.select("无需修改代码只审查变更"), r.select("只审查变更"))
+
+    def test_review_targets_and_explicit_actions(self):
+        for text in ("不修改代码只审查变更", "不做修改只审查变更", "不可修改代码，只审查变更",
+                     "不得修复金额计算，只审查变更", "不得修改代码，仅审查变更", "只审查并发修改逻辑，禁止写入",
+                     "审查修复建议和修改记录", "只审查代码的修复方案",
+                     "只审查跨组件协议和数据库迁移改动，不要修改代码",
+                     "只审查前端和后端的修复改动，不要修改代码",
+                     "只审查迁移改动和修复变更", "只审查重试和并发修改逻辑，禁止写入"):
+            with self.subTest(text=text):
+                self.assertEqual(r.select(text).entries, (REVIEW,))
+        for text in ("请审查并修复改动中引入的错误", "审查后一起修补", "审查并发逻辑并修复错误",
+                     "审查后直接修复错误", "审查并立即修复错误", "请审查并自动修复错误",
+                     "审查后按需修复金额计算", "审查后请自行修复", "审查并尽快修复"):
+            with self.subTest(text=text):
+                self.assertEqual(r.select(text).entries, (DELIVERY, REVIEW))
+
     def test_change_and_review_are_independent_of_order(self):
         for work in permutations(["审查变更", "修复金额计算", "修正异步队列回执", "只翻译提示文字"]):
             choice = r.select("，".join(work))
