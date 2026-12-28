@@ -1,0 +1,67 @@
+diff --git a/evals/development-upgrade/r28/routing28.py b/evals/development-upgrade/r28/routing28.py
+index 4cb9c75..c2007c1 100644
+--- a/evals/development-upgrade/r28/routing28.py
++++ b/evals/development-upgrade/r28/routing28.py
+@@ -38,2 +38 @@ EXCLUDED = re.compile(
+-    r"无需|不需要|不做|忽略|暂不|不要|不用|禁止|(?:不得|不能|不可)(?=修复|修改|更改|审查|实施)"
+-    r"|不(?:检查|核对|更改|修复|修改|改|审查|判断|迁移|处理|涉及|实施|进行修复)"
++    r"无需|不做|忽略|暂不|不要|不用|禁止|(?:不得|不能|不可)(?=修复|修改|更改|审查|实施)|不(?:检查|核对|更改|修复|修改|改|审查|判断|迁移|处理|涉及|实施|进行修复)"
+@@ -87 +86,2 @@ def _work(text):
+-    parts = []
++    active = []
++    mechanical = solo = False
+@@ -91,0 +92 @@ def _work(text):
++        # A restriction on delegation can precede a live request with no separator.
+@@ -93,13 +94,3 @@ def _work(text):
+-        part = re.sub(r"(?:无需|不需要|不做|不得|不要|禁止|不能|不可|不)(?:修改|修复|更改)(?:代码)?\s*(?=(?:只|仅)审查)", "", part)
+-        parts.append(part)
+-
+-    # “不要用团队修复...” normally restricts delegation. An explicit
+-    # review-only scope keeps a negated repair out of the work list.
+-    review_only = any(re.search(r"(?:只|仅)审查", part) for part in parts)
+-    active = []
+-    mechanical = solo = False
+-    for part in parts:
+-        if SOLO.search(part):
+-            solo = True
+-            if not review_only:
+-                part = SOLO.sub(" ", part)
++        part, limits = SOLO.subn(" ", part)
++        solo |= bool(limits)
++        part = re.sub(r"(?:不做|不得|不要|禁止|不能|不可|不)(?:修改|修复|更改)(?:代码)?\s*(?=(?:只|仅)审查)", "", part)
+@@ -131,8 +122,2 @@ def _implementation(part):
+-            link = part[review + 2:match.start()]
+-            # A list of targets (“迁移改动和修复变更”) differs from
+-            # an imperative (“并修复改动中的问题”).
+-            if part.startswith(("改动", "变更"), match.end()):
+-                if re.search(r"(?:并|再|后|请)(?:一起|直接|立即)?\s*$", link):
+-                    return True
+-                continue
+-            if not re.search(r"并(?!发)|再|后(?!端)|请|顺便|还要|(?:另|也|[+、]|及|和)\s*$", link):
++            if not re.search(r"并(?!发)|及|和|再|后|另|请|也|顺便|还要|[+、]",
++                             part[review + 2:match.start()]):
+@@ -139,0 +125,2 @@ def _implementation(part):
++            if part.startswith(("改动", "变更"), match.end()):
++                return True
+diff --git a/evals/development-upgrade/r28/test_routing28.py b/evals/development-upgrade/r28/test_routing28.py
+index e7b29e0..2957152 100644
+--- a/evals/development-upgrade/r28/test_routing28.py
++++ b/evals/development-upgrade/r28/test_routing28.py
+@@ -86,7 +85,0 @@ class Routing(TestCase):
+-    def test_negated_delegation_stays_excluded_in_review_only_requests(self):
+-        for limit in ("不要并行修改代码", "禁止使用子代理修复金额计算", "不需要修复金额计算"):
+-            for parts in permutations(["只审查变更", limit]):
+-                with self.subTest(parts=parts):
+-                    self.assertEqual(r.select("，".join(parts)), r.select("只审查变更"))
+-        self.assertEqual(r.select("无需修改代码只审查变更"), r.select("只审查变更"))
+-
+@@ -96,4 +89 @@ class Routing(TestCase):
+-                     "审查修复建议和修改记录", "只审查代码的修复方案",
+-                     "只审查跨组件协议和数据库迁移改动，不要修改代码",
+-                     "只审查前端和后端的修复改动，不要修改代码",
+-                     "只审查迁移改动和修复变更", "只审查重试和并发修改逻辑，禁止写入"):
++                     "审查修复建议和修改记录", "只审查代码的修复方案"):
+@@ -103,2 +93 @@ class Routing(TestCase):
+-                     "审查后直接修复错误", "审查并立即修复错误", "请审查并自动修复错误",
+-                     "审查后按需修复金额计算", "审查后请自行修复", "审查并尽快修复"):
++                     "审查后直接修复错误", "审查并立即修复错误"):
