@@ -19,6 +19,11 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R29 本地全模型盲测与自动评分](evals/development-upgrade/r29/README.md)
+compares public prompts, frozen R27 and R28 guides, and the working tree.
+Run `python3 -B evals/development-upgrade/r29/r29.py budget --offline --profile all`
+to preview the per-model workload. See the [R28 measurements and review](evals/development-upgrade/r29/history/README.md).
+
 [R28 本地快速复核与三组盲测](evals/development-upgrade/r28/README.md)
 compares frozen R27 and current guides across 114 retests, 24 new questions,
 144 reading scenarios and a 24-task contribution study.
