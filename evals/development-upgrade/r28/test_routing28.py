@@ -1,0 +1,111 @@
+"""Exercise role and page invariants independently of the 144 expected menus."""
+from collections import Counter
+from itertools import permutations
+from unittest import TestCase
+from unittest.mock import patch
+
+import routing28 as r
+import materials27
+import routing27
+from paper import SKILLS
+
+DELIVERY, REVIEW, _ = SKILLS
+
+
+class Routing(TestCase):
+    def test_sources_and_expected_menus(self):
+        self.assertEqual(r.SCENES[:72], routing27.SCENES)
+        self.assertEqual(list(r.PROBES), [f"read{i}" for i in range(1, 145)])
+        self.assertEqual(len({t for t, _ in r.SCENES}), 144)
+        self.assertEqual(Counter(len(p) for _, p in r.SCENES), {0: 60, 1: 45, 2: 39})
+        for text, target in r.SCENES:
+            with self.subTest(text=text):
+                pages, optional = r.route(text)
+                self.assertEqual(pages, target)
+                self.assertFalse(set(pages).intersection(optional))
+                self.assertLessEqual(len(optional), 2)
+                if not target:
+                    self.assertFalse(optional)
+
+    def test_prior_task_entry_and_page_coverage(self):
+        for task in materials27.SUITES["all"]:
+            text = materials27.question(task)
+            with self.subTest(task=task):
+                choice = r.select(text)
+                old = routing27.select(text)
+                self.assertEqual((choice.level, choice.entries), (old.level, old.entries))
+                self.assertEqual(set(choice.pages), set(materials27.expected(task)))
+
+    def test_mechanical_edits_never_hide_explicit_work(self):
+        low = "只纠正日志中的错字"
+        for work in ("修复异步队列重复通知", "检查撤销权限的逻辑", "审查变更", "修正本地表达式",
+                     "组建团队验证中间契约", "检查本地函数", "新增一个默认值", "改写配置加载函数"):
+            expected = r.select(work)
+            for pair in permutations([work, low]):
+                for join in ("；随后", "，同时", "。", "\n", "顺便帮我", "也要"):
+                    text = join.join(pair)
+                    with self.subTest(text=text):
+                        self.assertEqual(r.select(text), expected)
+
+    def test_active_targets_in_headings_history_and_quotes(self):
+        for text in ("修复“异步队列重复通知”问题。", "只纠正错字。\n## 第二项\n修复异步队列重复通知",
+                     "只纠正错字；随后修复权限校验失效的问题。", "只纠正错字\n## 修复队列中的重复项",
+                     "只改标题\n## 旧代码重复通知\n修复异步回执", "修复`异步队列`的问题",
+                     "修复用户无权读取数据的错误"):
+            with self.subTest(text=text):
+                self.assertEqual(r.select(text), r.Selection("L2", (DELIVERY, REVIEW), ("state",), ()))
+        self.assertEqual(r.select("只改标题，背景是用户无权读取数据。").level, "L0")
+        change = r.select("修复队列此前重复通知，并审查回归。")
+        self.assertEqual(change, r.Selection("L2", (DELIVERY, REVIEW), ("state", "regression"), ()))
+        audit = r.select("只审查本次迁移改动，不修改代码")
+        self.assertEqual(audit, r.Selection("L2", (REVIEW,), ("recovery", "regression"), ()))
+
+    def test_direct_team_requests_and_non_requests(self):
+        for text in ("使用 development-team 检查金额计算", "使用团队并行修改两个独立模块",
+                     "请调用 `development-team` 复验", "请组建团队并行实现本地功能", "用团队完成这次修改"):
+            with self.subTest(text=text):
+                choice = r.select(text)
+                self.assertEqual((choice.level, choice.entries), ("L3", SKILLS))
+        for text in ("仅翻译“使用 development-team 检查金额”", "只处理标题，不要使用团队",
+                     "修复跨组件接口，要求单人完成", "不要用团队完成这次修改", "只修改标题\n```\n组建团队\n```"):
+            with self.subTest(text=text):
+                self.assertNotEqual(r.select(text).level, "L3")
+
+    def test_change_and_review_are_independent_of_order(self):
+        for work in permutations(["审查变更", "修复金额计算", "修正异步队列回执", "只翻译提示文字"]):
+            choice = r.select("，".join(work))
+            self.assertEqual(choice.entries, (DELIVERY, REVIEW))
+            self.assertEqual(choice.pages, ("limits", "state", "regression"))
+        for text in ("修复后审查", "审查并修复", "审查变更及修复", "修正后再审查此次改动", "审查后一起修补"):
+            with self.subTest(text=text):
+                self.assertEqual(r.select(text).entries, (DELIVERY, REVIEW))
+
+    def test_review_only_including_negated_and_quoted_fixes(self):
+        for text in ("只审查此次改动", "审查修复后的变更", "不实施修复，只审查变更", "只审查变更，修复工作稍后再做",
+                     "审查缓存变更，不用修复金额计算", "审查变更。背景是修改权限", "审查变更，例句为“先修复，再改进”",
+                     "只审查变更，给出修复建议", "审查变更，不进行修复", "审查变更，示例：先实现并发读取"):
+            with self.subTest(text=text):
+                self.assertEqual(r.select(text), r.Selection("L2", (REVIEW,), ("regression",), ()))
+
+    def test_examples_and_exclusions_do_not_suppress_live_clauses(self):
+        self.assertEqual(r.select("不做界面调整同时修复异步队列").pages, ("state",))
+        for prefix in ("暂不审查重构", "只翻译“检查异步回执，修正余额”", "背景是队列重试", "不处理数据库迁移",
+                       "只处理标点\n```\n检查金额和并发\n```", "仅校对迁移说明的错别字", "只翻译重试提示"):
+            body = "分工协作核对中间契约"
+            with self.subTest(prefix=prefix):
+                self.assertEqual(r.select(prefix + "；" + body), r.Selection("L3", SKILLS, ("handoff",), ()))
+
+    def test_roles_and_topics_are_derived_from_prose(self):
+        with patch.dict(r.PROBES, clear=True):
+            self.assertEqual(r.select("只改帮助页标题").level, "L0")
+            self.assertEqual(r.select("修复单个本地显示函数"), r.Selection("L1", (DELIVERY,), (), ()))
+            self.assertEqual(r.select("修复异步翻译队列").pages, ("state",))
+            self.assertEqual(r.select("只读核对金额计算").pages, ("limits",))
+            self.assertEqual(r.select("核对放行证据").entries, (DELIVERY,))
+            self.assertEqual(r.select("请求团队协作，只翻译提示文字").level, "L3")
+            self.assertEqual(r.select("分别验收两个模块的互操作结果").entries, SKILLS)
+            self.assertEqual(r.select("不用团队，修复跨组件接口").entries, (DELIVERY, REVIEW))
+            self.assertEqual(r.select("只纠正金额计算").pages, ("limits",))
+            self.assertEqual(r.select("只做审查，不实施修复").entries, (REVIEW,))
+            self.assertFalse(r.select("取值在 2 到 5 之间（含端点）").optional)
+            self.assertIn("handoff", r.select("请核对服务端点").optional)
