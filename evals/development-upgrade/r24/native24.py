@@ -8,19 +8,23 @@ import bootstrap24
 import guide_server24 as server
 import host23
 from paper import decode, encode
+from r21 import diagnostic
 
 
 def _command(config, model, root):
-    program = root / "serve.py"
-    program.write_bytes(Path(server.__file__).read_bytes())
     settings = {
         "project_doc_max_bytes": 0, "web_search": "disabled",
         "features.shell_tool": False, "features.multi_agent": False, "features.plugins": False,
-        "mcp_servers.guides.command": sys.executable,
-        "mcp_servers.guides.args": ["-I", "-B", str(program)],
-        "mcp_servers.guides.enabled_tools": [server.TOOL],
-        "mcp_servers.guides.required": True,
     }
+    if root is not None:
+        program = root / "serve.py"
+        program.write_bytes(Path(server.__file__).read_bytes())
+        settings.update({
+            "mcp_servers.guides.command": sys.executable,
+            "mcp_servers.guides.args": ["-I", "-B", str(program)],
+            "mcp_servers.guides.enabled_tools": [server.TOOL],
+            "mcp_servers.guides.required": True,
+        })
     if config.get("effort"):
         settings["model_reasoning_effort"] = config["effort"]
     args = ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
@@ -103,17 +107,24 @@ def _verified_turn(raw, pages, reads, diag):
 
 def request(config, model, prompt, pages):
     """Retain only verified selections, never paths, tool text or host error strings."""
-    if (config.get("host") != "codex" or not isinstance(pages, dict) or not pages
-            or not all(isinstance(k, str) and k and isinstance(v, str) and v for k, v in pages.items())):
-        raise ValueError("native guide reads require Codex and a nonempty guide catalog")
+    if config.get("host") != "codex":
+        raise ValueError("expected a Codex host")
+    if pages is not None and (not isinstance(pages, dict) or not pages or not all(
+            isinstance(k, str) and k and isinstance(v, str) and v for k, v in pages.items())):
+        raise ValueError("expected a nonempty guide catalog")
     diag = host23.diagnostics("incomplete")
     try:
-        with TemporaryDirectory(prefix="guides-") as tmp:
-            root = Path(tmp)
-            (root / "pages.json").write_text(encode(pages), encoding="utf-8")
-            raw = host23._codex_cli(_command(config, model, root), prompt, diag)
-            reads = _journal(root, pages)
-        answer, usage, status = _verified_turn(raw, pages, reads, diag)
+        if pages is None:
+            raw = host23._codex_cli(_command(config, model, None), prompt, diag)
+            answer, usage, status = host23._codex(raw, diag)
+            reads = []
+        else:
+            with TemporaryDirectory(prefix="guides-") as tmp:
+                root = Path(tmp)
+                (root / "pages.json").write_text(encode(pages), encoding="utf-8")
+                raw = host23._codex_cli(_command(config, model, root), prompt, diag)
+                reads = _journal(root, pages)
+            answer, usage, status = _verified_turn(raw, pages, reads, diag)
         answer.encode("utf-8")
         return answer, usage, status, diag, reads
     except host23.Rejected as exc:
@@ -121,6 +132,7 @@ def request(config, model, prompt, pages):
         diag["tool_activity"] |= str(exc) == "item_or_tool"
     except subprocess.TimeoutExpired:
         diag["error"] = "timeout"
-    except (ValueError, OSError, KeyError, TypeError, RuntimeError, AttributeError, subprocess.SubprocessError):
-        diag["error"] = "host_error"
+    except (ValueError, OSError, KeyError, TypeError, RuntimeError, AttributeError, subprocess.SubprocessError) as exc:
+        code = diagnostic(exc)
+        diag["error"] = code if code in host23.ERRORS else "host_error"
     return "", {}, "error", diag, []

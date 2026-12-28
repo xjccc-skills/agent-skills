@@ -7,8 +7,8 @@ description: Coordinate an explicit team request or independent development work
 
 Work directly unless asked for a team or parallel work pays off.
 Keep plans and reviews read-only except for requested artifacts.
-The host chooses models. Read needed pages once in this session.
-Never delegate just to select pages.
+The host selects models. Read needed pages together and reuse them.
+Never delegate page selection.
 
 One coordinator confirms authority, goal, targets, consumers and checks.
 Consult [roles](references/roles.md) only if ownership is unclear. Agree

@@ -112,6 +112,8 @@ class Case:
 
 BOOL = (False, True)
 IDS = (None, 0, 1, 2)
+# Legal integer with the same low 32 bits as 1, beyond exact binary64 precision.
+WIDE = 2**54 + 1
 CASES = {
     "simple1": Case(
         "preview cover enabled",
@@ -120,7 +122,8 @@ CASES = {
         preview,
         ((0, 3, True), (1, 7, False), (None, 0, False)),
         ((None, 8, True), (3, 8, False)),
-        (IDS, IDS, BOOL)),
+        (IDS, IDS, BOOL),
+        edges=((WIDE, 1, True), (1, WIDE, False))),
     "simple2": Case(
         "odd reverse fold",
         {"display": "False if fold else not odd if reverse else odd"},
@@ -136,7 +139,8 @@ CASES = {
         language,
         ((True, None, 2, 0), (True, 1, 2, 1), (False, 1, 0, 0)),
         ((False, 0, 3, 3), (True, 1, 0, 2)),
-        (BOOL, IDS, IDS, (0, 1, 2))),
+        (BOOL, IDS, IDS, (0, 1, 2)),
+        edges=((False, None, WIDE, 1), (True, WIDE, None, WIDE))),
     "simple4": Case(
         "top stanza quote",
         {"display": "2 if stanza else 1 if quote and not top else 0"},
@@ -156,7 +160,8 @@ CASES = {
         ((0, 2, 6), (-7, -5, -3, -1, 0, 1, 3, 5, 7, 101), (0, 49, 50, 51, 100), (None, 0, 2, 6)),
         (5, (-5, 50, 3), (1, 50, None), (5, 50, 4), (-3, 100, 0), (-1, 100, 0)),
         ((100, -150, 1, None), (0, 250, 1, None), (0, 2**54 + 3, 50, None),
-         (100, 5, 100, 105), (100, 5, 100, 104))),
+         (100, 5, 100, 105), (100, 5, 100, 104),
+         (10, 6, 25, None), (10, -6, 25, None), (10, 10, 25, None), (10, -10, 25, None))),
     "money2": Case(
         "carry units rate cap void",
         {"quote": "None if void else units*rate//10000",
@@ -169,7 +174,8 @@ CASES = {
         ((0, 1, 9999), (0, 1, 2, 43), (0, 1, 5000, 9999, 10001), (None, 0, 1, 2), BOOL),
         (9998, (3, 1, 0, False), (1, 1, 0, False), (1, 10, 2, True), (1, 1, None, False)),
         ((0, 0, 10000, 0, False), (0, 1, 10000, 1, False), (1, 1, 10000, 1, False),
-         (1, 4, 10000, 4, False), (1, 4, 10000, 3, False), (1234, 103, 12345, 150, False))),
+         (1, 4, 10000, 4, False), (1, 4, 10000, 3, False), (1234, 103, 12345, 150, False),
+         (9999, WIDE, 10000, None, False), (9999, WIDE, 10000, WIDE - 1, False))),
     "money3": Case(
         "picked total price take budget",
         {"quote": "price*take//total", "post": "min(total,picked+take) if q <= budget else picked"},
@@ -180,7 +186,8 @@ CASES = {
         ((0, 1, 2, 3), (3, 4, 13), (0, 1, 2, 6, 13), (0, 1, 2, 5, 16), (0, 1, 3, 19)),
         (0, (5, 3, 2, 1), (5, 3, 1, 1), (5, 3, 1, 1), (5, 3, 1, 0), (5, 3, 8, 1)),
         ((0, 1, 7, 1, 7), (1, 1, 7, 1, 0), (0, 2, 1, 1, 1), (1, 2, 1, 1, 0),
-         (0, 15, 15, 14, 20), (14, 15, 15, 14, 1), (2, 97, 143, 53, 78))),
+         (0, 15, 15, 14, 20), (14, 15, 15, 14, 1), (2, 97, 143, 53, 78),
+         (0, 2, WIDE, 1, WIDE // 2), (1, 2, WIDE, 1, WIDE // 2))),
     "money4": Case(
         "balance price cash block value limit settled",
         {"quote": "min(balance,limit or balance,price//value*block)",
@@ -194,7 +201,8 @@ CASES = {
         (11, (5, 1, 3, 2, 4, False), (9, 1, 3, 2, 0, True), (8, 2, 3, 3, None, True),
          (4, 0, 4, 2, None, True)),
         ((3, 2, 2, 3, 1, 3, True), (3, 2, 1, 3, 1, 3, True), (14, 11, 0, 7, 5, 0, False),
-         (7, 9, 5, 1, 1, None, True), (7, 9, 9, 1, 1, None, True), (80, 105, 20, 7, 8, 66, True))),
+         (7, 9, 5, 1, 1, None, True), (7, 9, 9, 1, 1, None, True), (80, 105, 20, 7, 8, 66, True),
+         (WIDE, WIDE, 0, 1, 1, None, True), (WIDE, WIDE, 0, 1, 1, WIDE - 1, True))),
     "async1": Case(
         "state stream source lo hi ok",
         {"admit": "ok and hi > state", "post": "max(hi,state) if accepted else state"},
@@ -205,7 +213,8 @@ CASES = {
         ((-1, 0, 1, 2, 3, 5), (0, 1), (0, 1), (0, 1, 2, 3), (3, 4, 5), BOOL),
         (-1, (2, 2, 3, 4, True), (2, 2, 0, 1, True), (2, 1, 2, 2, True),
          (2, 2, 0, 2, True), (2, 2, 3, 6, False), (2, 2, 3, 4, True)),
-        ((-1, 0, 0, 0, 0, True), (0, 0, 0, 0, 0, True), (-1, 1, 1, 1, 1, True))),
+        ((-1, 0, 0, 0, 0, True), (0, 0, 0, 0, 0, True), (-1, 1, 1, 1, 1, True),
+         (0, WIDE, 1, 1, 1, True), (0, WIDE, WIDE, 1, 1, True))),
     "async2": Case(
         "state job sender seen now delay kind",
         {"admit": "state == seen and now >= seen", "post": "now+delay if accepted else state"},
@@ -220,7 +229,8 @@ CASES = {
         # Separate unsupported event kinds, mismatched nonzero IDs and longer delays.
         ((2, 1, 1, 2, 3, 3, 4), (2, 1, 2, 2, 3, 3, 0), (2, 1, 1, 2, 3, 3, 0),
          (4, 5, 5, 4, 7, 11, 9), (4, 5, 5, 4, 7, 11, 0), (4, 6, 5, 4, 7, 11, 0),
-         (4, 5, 6, 4, 7, 11, 1), (4, 5, 6, 4, 7, 11, 2), (1, 3, 3, 1, 1, 1, 0))),
+         (4, 5, 6, 4, 7, 11, 1), (4, 5, 6, 4, 7, 11, 2), (1, 3, 3, 1, 1, 1, 0),
+         (1, WIDE, 1, 1, 1, 1, 1), (1, WIDE, WIDE, 1, 1, 1, 1))),
     "async3": Case(
         "state epoch batch role grant",
         {"admit": "epoch == batch and state != role", "post": "role if grant and accepted else 0"},
@@ -231,7 +241,8 @@ CASES = {
         (0, (2, 2, 2, True), (2, 2, 2, False)),
         ((0, 1, 2, 3), (0, 1, 2), (0, 1, 2), (1, 2), BOOL),
         (0, (0, 0, 2, True), (0, 0, 2, True), (0, 0, 1, False),
-         (0, 0, 1, True), (0, 0, 2, False), (0, 0, 1, True))),
+         (0, 0, 1, True), (0, 0, 2, False), (0, 0, 1, True)),
+        ((0, WIDE, 1, 1, True), (0, WIDE, WIDE, 1, True), (0, 4, 1, 1, True))),
     "async4": Case(
         "state revision rank verified revoked",
         {"admit": "verified and (not state or revision >= state//3)",
@@ -242,7 +253,8 @@ CASES = {
         (2, (1, 0, True, False), (0, 2, True, False)),
         ((None, 0, 1, 2, 3, 5, 8), (0, 1, 2, 3), (0, 1, 2), BOOL, BOOL),
         (None, (0, 0, True, False), (0, 0, True, False), (0, 1, True, True),
-         (0, 2, True, False), (1, 0, True, False), (1, 1, False, False))),
+         (0, 2, True, False), (1, 0, True, False), (1, 1, False, False)),
+        ((WIDE, 1, 0, True, False), (1, WIDE, 0, True, False))),
 }
 TASKS = list(CASES)
 NEEDED = {t: () if t.startswith("simple") else ("limits",) if t.startswith("money") else ("state",)

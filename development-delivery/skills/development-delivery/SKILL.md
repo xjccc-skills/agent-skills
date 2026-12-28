@@ -17,8 +17,8 @@ success, failure, boundaries and retained cases. Isolate test writes.
 
 ## Choose by current action
 
-In this session read only what changes the current check. Reuse it.
-Skip background mentions, future steps and separate selection calls.
+Read pages together here only if they change this check. Reuse until
+scope or evidence changes. Skip separate selection calls.
 
 - [Calculate coupled amounts or enforce limits](references/invariants.md)
 - [Writes, stale updates, races, permissions or retries](references/state-and-effects.md).

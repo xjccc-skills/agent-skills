@@ -17,8 +17,8 @@ required checks.
 
 Check rejection paths for unintended writes. Verify external types,
 shape, units and meaning. Distinguish absence, zero and false.
-Check local edits directly. Read a page once in this session only
-if it changes the check.
+Check local edits directly. Read only pages that change this check,
+together in this session. Reuse them.
 
 - Use [regression checks](references/regressions.md) for disputed
   equivalence, prior defects or interacting edits.

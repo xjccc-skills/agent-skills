@@ -1,4 +1,5 @@
 """Offline acceptance through the same CLI, assignment, evidence and reporting path."""
+from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 import csv
 import io
@@ -10,7 +11,7 @@ from zipfile import ZipFile
 
 import r24
 import host23
-from materials24 import HERE, SKILLS, NEW, OLD, SUITES, Book, category, expected, local_pages, question, verify
+from materials24 import HERE, SKILLS, NEW, OLD, SUITES, Book, category, expected, local_pages, question, schedule, verify
 from paper import ROOT, decode, digest, encode, save
 from records23 import load
 from test_grading23 import REFERENCES
@@ -65,6 +66,21 @@ class RunnerTests(unittest.TestCase):
                     self.assertEqual(set(paper.pages), set(expected(task)))
             self.assertTrue(assess(task, unknown("ok", answer(task)))[0].complete)
         self.assertEqual(len(set(p.text for p in papers.values() if not p.entries)), 30)
+
+    def test_balance_six_task_blocks_and_first_modes(self):
+        for seed in range(12):
+            config = dict(models=["m"], tasks=SUITES["all"], repeats=1, mode="both", seed=f"{seed:016x}")
+            orders = {}
+            for row in schedule(config):
+                if row["block"] == 1:
+                    key = (row["mode"], row["task"])
+                    orders[key] = orders.get(key, "") + row["arm"]
+            sequence = list(orders.values())
+            for start in range(0, 30, 6):
+                self.assertEqual(len(set(sequence[start:start + 6])), 6)
+            counts = Counter((mode, order) for (mode, task), order in orders.items() if task in NEW)
+            self.assertEqual(len(counts), 12)
+            self.assertEqual(set(counts.values()), {2})
 
     def test_guide_totals_match_the_published_material_table(self):
         book = Book(dict(tasks=SUITES["all"], reader="local"))
@@ -135,6 +151,35 @@ class RunnerTests(unittest.TestCase):
             r24.replay(self.out, *verify(self.out))
         with self.assertRaisesRegex(ValueError, "sealed"):
             r24.score(self.out)
+
+    def test_codex_retries_and_controls_use_the_same_plain_command(self):
+        from test_native24 import START, MESSAGE, END
+        commands = []
+
+        def respond(args, text, diag):
+            commands.append(args)
+            if "read_guides" in text:
+                self.assertIn("mcp_servers.guides.required=true", args)
+                index = next(i for i, arg in enumerate(args) if arg.startswith("mcp_servers.guides.args="))
+                program = Path(decode(args[index].split("=", 1)[1])[-1])
+                program.with_name("reads.jsonl").write_text("[]\n", encoding="utf-8")
+            else:
+                self.assertFalse(any(arg.startswith("mcp_servers.") for arg in args))
+            raw = answer("proof2") if "上次答卷" in text else "{"
+            event = dict(MESSAGE, item=dict(MESSAGE["item"], text=raw))
+            return "\n".join(map(encode, [*START, event, END]))
+
+        args = ["run", "--host", "codex", "--models", "m", "--both", "--tasks", "proof2",
+                "--effort", "low", "--retry", "--out", str(self.out)]
+        with patch("host23._codex_cli", side_effect=respond):
+            self.assertEqual(r24.main(args), 0)
+        self.assertEqual(len(commands), 12)
+        plain = [args for args in commands if "mcp_servers.guides.required=true" not in args]
+        self.assertEqual(len(plain), 10)
+        self.assertTrue(all(args == plain[0] for args in plain))
+        self.assertIn("features.shell_tool=false", plain[0])
+        self.assertTrue(all(row["recovered"] == "1" and row["tokens"] == "42"
+                            for row in self.csv("summary")))
 
     def test_retries_only_on_public_failure_and_deduplicate_recheck(self):
         def respond(cfg, model, prompt):

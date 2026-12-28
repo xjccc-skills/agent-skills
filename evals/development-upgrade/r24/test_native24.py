@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -69,6 +70,33 @@ class NativeTests(unittest.TestCase):
         if status != "ok":
             self.assertEqual((raw, usage, reads), ("", {}, []))
         return result
+
+    def test_same_codex_settings_without_guides_and_strict_tool_rejection(self):
+        cfg = dict(host="codex", effort="low")
+        with TemporaryDirectory() as directory:
+            guided = native24._command(cfg, "m", Path(directory))
+        plain = native24._command(cfg, "m", None)
+        for _ in range(4):
+            index = next(i for i, arg in enumerate(guided) if arg.startswith("mcp_servers.guides."))
+            self.assertEqual(guided[index - 1], "-c")
+            del guided[index - 1:index + 1]
+        self.assertEqual(guided, plain)
+        events = [*START, MESSAGE, END]
+        with patch("host23._codex_cli", return_value="\n".join(map(encode, events))) as cli:
+            self.assertEqual(native24.request(cfg, "m", "work", None)[2], "ok")
+            self.assertEqual(cli.call_args.args[0], plain)
+        unknown = dict(type="item.completed", item=dict(id="x", type="tool_call", tool="exec"))
+        self.assertEqual(self.run_stub([*START, unknown, OPEN, CLOSE, MESSAGE, END])[2], "error")
+
+    def test_usage_errors_keep_specific_diagnostics_with_or_without_guides(self):
+        for usage, code in (({"input_tokens": -1}, "usage_invalid"),
+                            ({"input_tokens": 1, "cached_input_tokens": 2}, "usage_inconsistent")):
+            events = [*START, MESSAGE, dict(END, usage=usage)]
+            with patch("host23._codex_cli", return_value="\n".join(map(encode, events))):
+                plain = native24.request(dict(host="codex"), "m", "work", None)
+            guided = self.run_stub(events, calls=[])
+            for result in (plain, guided):
+                self.assertEqual((result[2], result[3]["error"]), ("error", code))
 
     def test_one_read_of_multiple_pages_and_one_terminal_usage(self):
         events = [*START, OPEN, CLOSE, MESSAGE, END]

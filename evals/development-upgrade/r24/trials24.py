@@ -44,15 +44,18 @@ def read_log(arm, book, keys):
 
 
 def record(out, plan, book, row, phase, paper):
-    if not paper.tools:
-        return records23.record(out, plan, row, phase, paper), []
     cfg = plan["config"]
+    if not paper.tools and cfg["host"] != "codex":
+        return records23.record(out, plan, row, phase, paper), []
     reader = {"codex": native24, "ollama": ollama24}[cfg["host"]]
     started = monotonic_ns()
-    raw, usage, status, diag, keys = reader.request(cfg, row["model"], paper.text, book.available(row["arm"]))
+    pages = book.available(row["arm"]) if paper.tools else None
+    raw, usage, status, diag, keys = reader.request(cfg, row["model"], paper.text, pages)
     receipt = dict(trial=row["id"], model=row["model"], phase=phase, plan=plan["fingerprint"],
                    paper=paper.metadata(), raw=raw, status=status, usage=usage, ns=monotonic_ns() - started,
-                   diag=diag, reads=read_log(row["arm"], book, keys))
+                   diag=diag)
+    if paper.tools:
+        receipt["reads"] = read_log(row["arm"], book, keys)
     path = out / "receipts" / f'{row["id"]}.{phase}.json'
     if path.exists():
         raise ValueError("duplicate receipt")

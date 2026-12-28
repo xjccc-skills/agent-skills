@@ -147,7 +147,10 @@ def schedule(config):
                 # Both modes get the same arm order. Alternate the first mode by model,
                 # question and repetition, and rotate arm positions in sets of three.
                 pair = modes if (seed + i + j + k) % 2 == 0 else modes[::-1]
-                order = ORDERS[3 * ((seed // 3 + i + j + k // 3) % 2) + (seed + i + j + k) % 3]
+                # Each six-task block sees every order. Invert the next block
+                # to balance each order against the alternating first mode.
+                direction = (seed // 3 + i + j // 3 + j // 6 + k // 3) % 2
+                order = ORDERS[3 * direction + (seed + i + j + k) % 3]
                 for block, mode in enumerate(pair, 1):
                     for position, arm in enumerate(order, 1):
                         yield dict(model=model, task=task, repeat=k + 1, arm=arm, mode=mode,
