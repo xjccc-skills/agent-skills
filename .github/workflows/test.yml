@@ -166,3 +166,7 @@ jobs:
       - name: Verify R27 routing, regrading, engineering tasks and paired trials offline
         working-directory: evals/development-upgrade/r27
         run: python3 -B -m unittest discover -p 'test_*.py'
+
+      - name: Verify R28 routing, native replay and paired scoring offline
+        working-directory: evals/development-upgrade/r28
+        run: python3 -B -m unittest discover -p 'test_*.py'
