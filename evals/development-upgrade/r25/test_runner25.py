@@ -66,11 +66,15 @@ class StudyTests(unittest.TestCase):
             else:
                 self.assertTrue(p.tools)
                 self.assertFalse(p.pages)
-        for arm, entry_total, fixed, demand in [("B", 5574, 29190, 21320), ("C", 5088, 27040, 19170)]:
+        for arm, entry_total, original, full in [
+            ("B", 5574, (29190, 21320), (270476, 191880)),
+            ("C", 5021, (26420, 18879), (245226, 169911)),
+        ]:
             self.assertEqual(len("\n\n".join(book.guides[arm, s] for s in m.SKILLS).encode()), entry_total)
-            for mode, total in (("fixed", fixed), ("demand", demand)):
-                self.assertEqual(sum(book.opening(dict(task=t, mode=mode, arm=arm)).guide_bytes
-                                     for t in m.old.OLD), total)
+            for tasks, totals in ((m.old.OLD, original), (m.SUITES["all"], full)):
+                for mode, total in zip(("fixed", "demand"), totals, strict=True):
+                    self.assertEqual(sum(book.opening(dict(task=t, mode=mode, arm=arm)).guide_bytes
+                                         for t in tasks), total)
 
     def test_leave_one_out_removes_entry_tools_preload_and_retry(self):
         plan, book, papers = m.build(config("impact", m.IMPACT, 4))

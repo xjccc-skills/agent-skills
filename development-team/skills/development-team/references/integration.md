@@ -1,22 +1,21 @@
-# Check the handoff
+# Handoffs
 
-Capture failures. Derive fixtures from the contract alone. Keep candidate
-and configuration fixed. Isolate test writes. Redact shared evidence.
+Hold candidate and config fixed. Derive fixtures from the contract. Isolate
+writes. Record each check, failure and gap. Redact shared evidence.
 
-1. Check sender output for agreed units, format, presence and precision.
-2. Feed the reader a known-good message and verify its effect.
-3. Send a fresh event through both. Check the message and retained result.
+1. Check sender output for presence, units, format and precision.
+2. Verify reader effects on known-good input.
+3. Send a fresh event through both. Inspect payload, persisted result
+   and required artifacts directly, independent of receipts. Check content as
+   well as existence.
 
-A round trip can hide offsetting errors. Apply agreed tolerances. Check
-amount bounds separately when calculations or limits are in scope. Test
-both orders for overlapping updates. Record evidence per check and flag
-untested endpoints.
-
-Share the first mismatch, agreed example, actual payload and contrasting
-case with its owner. If both sides pass alone, inspect the connection.
-Reopen others only for independent defects. Preserve verified edits and
-split omitted work into smaller independent batches.
+Apply agreed tolerances. Check amount bounds and both orders of
+overlapping updates. A round trip can mask faults. Give the owner the
+first mismatch, expected example, actual payload and contrasting case.
+If both ends pass, inspect the connection. Reopen others only for
+independent defects. Keep verified edits. Split omissions into smaller
+independent tasks.
 
 For incidents share safe IDs, time and version. After rollback restage
-only on a matching baseline. Rerun the repaired side, both contract checks
-and the joined path before acceptance.
+only on a matching baseline. Before acceptance retest the repair, both
+ends independently and the joined path.

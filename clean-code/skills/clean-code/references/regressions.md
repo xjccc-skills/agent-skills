@@ -1,18 +1,16 @@
-# Establish a regression
+# Regressions
 
-Hold input, initial state and dependencies fixed. Where rejection is
-specified, check that rejected input leaves protected state intact.
+Hold inputs and dependencies fixed. Reset state for the original, each edit
+alone, interacting edits and the full diff. Never infer missing baseline
+behavior from the spec. Independently recompute each path from its
+actual inputs. Trace intermediate values, early exits and effects in order.
+Check that rejection preserves protected state.
 
-1. Trace the original in order, including early exits and side effects.
-2. Reset and apply only the suspected edit. Recompute key intermediate
-   values and the result independently from the inputs each path uses.
-3. Check both consumer outcomes against the contract. An unchanged
-   failure predates the edit. A difference may be a fix.
+Compare observable outcomes to the contract. For each variant, count only
+new failures as regressions. Track fixes and prior defects separately.
+Compare required and reported findings both ways per variant. Count
+missing and extra cases separately, including joint changes.
 
-Try a neighboring counterexample. Check types, exceptions, ties and
-aliases where relevant. New containers may share mutable elements.
-Discard differences invisible to observers.
-
-Trace the full diff too. One edit may hide or enable another. Report the
-smallest combination causing joint harm. Separate observations, traced
-predictions and gaps. Never infer an unknown baseline from the spec.
+Try adjacent inputs. Check types, exceptions, ties and shared mutable
+elements. Find the smallest harmful combination and edits masking it.
+Separate observations, predictions and gaps.
