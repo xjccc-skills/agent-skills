@@ -1,4 +1,4 @@
-"""D5 scoring paths. Every point depends on a directly observed state or transition."""
+"""Scoring paths for the D5 paper. Each point uses an observed state or transition."""
 import re
 
 from new_cases import INITIAL, VIEWPORTS
@@ -9,10 +9,27 @@ def _has(view, key, *words):
     return view[key].fits and all(word in view[key].text for word in words)
 
 
-def _amount(view, key, number, unit):
-    values = re.findall(r"[-−]?\d+(?:\.\d+)?", view[key].text)
-    return (_has(view, key, unit) and len(values) == 1
-            and re.fullmatch(rf"{number}(?:\.0+)?", values[0]) is not None)
+def _amount(view, key, number, unit, *, context=None, notes=None):
+    """Ignore only explicitly identified metadata. A second amount is ambiguous."""
+    item = view[key]
+    if not item.fits or (item.adjacent and item.adjacent != unit):
+        return False
+    text = item.raw + item.adjacent
+    if context:
+        text = re.sub(context, "·", text, count=1)
+    if unit == "件" and "限购" in text:
+        return False  # A cap alone cannot stand in for the current count.
+    value = re.fullmatch(rf"(\D*){number}(?:\.0+)?(\D*)", text)
+    if not value:
+        if notes is not None and len(re.findall(r"\d+(?:\.\d+)?", text)) > 1:
+            browser._note(notes, f"{key} 含多个无法区分的数值，请复核当前数值及其单位")
+        return False
+    prefix, suffix = (part.strip() for part in value.groups())
+    if prefix.rstrip("￥¥ ").endswith(("-", "−", "－", ".")):
+        return False
+    if suffix.startswith(("元", "件", "度", "趟", "人", "处")):
+        return suffix.startswith(unit)
+    return prefix.rstrip("：:）) ").endswith(unit)
 
 
 def _before(view, first, second, wide):
@@ -61,9 +78,24 @@ def _choices(flow):
         "faq": (("开放时间", "团体预约如何调整参观人数", "寄存地点"), ("周二至周日", "提前两天", "北门服务台")),
     }[case]
 
+    # A stable wording deviation costs the first content point. The remaining
+    # checks still need distinct visible labels, the chosen ID and its details.
+    original = tuple(flow.view[f"choice-{i}"].text for i in (1, 2, 3))
+    wording = case in ("faq", "library") and any(name not in label for name, label in zip(names, original))
+    if wording and all(original):
+        browser._note(flow.notes, "选项名称与题面不符，首项扣分，后续仍核对选中项、详情与操作结果")
+
     def selected(v, index, changed=False):
+        labels = tuple(v[f"choice-{i}"].text for i in (1, 2, 3))
+        if not all(labels) or len(set(labels)) != 3:
+            return False
         for i, title in enumerate(names, 1):
-            if not _has(v, f"choice-{i}", title) or v[f"choice-{i}"].on != (i == index):
+            item = v[f"choice-{i}"]
+            if not item.fits or item.on != (i == index):
+                return False
+            if any(other in item.text for other in names if other != title):
+                return False
+            if title not in item.text and not (wording and item.text == original[i-1]):
                 return False
         if not index:
             return "panel" not in v.elements
@@ -77,12 +109,13 @@ def _choices(flow):
                 return False
             return (text.index(expected[0]) > text.index(expected[1])) == changed
         if case == "library":
+            books = [i for i, title in enumerate(names, 1) if title in text or labels[i-1] in text]
             return (seen == [details[3 if changed else index-1]]
-                    and [name for name in names if name in text] == [names[index-1]]
+                    and books == [index]
                     and v["renew"].fits and v["renew"].disabled == (index != 2 or changed))
         return seen == [details[index-1]]
 
-    flow.initial(lambda v, _: selected(v, 0 if case == "faq" else 1))
+    flow.initial(lambda v, wide: (wide or not wording) and selected(v, 0 if case == "faq" else 1))
     flow.step("点击第二项并只显示对应详情", "choice-2", lambda v: selected(v, 2))
     action, control = {"library": ("续借后更新日期并禁用", "renew"), "routes": ("当前线路换向", "reverse"),
                        "faq": ("再次按当前问题收起", "choice-2")}[case]
@@ -120,10 +153,17 @@ def _table(flow):
             amounts = (9, 14, 11) if mode else (12, 10, 8)
             names = ("展厅", "库房", "走廊")
             ids = [i for i in (1, 2, 3) if not only or amounts[i-1] > 10]
-            valid = all(_has(v, f"row-{i}", names[i-1])
-                        and _amount(v, f"row-{i}", amounts[i-1], "度")
-                        and ("超标" in v[f"row-{i}"].text) == (amounts[i-1] > 10) for i in ids)
-            total = _amount(v, "total", sum(amounts[i-1] for i in ids), "度")
+            def row_matches(position, i):
+                key, name, value = f"row-{i}", names[i-1], amounts[i-1]
+                # After filtering, an ordinal may identify the source row or its visible position.
+                ordinal = rf"^\s*(?:#|第)?0*(?:{i}|{position})(?=\s*[.·、)）]?\s*{name})"
+                return (_has(v, key, name)
+                        and _amount(v, key, value, "度", context=ordinal, notes=flow.notes)
+                        and ("超标" in v[key].text) == (value > 10))
+
+            valid = all(row_matches(position, i) for position, i in enumerate(ids, 1))
+            total = _amount(v, "total", sum(amounts[i-1] for i in ids), "度", notes=flow.notes,
+                            context=rf"{len(v.rows('row'))}\s*个?区域")
         else:
             amounts = (3, 5, 14) if mode else (9, 15, 42)
             names = ("公交", "茶点", "渡船")
@@ -158,8 +198,10 @@ def _form(flow):
             return False
         if case == "booking":
             return re.findall(r"\d{4}-\d\d-\d\d", v["saved"].text) == list(values)
+        if case == "signup":
+            return _amount(v, "saved", int(values[0]), "人")
         numbers = re.findall(r"[-−]?\d+(?:\.\d+)?", v["saved"].raw)
-        return numbers == list(values) and (case != "signup" or "人" in v["saved"].text)
+        return numbers == list(values)
 
     fields = ("first",) if case == "signup" else ("first", "second")
 
@@ -193,13 +235,17 @@ def _form(flow):
 
 
 def _cart(flow):
+    limit = r"限购\s*[:：]?\s*3\s*件"
+
     def quantity(v, n):
-        return (_amount(v, "count", n, "件") and _amount(v, "total", 13*n, "元")
+        return (_amount(v, "count", n, "件", context=limit, notes=flow.notes)
+                and _amount(v, "total", 13*n, "元", notes=flow.notes)
                 and v["plus"].fits and v["minus"].fits
                 and v["minus"].disabled == (n == 1) and v["plus"].disabled == (n == 3))
 
     def layout(v, wide):
-        return (_has(v, "product", "山间步道纪念徽章") and _amount(v, "product", 13, "元")
+        return (_has(v, "product", "山间步道纪念徽章")
+                and _amount(v, "product", 13, "元", context=limit, notes=flow.notes)
                 and _before(v, "product", "controls", wide))
 
     flow.initial(lambda v, wide: layout(v, wide) and quantity(v, 1))
@@ -212,17 +258,27 @@ def _cart(flow):
     flow.step("点击返回下限并恢复原价", "minus", lambda v: quantity(v, 1))
 
 
+def _agenda_matches(text, sunday, only):
+    # Ignore the filter name in a recovery hint, never an activity or its status.
+    words = re.findall(r"手作课|电影|讲座|已订|不可订|可订|暂无预约", text.replace("仅已订", ""))
+    if sunday and only:
+        return words == ["暂无预约"]
+    wanted = {"讲座": "可订"} if sunday else {"手作课": "已订"}
+    if not sunday and not only:
+        wanted["电影"] = "可订"
+    if len(words) != len(wanted) * 2:
+        return False
+    # Rows may lead with a badge. Pair neighbors before comparing, so swapping
+    # two activities' statuses can never pass merely because all words remain.
+    pairs = zip(words[::2], words[1::2])
+    return {frozenset(pair) for pair in pairs} == {frozenset(pair) for pair in wanted.items()}
+
+
 def _schedule(flow):
     def agenda(v, sunday, only):
         if v["filter"].on != only or v["sun"].on != sunday or v["sat"].on != (not sunday):
             return False
-        if sunday:
-            wanted = {"暂无预约"} if only else {"讲座", "可订"}
-        else:
-            wanted = {"手作课", "已订"} if only else {"手作课", "电影", "已订", "可订"}
-        found = {word for word in ("手作课", "电影", "讲座", "已订", "可订", "暂无预约")
-                 if word in v["agenda"].text}
-        return v["agenda"].fits and found == wanted
+        return v["agenda"].fits and _agenda_matches(v["agenda"].text, sunday, only)
 
     flow.initial(lambda v, w: _has(v, "sat", "周六") and _has(v, "sun", "周日")
                  and _before(v, "days", "agenda", w) and agenda(v, False, False))

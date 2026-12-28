@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -18,7 +19,7 @@ import model_hosts
 from page_checks import VIEWPORTS
 from trial import HERE, ROOT, SCORER, SUITE
 import vision_hosts
-from visual_review import DIMENSIONS, _distinct, _images, _path, _scores, _source_plan, _verified
+from visual_review import DIMENSIONS, _distinct, _images, _path, _read_object, _scores, _source_plan, _verified
 
 PANELS = {"quick": 3, "standard": 4, "full": None}
 INTERACTION_POINTS = {str(n): n for n in range(11)}
@@ -109,6 +110,12 @@ def _assign(groups, eligible, models, weights):
     }
 
 
+def _author_aliases(groups, models, weights):
+    # Keep just the unselected authors needed to replay same-weight exclusions offline.
+    return {author: weights[author] for author in groups
+            if author not in models and weights.get(author) and weights[author] in models.values()}
+
+
 def _valid_png_chunks(data, width, height):
     """Check capture dimensions and chunk integrity without decoding pixels."""
     if (not data.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
@@ -156,12 +163,12 @@ def _write(path, data):
         temp.unlink(missing_ok=True)
 
 
-def _plan(args, version, mode, models, jobs, source_suite, evidence, points):
+def _plan(args, version, mode, models, jobs, source_suite, evidence, points, author_aliases):
     sources = ("judge.py", "judge_report.py", "vision_hosts.py", "model_hosts.py",
                "visual_review.py", "compare_report.py", "dispatch_guard.py", "trial.py", "page_checks.py",
-               "new_cases.py", "new_checks.py")
+               "new_cases.py", "new_checks.py", "dom_checks.py")
     return dict(suite=SUITE, scorer=SCORER, source_suite=source_suite, host=args.host, version=version,
-                panel=mode, models=models, jobs=jobs,
+                panel=mode, models=models, jobs=jobs, author_aliases=author_aliases,
                 effort=args.effort, timeout=args.timeout,
                 rubric=PROMPT, evidence=evidence,
                 points_sha256=hashlib.sha256(json.dumps(points, sort_keys=True).encode()).hexdigest(),
@@ -221,7 +228,7 @@ def _review_waves(pending):
 
 def _load_progress(out, plan):
     """Validate all previous claims and receipts before allowing a single new request."""
-    dispatch_guard.check_progress(out, "judge-summary.json")
+    paused = dispatch_guard.check_progress(out, "judge-summary.json")
     results = {judge: {} for judge in plan["jobs"]}
     batch_id = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
     pending = []
@@ -241,12 +248,12 @@ def _load_progress(out, plan):
                 saved = json.loads(path.read_bytes(), object_pairs_hook=_distinct)
                 if not isinstance(saved, dict) or saved.get("identity") != identity:
                     raise ValueError("评分回执不属于这次评审")
-                results[judge][key] = _result(saved["rating"])
-    return results, pending
+                results[judge][key] = _result(saved.get("rating"))
+    return results, pending, paused
 
 
 def _collect(out, plan, eligible, guard, *, dry_run=False, workers=1):
-    results, pending = _load_progress(out, plan)
+    results, pending, _ = _load_progress(out, plan)
     print(f"本次尚未签发 {len(pending)} 份评审")
     if dry_run:
         return results
@@ -309,15 +316,7 @@ def _interaction(rows):
     return points
 
 
-def _report(out, groups, results, eligible, points, plan, paused):
-    summary, html = judge_report.build(groups, results, points, source=plan["source_suite"],
-                                       source_scorer=plan["evidence"]["scorer"], panel_name=plan["panel"],
-                                       paused=paused)
-    fields = ("suite", "scorer", "source_suite", "host", "version", "panel", "effort", "timeout")
-    summary["config"] = {k: plan[k] for k in fields}
-    summary["config"]["source_scorer"] = plan["evidence"]["scorer"]
-    summary["unissued"] = sum(row.get("error") == "未签发" for rows in results.values() for row in rows.values())
-    summary["ratings"] = results
+def _export(out, images, summary, html, eligible):
     _write(_path(out, "judge-report.html"), html.encode())
     _write(_path(out, "judge-summary.json"), summary)
     archive = _path(out, "judge-results.zip")
@@ -326,23 +325,129 @@ def _report(out, groups, results, eligible, points, plan, paused):
         with ZipFile(pending, "w") as bundle:
             for name in ("judge-report.html", "judge-summary.json"):
                 bundle.write(_path(out, name), name)
-            for key in sorted({k for rows in results.values() for k in rows}):
-                pair = _pair(out, key, eligible[key])
+            for key in sorted({k for rows in summary["ratings"].values() for k in rows}):
+                pair = _pair(images, key, eligible[key])
                 for name, data in zip(_images(key), pair, strict=True):
+                    if images != out:
+                        (out / name).write_bytes(data)
                     bundle.writestr(name, data)
         pending.replace(archive)
+
+
+def _report(out, groups, results, eligible, points, plan, paused, *, original=None):
+    summary, html = judge_report.build(groups, results, points, source=plan["source_suite"],
+                                       source_scorer=plan["evidence"]["scorer"], panel_name=plan["panel"],
+                                       paused=paused, reviewed_with=plan["scorer"] if original else None)
+    fields = ("suite", "scorer", "source_suite", "host", "version", "panel", "effort", "timeout")
+    summary["config"] = {k: plan[k] for k in fields}
+    summary["config"]["source_scorer"] = plan["evidence"]["scorer"]
+    summary["config"]["offline_review"] = original is not None
+    summary["unissued"] = sum(row.get("error") == "未签发" for rows in results.values() for row in rows.values())
+    summary["ratings"] = results
+    if original is None:
+        _export(out, out, summary, html, eligible)
+    else:
+        # Publish a standalone report, never a runnable copy of a private judge batch.
+        with tempfile.TemporaryDirectory(dir=out.parent) as folder:
+            report = Path(folder) / "review"
+            report.mkdir(mode=0o700)
+            (report / "shots").mkdir()
+            _export(report, original, summary, html, eligible)
+            report.rename(out)
+    archive = out / "judge-results.zip"
     stats = summary["overall"]
     failed = sum("error" in row for rows in results.values() for row in rows.values())
     print(f"完整配对 {stats['paired']}/{stats['planned']} · 缺评 {failed} 份 · {archive}")
-    if summary["unissued"]:
+    if summary["unissued"] and original is None:
         print(f"其中 {summary['unissued']} 份未签发，排查后在原命令添加 --resume")
     return int(bool(failed) or stats["paired"] == 0)
+
+
+def _review_plan(saved, original, evidence, eligible, groups, points):
+    """Rebuild the recorded assignment without consulting the current host catalog."""
+    catalog, host, mode = saved.get("models"), saved.get("host"), saved.get("panel")
+    version, effort, timeout = saved.get("version"), saved.get("effort"), saved.get("timeout")
+    if (not isinstance(catalog, dict) or not catalog or host not in ("codex", "ollama")
+            or mode not in (*PANELS, "custom") or not isinstance(version, str)
+            or not version.strip() or not version.isprintable()
+            or type(timeout) is not int or timeout < 1):
+        raise ValueError("原评委计划配置无效")
+    for name, digest in catalog.items():
+        model_hosts.validate_model(name)
+        if host == "ollama":
+            if effort is not None or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+                raise ValueError("原评委权重信息无效")
+        elif digest is not None or not isinstance(effort, str) or not effort.isalnum():
+            raise ValueError("原评委推理配置无效")
+    legacy = saved.get("scorer") == "D5.1" and evidence["scorer"] != SCORER
+    aliases = {} if legacy else saved.get("author_aliases")
+    if not isinstance(aliases, dict):
+        raise ValueError("原评委计划缺少有效的同权重别名记录")
+    models, weights, source = _panel(original, list(catalog), {**aliases, **catalog}, PANELS.get(mode))
+    jobs = _assign(groups, eligible, models, weights)
+    options = argparse.Namespace(host=host, effort=effort, timeout=timeout)
+    expected = _plan(options, version, mode, models, jobs, source, evidence, points,
+                     _author_aliases(groups, models, weights))
+    if legacy:
+        del expected["author_aliases"]
+        expected.update(scorer="D5.1", sources=_read_object(HERE, "d5-reference.json")["judge_sources"])
+        if saved.get("jobs") != jobs:
+            raise ValueError("旧版派发计划无法复原，D5.1 未保存未入选评委的同权重别名")
+    if saved != expected or not any(jobs.values()):
+        raise ValueError("评委、派发计划、图版、评分或原评审版本不匹配")
+
+
+def _check_saved_ratings(source, results):
+    # An interrupted run may have no summary, or additional votes since the last pause.
+    if not _path(source, "judge-summary.json").exists():
+        return
+    previous = _read_object(source, "judge-summary.json").get("ratings")
+    if not isinstance(previous, dict) or previous.keys() != results.keys():
+        raise ValueError("原评审汇总与评委计划不匹配")
+    for judge, rows in results.items():
+        saved = previous[judge]
+        if not isinstance(saved, dict) or saved.keys() != rows.keys():
+            raise ValueError("原评审汇总与派发计划不匹配")
+        for key, row in rows.items():
+            if saved[key] != {"error": "未签发"} and saved[key] != row:
+                raise ValueError(f"{key} 评分回执与原评审汇总不符")
+
+
+def _review(args):
+    batch = args.batch.expanduser().resolve()
+    source = args.judges.expanduser() if args.judges else batch / "judges"
+    out = args.out.expanduser()
+    if source.is_symlink() or out.is_symlink() or out.exists():
+        raise ValueError("复核需要原评审目录和独立的新输出目录")
+    source, out = source.resolve(), out.resolve()
+    if (any(path.is_relative_to(ROOT) for path in (batch, source, out))
+            or out.is_relative_to(batch) or out.is_relative_to(source)):
+        raise ValueError("请在仓库和原批次、评审目录之外复核")
+    rows = list(_scores(batch))
+    original = _source_plan(batch, rows)
+    evidence, eligible, groups = _verified(batch, rows, plan=original)
+    points = _interaction(rows)
+    plan = _read_object(source, "plan.json")
+    _review_plan(plan, original, evidence, eligible, groups, points)
+    dispatch_guard.require_directories(source, "issued", "receipts", "shots")
+    _path(source, "dispatch.json")
+    results, pending, paused = _load_progress(source, plan)
+    for _, _, identity in pending:
+        results[identity["judge"]][identity["id"]] = {"error": "未签发"}
+    _check_saved_ratings(source, results)
+
+    print(f"离线复核原评审 · 交互 {plan['evidence']['scorer'] or '原版未标记'} · 视觉报告 {SCORER} · 不补发请求")
+    return _report(out, groups, results, eligible, points, plan, paused, original=source)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     listing = modes.add_parser("list", help="list image-capable judges without inference")
+    review = modes.add_parser("review", allow_abbrev=False, help="rebuild a report offline from original receipts")
+    review.add_argument("batch", type=Path, help="original generation or recheck directory")
+    review.add_argument("--judges", type=Path, help="saved judge directory (default BATCH/judges)")
+    review.add_argument("--out", type=Path, required=True, help="new directory outside both source directories")
     run = modes.add_parser("run", allow_abbrev=False, help="rate screenshot pairs, may consume quota")
     for command in (listing, run):
         command.add_argument("--host", choices=("ollama", "codex"), default="ollama")
@@ -363,6 +468,8 @@ def main(argv=None):
     run.add_argument("--allow-remote", action="store_true", help="permit Codex to send images remotely")
     run.add_argument("--resume", action="store_true", help="only send unissued requests after interruption")
     args = parser.parse_args(argv)
+    if args.mode == "review":
+        return _review(args)
     if args.mode == "list":
         version, catalog = vision_hosts.catalog(args.host)
         print(version, f"· {len(catalog)} 款图文评委")
@@ -387,13 +494,16 @@ def main(argv=None):
     points = _interaction(rows)
     levels = {}
     version, catalog = vision_hosts.catalog(args.host, levels=levels)
+    candidates = catalog
     if args.exclude:
         if not args.all or not set(args.exclude).issubset(catalog):
             raise ValueError("--exclude 仅搭配 --all 使用，请核对图文型号目录")
-        catalog = {name: digest for name, digest in catalog.items() if name not in args.exclude}
-    mode, selected = _selection(args, out, catalog)
+        candidates = {name: digest for name, digest in catalog.items() if name not in args.exclude}
+    mode, selected = _selection(args, out, candidates)
     limit = PANELS.get(mode)
-    models, weights, source_suite = _panel(original, selected, catalog, None if args.resume else limit)
+    models, weights, source_suite = _panel(original, selected, candidates, None if args.resume else limit)
+    # Excluding a judge from selection must not hide their identity as an author.
+    weights = {**catalog, **weights}
     model_hosts.check_effort(models, args.effort, levels)
     jobs = _assign(groups, eligible, models, weights)
     total = sum(map(len, jobs.values()))
@@ -408,7 +518,8 @@ def main(argv=None):
     print(f"评审并发上限 {args.jobs} · 同页评委分开派发")
     guard = dispatch_guard.DispatchGuard(args)
     guard.describe()
-    plan = _plan(args, version, mode, models, jobs, source_suite, evidence, points)
+    plan = _plan(args, version, mode, models, jobs, source_suite, evidence, points,
+                 _author_aliases(groups, models, weights))
     if not args.dry_run and args.max_requests is not None and total > args.max_requests:
         raise ValueError("整批请求数超出上限，未发出任何请求")
     if not args.dry_run and not total:

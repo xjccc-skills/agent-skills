@@ -2,9 +2,8 @@
 
 ## First pass
 
-Use semantic surface and foreground pairs. Communicate selected, disabled
-and warning states with readable text or shape as well as color. Check
-contrast in the actual component, including focus.
+Pair meaningful colors with text or shape. Check that each item keeps
+its own status and stays legible after a change.
 
 ## Details
 

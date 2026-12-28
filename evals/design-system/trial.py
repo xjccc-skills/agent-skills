@@ -19,11 +19,18 @@ LITE = "D4-lite"
 D5 = "D5"
 D5_FULL = "D5-full"
 D5_SUITES = (D5, D5_FULL)
-ABLATIONS = (ABLATION, LITE, *D5_SUITES)
+D6 = "D6"
+D6_FULL = "D6-full"
+D6_SUITES = (D6, D6_FULL)
+EXTENDED = (*D5_SUITES, *D6_SUITES)
+LIGHT = (LITE, D5, D6)
+ABLATIONS = (ABLATION, LITE, *EXTENDED)
 PAPER_SUITES = (SUITE, *ABLATIONS)
-SCORER = "D5.1"
-FROZEN_SUITES = ("D2", SUITE, ABLATION, LITE)
+SCORER = "D6.1"
+FROZEN_SUITES = ("D2", SUITE, ABLATION, LITE, *D5_SUITES)
 ARM_GUIDES = {
+    D6: "B 组选读双角色原则。A 组增加精简设计入口。C 组在 A 组基础上增加一段与任务相关的专项提示。",
+    D6_FULL: "B 组使用双角色全文。A 组增加精简设计入口。C 组在 A 组基础上增加一段与任务相关的专项提示。",
     D5: "B 组选读双角色原则。A 组再加通用设计入口。C 组在 A 组基础上只加对应专项页的首段。",
     D5_FULL: "B 组使用双角色全文。A 组再加通用设计入口。C 组在 A 组基础上只加对应专项页的首段。",
     SUITE: "A 组只看公共题面。B 组另有前端实现和界面审查指南。C 组在 B 组基础上增加设计系统指南。",
@@ -43,9 +50,9 @@ SETS = ("original", "new", "all")
 
 def select_cases(suite, selection=None):
     if selection is None:
-        selection = "all" if suite in D5_SUITES else "original"
-    if selection not in SETS or (suite not in D5_SUITES and selection != "original"):
-        raise ValueError("新增题目仅适用于 D5 或 D5-full")
+        selection = "all" if suite in EXTENDED else "original"
+    if selection not in SETS or (suite not in EXTENDED and selection != "original"):
+        raise ValueError("新增题目仅适用于 D5 或 D6 系列")
     return list({"original": CASES, "new": new_cases.GUIDES, "all": ALL_CASES}[selection])
 
 
@@ -81,10 +88,18 @@ def excerpt(path, heading="## Screen decisions"):
     return content
 
 
-def design_notes(case, suite=SUITE):
-    heading = "## First pass" if suite in D5_SUITES else "## Screen decisions"
-    path = DESIGN / "references" / (ALL_CASES[case] + ".md")
-    return "\n\n".join([excerpt(DESIGN / "SKILL.md", heading), excerpt(path, heading)])
+def design_notes(case, suite=SUITE, *, entry_only=False):
+    """Only C reads the selected guide. Archived D5 prompts stay byte-identical."""
+    guide = ALL_CASES[case]
+    if suite in D5_SUITES:
+        frozen = json.loads((HERE / "d5-reference.json").read_bytes())
+        entry = frozen["entry"]
+        return entry if entry_only else entry + "\n\n" + frozen["guides"][guide]
+    heading = "## First pass" if suite in D6_SUITES else "## Screen decisions"
+    entry = excerpt(DESIGN / "SKILL.md", heading)
+    if entry_only:
+        return entry
+    return entry + "\n\n" + excerpt(DESIGN / "references" / (guide + ".md"), heading)
 
 
 def _selected_rules(role, source, task):
@@ -125,7 +140,7 @@ def _task(case):
 
 
 def role_savings(case):
-    """Return UTF-8 bytes saved on each D4-lite paper relative to the same full-length arm."""
+    """Return UTF-8 bytes saved on a light paper relative to the same full-length arm."""
     return _roles(_task(case), lite=True)[1]
 
 
@@ -135,13 +150,12 @@ def paper(case, arm, suite=SUITE):
     task = _task(case)
     parts = [INTRO]
     if arm in ("B", "C") or suite in ABLATIONS:
-        roles, _ = _roles(task, lite=suite in (LITE, D5))
+        roles, _ = _roles(task, lite=suite in LIGHT)
         parts.extend(roles)
     if arm == "C":
         parts.append(design_notes(case, suite))
     elif suite in ABLATIONS and arm == "A":
-        heading = "## First pass" if suite in D5_SUITES else "## Screen decisions"
-        parts.append(excerpt(DESIGN / "SKILL.md", heading))
+        parts.append(design_notes(case, suite, entry_only=True))
     return ("\n\n".join([*parts, task, INSTRUCTIONS]) + "\n").encode()
 
 
@@ -165,7 +179,7 @@ def prepare(out, suite=SUITE, selection=None):
     (out / "papers").mkdir()
     (out / "private.txt").write_text(seed, encoding="utf-8")
     (out / "suite.txt").write_text(suite, encoding="utf-8")
-    if suite in D5_SUITES:
+    if suite in EXTENDED:
         (out / "set.txt").write_text(selection or "all", encoding="utf-8")
     for key, (_, _, prompt) in batch.items():
         (out / "papers" / f"{key}.md").write_bytes(prompt)
@@ -218,7 +232,7 @@ def score(out, expected_suite=None):
     suite = label.read_text(encoding="utf-8").strip() if label.exists() else SUITE
     if suite not in PAPER_SUITES or (expected_suite is not None and expected_suite != suite):
         raise ValueError("手工试卷版本不匹配")
-    selection = (out / "set.txt").read_text().strip() if suite in D5_SUITES else None
+    selection = (out / "set.txt").read_text().strip() if suite in EXTENDED else None
     batch = papers((out / "private.txt").read_text(encoding="utf-8"), suite, selection)
     reviews = records(out, batch, "reviews", REVIEW_FIELDS)
     usage = records(out, batch, "usage", COSTS)
@@ -244,7 +258,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "score"))
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--set", dest="selection", choices=SETS, help="D5 paper set for prepare")
+    parser.add_argument("--set", dest="selection", choices=SETS, help="D5/D6 paper set for prepare")
     parser.add_argument("--suite", choices=PAPER_SUITES,
                         help="prepare selects D3 by default, score checks the saved suite")
     args = parser.parse_args()

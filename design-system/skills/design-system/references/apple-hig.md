@@ -2,9 +2,8 @@
 
 ## First pass
 
-Keep the subject and its caption together. Separate navigation from selection.
-Reserve actual space for persistent controls, including safe insets. Scroll
-the last item clear of them and check its entire touch target.
+Keep content and its state together. Leave room for persistent controls
+and check that the last item can scroll clear of them.
 
 ## Screen decisions
 

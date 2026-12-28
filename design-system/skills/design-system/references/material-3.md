@@ -2,9 +2,8 @@
 
 ## First pass
 
-Decide which panes are visible on first open independently of the selected
-item. Preserve the active ID, return target and scroll position when panes
-collapse or expand. Keep a single source of truth across layouts.
+Keep selection and navigation distinct. On resize, retain the active item
+and keep its controls and return path in reach.
 
 ## Screen decisions
 

@@ -30,9 +30,9 @@ class Papers(unittest.TestCase):
                     self.assertEqual(bench.digest(bench.prompt(case, arm, suite)), ref["papers"][case][arm])
 
     def test_only_selected_materials_reach_the_paper(self):
-        entry = trial.excerpt(trial.DESIGN / "SKILL.md", "## First pass").encode()
-        guides = {name: trial.excerpt(trial.DESIGN / "references" / (name + ".md"), "## First pass").encode()
-                  for name in set(trial.ALL_CASES.values())}
+        archive = load(trial.HERE / "d5-reference.json")
+        entry = archive["entry"].encode()
+        guides = {name: snippet.encode() for name, snippet in archive["guides"].items()}
         self.assertEqual(len(guides), 9)
         for case, guide in trial.ALL_CASES.items():
             light = {a: bench.prompt(case, a, "D5") for a in "ABC"}
@@ -106,7 +106,7 @@ class Batch(unittest.TestCase):
         self.assertEqual(summary["sets"]["new"]["planned"], 15)
         self.assertEqual(summary["sets"]["original"]["planned"], 5)
         self.assertEqual(set(summary["cases"]), set(trial.CASES) | set(new_cases.TITLES))
-        self.assertEqual(summary["scorer"], "D5.1")
+        self.assertEqual(summary["scorer"], "D6.1")
         self.assertEqual(set(summary["overall"]["page_quality"]), {"A-B", "C-B", "C-A"})
         self.assertEqual(bench.main(["score", str(self.out)]), 0)
         self.assertEqual(load(self.out / "summary.json"), summary)
@@ -146,7 +146,7 @@ class Batch(unittest.TestCase):
         plan = load(self.target / "plan.json")
         self.assertEqual(plan["trials"], load(self.out / "plan.json")["trials"])
         self.assertEqual(plan["source_scorer"], "D4.1")
-        self.assertEqual(plan["scorer"], "D5.1")
+        self.assertEqual(plan["scorer"], "D6.1")
         self.assertEqual(plan["suite"], "D4-lite-recheck")
         with (self.target / "changes.csv").open(encoding="utf-8", newline="") as stream:
             changes = list(csv.DictReader(stream))

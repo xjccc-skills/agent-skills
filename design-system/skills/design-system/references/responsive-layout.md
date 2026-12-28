@@ -2,10 +2,8 @@
 
 ## First pass
 
-When editing, keep draft, saved value and validation distinct across resizes.
-A rejected change must leave the draft editable. Check the displayed value
-and focus after saving or undoing. For other layouts keep related content
-and controls reachable as a unit.
+Keep related controls together as space changes. Preserve edits and
+state. Use labels that still make sense when panels move.
 
 ## Screen decisions
 

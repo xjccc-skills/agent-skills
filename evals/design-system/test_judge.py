@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -174,20 +175,24 @@ class Judging(unittest.TestCase):
         scores.write_text("\n".join([header, *reversed(rows)]), encoding="utf-8")
         self.assertEqual(judge.main(self.args + ["--dry-run"]), 0)
 
+    def frozen_plan(self, suite, scorer=None):
+        config = dict(host="demo", browser="chrome", repeats=1, tasks=["tasks"],
+                      models=["Author"], timeout=30, effort=None)
+        plan = bench.build_plan(config, "a" * 32, suite=suite, recheck=True, previous={"scorer": scorer})
+        for row, trial in zip(self.rows, plan["trials"], strict=True):
+            row.update(id=trial["id"], arm=trial["arm"], screenshots=visual_review._images(trial["id"]))
+            for path, data in zip(row["screenshots"], self.images, strict=True):
+                (self.batch / path).write_bytes(data)
+        (self.batch / "plan.json").write_text(json.dumps(plan))
+        return plan
+
     def test_frozen_d2_and_d3_require_full_source_and_matching_papers(self):
         source = self.batch / "plan.json"
         manifest = self.batch / "visual-evidence.json"
-        config = dict(host="demo", browser="chrome", repeats=1, tasks=["tasks"],
-                      models=["Author"], timeout=30, effort=None)
         for suite in ("D2", "D3"):
-            plan = bench.build_plan(config, "a" * 32, suite=suite, recheck=True)
-            for row, trial in zip(self.rows, plan["trials"], strict=True):
-                row.update(id=trial["id"], arm=trial["arm"], screenshots=visual_review._images(trial["id"]))
-                for path, data in zip(row["screenshots"], self.images, strict=True):
-                    (self.batch / path).write_bytes(data)
+            plan = self.frozen_plan(suite)
             write_report(self.batch, self.rows)
             manifest.write_text(json.dumps(visual_review._snapshot(self.batch, self.rows)[0]))
-            source.write_text(json.dumps(plan))
             (self.batch / "summary.json").write_text(json.dumps({"suite": suite}))
             with contextlib.redirect_stderr(io.StringIO()) as log:
                 self.assertEqual(judge.main(self.args + ["--dry-run"]), 0)
@@ -200,6 +205,145 @@ class Judging(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "题面"):
                 judge.main(self.args)
         self.request.assert_not_called()
+
+    def record_d5_judges(self):
+        self.frozen_plan("D5-full", "D5.1")
+        write_report(self.batch, self.rows, paper_suite="D5-full")
+        summary = self.batch / "summary.json"
+        summary.write_text(json.dumps(dict(json.loads(summary.read_bytes()), scorer="D5.1")))
+        visual_review.prepare(self.batch, self.rows)
+        original_plan = judge._plan
+        frozen = json.loads((judge.HERE / "d5-reference.json").read_bytes())
+
+        def d5_plan(*args):
+            plan = dict(original_plan(*args), scorer="D5.1", sources=frozen["judge_sources"])
+            del plan["author_aliases"]
+            return plan
+
+        with patch("judge._plan", side_effect=d5_plan):
+            self.assertEqual(judge.main(self.args), 0)
+        self.request.reset_mock()
+        self.catalog.reset_mock()
+
+    def test_legacy_review_refuses_to_guess_unknown_aliases_from_missing_assignments(self):
+        self.catalog.return_value = ("mock", {"Author": "a" * 64, "Alias": "a" * 64, "Peer": "b" * 64})
+        self.record_d5_judges()
+        plan = json.loads((self.out / "plan.json").read_bytes())
+        self.assertEqual(plan["jobs"]["Alias"], [])
+        self.assertNotIn("author_aliases", plan)
+        target = Path(self.enterContext(tempfile.TemporaryDirectory())) / "report"
+        with self.assertRaisesRegex(ValueError, "旧版派发计划无法复原"):
+            judge.main(["review", str(self.batch), "--out", str(target)])
+        self.assertFalse(target.exists())
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+
+    def test_offline_review_rebuilds_d5_full_from_frozen_receipts_without_inference(self):
+        self.record_d5_judges()
+        before = {p: p.read_bytes() for p in self.batch.rglob("*") if p.is_file()}
+        target = Path(self.enterContext(tempfile.TemporaryDirectory())) / "report"
+        args = ["review", str(self.batch), "--out", str(target)]
+        self.assertEqual(judge.main(args), 0)
+        if os.name == "posix":
+            self.assertEqual(target.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(before, {p: p.read_bytes() for p in self.batch.rglob("*") if p.is_file()})
+        with ZipFile(target / "judge-results.zip") as archive:
+            page = archive.read("judge-report.html").decode()
+            self.assertIn("交互评分器 D5.1", page)
+            self.assertIn("视觉报告评分器 D6.1", page)
+            self.assertIn("离线复核 · 沿用 D5.1 评审回执", page)
+            report = json.loads(archive.read("judge-summary.json"))
+            self.assertTrue(report["config"]["offline_review"])
+            self.assertEqual(report["scorer"], "D6.1")
+            self.assertEqual(report["ratings"], json.loads(before[self.out / "judge-summary.json"])["ratings"])
+            self.assertEqual(set(archive.namelist()), {"judge-report.html", "judge-summary.json"}
+                             | {s for r in self.rows for s in r["screenshots"]})
+        with self.assertRaises(ValueError):
+            judge.main(args)
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+
+    def test_review_replays_same_weight_exclusions_for_unselected_authors(self):
+        self.add_group("Second")
+        self.catalog.return_value = ("mock", {"Author": "a" * 64, "Alias": "a" * 64,
+                                               "Peer": "b" * 64, "Other": "c" * 64})
+        target = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for host, options in (("command", ["--models", "Alias", "Peer"]),
+                              ("codex", ["--all", "--exclude", "Author", "Other"])):
+            self.config = {"host": host}
+            self.publish("D6")
+            source = self.batch / host
+            run = self.args[:-1] + options + ["--out", str(source)]
+            self.assertEqual(judge.main(run), 0)
+            self.assertEqual(judge.main(run + ["--resume"]), 0)
+            self.assertEqual(self.request.call_count, 9)
+            self.request.reset_mock()
+            self.catalog.reset_mock()
+            path = source / "plan.json"
+            plan = json.loads(path.read_bytes())
+            self.assertEqual(plan["author_aliases"], {"Author": "a" * 64})
+            self.assertEqual(plan["jobs"]["Alias"], sorted(row["id"] for row in self.rows[3:]))
+            review = ["review", str(self.batch), "--judges", str(source), "--out", str(target / host)]
+            for aliases in ({}, {"Second": "b" * 64}, {"Author": "a" * 64, "Other": "c" * 64}):
+                path.write_text(json.dumps(dict(plan, author_aliases=aliases)))
+                with self.assertRaisesRegex(ValueError, "派发计划"):
+                    judge.main(review)
+            path.write_text(json.dumps(plan))
+            self.assertEqual(judge.main(review), 0)
+            saved = json.loads((source / "judge-summary.json").read_bytes())
+            rebuilt = json.loads((target / host / "judge-summary.json").read_bytes())
+            self.assertEqual(rebuilt["ratings"], saved["ratings"])
+            self.assertEqual(rebuilt["overall"]["paired"], 2)
+            self.request.assert_not_called()
+            self.catalog.assert_not_called()
+
+    def test_review_of_interrupted_d6_preserves_pending_claims_and_missing_votes(self):
+        self.publish("D6")
+        self.request.side_effect = [OK, KeyboardInterrupt()]
+        with self.assertRaises(KeyboardInterrupt):
+            judge.main(self.args)
+        self.request.reset_mock()
+        self.catalog.reset_mock()
+        target = Path(self.enterContext(tempfile.TemporaryDirectory())) / "report"
+        args = ["review", str(self.batch), "--out", str(target)]
+        self.assertEqual(judge.main(args), 1)
+        data = json.loads((target / "judge-summary.json").read_bytes())
+        self.assertEqual(data["overall"]["paired"], 0)
+        self.assertEqual(data["unissued"], 1)
+        self.assertEqual(data["review"]["interaction_gap"], [])
+        self.assertCountEqual([r.get("error") for r in data["ratings"]["critic"].values()],
+                              [None, "未签发", "已签发但未收到评分"])
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
+
+    def test_review_refuses_changed_images_sources_identity_or_rating_before_publication(self):
+        self.publish("D6-full")
+        source = self.batch / "other"
+        self.assertEqual(judge.main(self.args + ["--out", str(source)]), 0)
+        self.request.reset_mock()
+        self.catalog.reset_mock()
+        target = Path(self.enterContext(tempfile.TemporaryDirectory())) / "report"
+        args = ["review", str(self.batch), "--judges", str(source), "--out"]
+        with self.assertRaises(ValueError):
+            judge.main(args + [str(self.batch / "unsafe")])
+        plan = source / "plan.json"
+        receipt = next((source / "receipts").glob("*.json"))
+        forged = json.loads(receipt.read_bytes())
+        forged["rating"]["scores"] = [2] * 5
+        shot = self.rows[0]["screenshots"][0]
+        for path, data in [(source / shot, self.images[1]), (self.batch / shot, self.images[1]),
+                           (plan, plan.read_bytes().replace(b"dom_checks.py", b"unknown.py")),
+                           (receipt, b"{}"), (receipt, json.dumps(forged).encode())]:
+            original = path.read_bytes()
+            self.assertNotEqual(original, data)
+            path.write_bytes(data)
+            with self.assertRaises(ValueError):
+                judge.main(args + [str(target)])
+            self.assertFalse(target.exists())
+            path.write_bytes(original)
+        self.assertEqual(judge.main(args + [str(target)]), 0)
+        self.request.assert_not_called()
+        self.catalog.assert_not_called()
 
     def test_d4_scoring_keeps_the_d3_judging_protocol(self):
         self.publish("D4")

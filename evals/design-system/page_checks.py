@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from time import monotonic
 
 import new_cases
+from dom_checks import CLIPPED, covered_labels
 
 VIEWPORTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     "album": ((360, 640), (1024, 768)),
@@ -72,6 +73,7 @@ class _Element:
     colors: str = ""
     task: str = ""
     font: float = 0
+    adjacent: str = ""
 
     @property
     def text(self):
@@ -86,6 +88,11 @@ class _View:
     focus: str
     tokens: dict[str, str]
     counts: dict[str, int] = field(default_factory=dict)
+    covered: tuple[str, ...] = ()
+    blocked: tuple[str, ...] = ()
+    scrollable: bool = False
+    refers_right: bool = False
+    refers_vertical: bool = False
 
     def __getitem__(self, name):
         return self.elements.get(name, _Element())
@@ -130,28 +137,38 @@ async () => {
         if (animation instanceof CSSTransition && animation.playState === 'running') animation.finish();
     }
     await frame();
-    // innerText and Range still include text in a clipped screen-reader hint.
-    // Require both a tiny box and a fully closed clip. Overflow alone, CSS
-    // class names and aria-hidden say nothing about what a sighted user sees.
+    // innerText also includes opacity:0, transparent text and clipped hints.
+    // Omit invisible runs only. Visible ellipses must still fail bounds checks.
     const clipped = new WeakSet();
+    const fullyClipped = """ + CLIPPED + r""";
     const containsClip = new WeakSet();
+    const inkless = new WeakSet();
+    const transparent = color => color === 'none' || /^rgba\(.+, 0\)$/.test(color);
+    function noInk(el, css) {
+        if (css.fontSize === '0px') return true;
+        if (css.textShadow !== 'none') return false;
+        if (el instanceof SVGElement) {
+            return (transparent(css.fill) || css.fillOpacity === '0') &&
+                (transparent(css.stroke) || css.strokeOpacity === '0');
+        }
+        return transparent(css.webkitTextFillColor) && css.backgroundClip !== 'text' &&
+            (css.webkitTextStrokeWidth === '0px' || transparent(css.webkitTextStrokeColor));
+    }
     for (const el of document.querySelectorAll('body *')) {
         if (clipped.has(el.parentElement)) {
             clipped.add(el);
             continue;
         }
-        const box = el.getBoundingClientRect();
-        if (box.width > 1 || box.height > 1) continue;
         const css = getComputedStyle(el);
-        const legacy = ['absolute', 'fixed'].includes(css.position)
-            && /^rect\((0px|1px), \1, \1, \1\)$/.test(css.clip);
-        if (!legacy && css.clipPath !== 'inset(50%)') continue;
-        clipped.add(el);
-        for (let p = el.parentElement; p; p = p.parentElement) containsClip.add(p);
+        if (fullyClipped(css) || css.opacity === '0') clipped.add(el);
+        else if (noInk(el, css)) inkless.add(el);
+        else continue;
+        for (let p = el; p; p = p.parentElement) containsClip.add(p);
     }
     const visible = el => !clipped.has(el) && el.getClientRects().length && el.checkVisibility({
         checkOpacity: true, checkVisibilityCSS: true
     });
+    const shown = node => visible(node.parentElement) && !inkless.has(node.parentElement);
     function visibleText(el) {
         const diagram = el instanceof SVGElement && el.dataset.testid === 'diagram';
         if ((!diagram && typeof el?.innerText !== 'string') || clipped.has(el)) return '';
@@ -159,27 +176,58 @@ async () => {
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         const parts = [];
         for (let node; node = walker.nextNode();) {
-            if (visible(node.parentElement)) parts.push(node.textContent);
+            if (shown(node)) parts.push(node.textContent);
         }
         return parts.join(' ');
     }
+    function unitAt(el, side) {
+        let next = el[side];
+        while (next && next.nodeType === Node.TEXT_NODE && !next.data.trim()) next = next[side];
+        if (!next) return '';
+        if (next.nodeType === Node.TEXT_NODE) {
+            if (!shown(next)) return '';
+        } else if (!(next instanceof HTMLElement) || !visible(next) ||
+            next.matches('[data-testid],[role],a,button,input,select,textarea') || next.childElementCount) {
+            return '';
+        }
+        const unit = next.nodeType === Node.TEXT_NODE ? next.data.trim() : visibleText(next).trim();
+        if (!/^[人件元度处趟]$/.test(unit)) return '';
+        const range = document.createRange();
+        range.selectNodeContents(next);
+        const a = el.getBoundingClientRect(), b = range.getBoundingClientRect();
+        const [first, second] = side === 'nextSibling' ? [a,b] : [b,a];
+        const inline = b.top < a.bottom && b.bottom > a.top &&
+            second.left >= first.right - 1 && second.left <= first.right + 24;
+        const stacked = b.left < a.right && b.right > a.left &&
+            second.top >= first.bottom - 1 && second.top <= first.bottom + 24;
+        const parent = next.nodeType === Node.TEXT_NODE ? next.parentElement : next;
+        return b.width && b.height && (inline || stacked) && withinBounds(b, parent) ? unit : '';
+    }
+    function adjacentUnit(el) {
+        const left = unitAt(el, 'previousSibling'), right = unitAt(el, 'nextSibling');
+        return left && right && left !== right ? '' : left || right;
+    }
     const inside = r => r.left >= -1 && r.right <= innerWidth + 1;
+    function withinBounds(r, parent) {
+        if (!inside(r)) return false;
+        for (let p = parent; p; p = p.parentElement) {
+            const style = getComputedStyle(p);
+            const b = p.getBoundingClientRect();
+            if (style.overflowX !== 'visible' && (r.left < b.left-1 || r.right > b.right+1)) return false;
+            if (['clip','hidden'].includes(style.overflowY) && (r.top < b.top-1 || r.bottom > b.bottom+1)) return false;
+        }
+        return true;
+    }
     function fits(el) {
         const box = el.getBoundingClientRect();
         if (!inside(box) || !box.width || !box.height) return false;
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         const range = document.createRange();
         for (let node; node = walker.nextNode();) {
-            if (!node.textContent.trim() || !visible(node.parentElement)) continue;
+            if (!node.textContent.trim() || !shown(node)) continue;
             range.selectNodeContents(node);
             for (const r of range.getClientRects()) {
-                if (!inside(r)) return false;
-                for (let p = node.parentElement; p; p = p.parentElement) {
-                    const style = getComputedStyle(p);
-                    const b = p.getBoundingClientRect();
-                    if (style.overflowX !== 'visible' && (r.left < b.left-1 || r.right > b.right+1)) return false;
-                    if (['clip','hidden'].includes(style.overflowY) && (r.top < b.top-1 || r.bottom > b.bottom+1)) return false;
-                }
+                if (!withinBounds(r, node.parentElement)) return false;
             }
         }
         return true;
@@ -205,6 +253,7 @@ async () => {
     }
     const elements = Object.create(null);
     const counts = Object.create(null);
+    const blocked = [];
     let filterRing = '';
     const control = """ + _CONTROL + r""";
     for (const el of document.querySelectorAll('[data-testid]')) {
@@ -214,10 +263,16 @@ async () => {
         if (!surface || !visible(surface)) continue;
         if (id === 'filter') filterRing = ring(el, surface);
         const rect = surface.getBoundingClientRect();
+        if (el.matches('button,input,select,textarea,a[href],[role=button]') &&
+            !el.matches(':disabled,[aria-disabled=true]') && rect.top >= 0 && rect.bottom <= innerHeight &&
+            [0.2,0.5,0.8].every(fraction => {
+                const hit = document.elementFromPoint(rect.left + fraction*rect.width, rect.top + rect.height/2);
+                return hit && hit !== el && !surface.contains(hit) && hit.closest('label')?.control !== el;
+            })) blocked.push(id);
         const state = /^(message|stop)-/.test(id) ? el.ariaCurrent :
             id.startsWith('page-') ? el.ariaPressed : el.ariaChecked ?? el.ariaPressed;
         elements[id] = {
-            raw: visibleText(el), fits: fits(surface),
+            raw: visibleText(el), fits: fits(surface), adjacent: adjacentUnit(el),
             task: el.closest('[data-testid="task-1"],[data-testid="task-2"]')?.dataset.testid || '',
             on: el.matches('input[type=checkbox],input[type=radio]') ? el.checked :
                 state === 'true' ? true : state === 'false' ? false : null,
@@ -240,26 +295,36 @@ async () => {
     const focus = active && elements[active.dataset.testid] && active.tabIndex >= 0 &&
         !active.matches(':disabled,[aria-disabled=true]')
         ? active.dataset.testid || '' : '';
-    return {elements, counts, tokens, focus, fits: root.scrollWidth <= innerWidth+1,
-        unit: visibleText(document.body).includes('件')};
+    const body = visibleText(document.body);
+    return {elements, counts, tokens, focus, blocked, fits: root.scrollWidth <= innerWidth+1,
+        unit: body.includes('件'), refers_right: /右侧|右边/.test(body), refers_vertical: /[上下][方面]/.test(body),
+        scrollable: root.scrollHeight > innerHeight+1 ||
+            [...document.querySelectorAll('body *')].some(el => el.scrollHeight > el.clientHeight+1 &&
+                ['auto','scroll'].includes(getComputedStyle(el).overflowY))};
 }
 """
 
 
-def read_view(page) -> _View:
+def read_view(page, *, initial=True) -> _View:
     data = page.evaluate(_OBSERVE)
+    if initial:
+        data["covered"] = tuple(covered_labels(page, data["elements"]))
+        if not data["scrollable"]:
+            for name in data["covered"]:
+                data["elements"][name]["fits"] = False
     data["elements"] = {name: _Element(**item) for name, item in data["elements"].items()}
+    data["blocked"] = tuple(data["blocked"])
     return _View(**data)
 
 
-def _read(page, size=None, *, wait_for=None):
+def _read(page, size=None, *, wait_for=None, initial=False):
     if size:
         page.set_viewport_size({"width": size[0], "height": size[1]})
     if wait_for is None:
-        return read_view(page)
+        return read_view(page, initial=initial)
     deadline = monotonic() + 0.85
     while True:
-        view = read_view(page)  # Each observation yields two browser frames.
+        view = read_view(page, initial=False)  # Each observation yields two browser frames.
         if wait_for(view) or monotonic() >= deadline:
             return view
 
@@ -708,11 +773,35 @@ def _itinerary(page, narrow, wide, notes):
     }
 
 
+def _initial_visibility(case, narrow, wide, notes):
+    for view, label in ((narrow, "窄屏"), (wide, "宽屏")):
+        for name in _INITIAL[case]:
+            if name in view.covered:
+                suffix = "，请滚动复核（不扣分）" if view.scrollable else ""
+                _note(notes, f"{label}直开 {name} 文字可能被装饰或浮层遮挡{suffix}")
+            if name in view.blocked:
+                _note(notes, f"{label}直开 {name} 操作入口可能被遮挡，请复核点击（不扣分）")
+    regions = {
+        "booking": ("first", "saved"), "cart": ("product", "controls"),
+        "schedule": ("days", "agenda"), "itinerary": ("stop-2", "editor"),
+        "mapkeys": ("legend", "diagram"),
+    }
+    if case in regions:
+        first, second = regions[case]
+        if narrow.refers_right and narrow[second].top >= narrow[first].bottom > 0:
+            _note(notes, f"窄屏 {first} 与 {second} 上下排列，请复核右侧指引（不扣分）")
+        if case == "mapkeys":
+            first, second = second, first
+        if wide.refers_vertical and wide[second].left >= wide[first].right > 0:
+            _note(notes, f"宽屏 {first} 与 {second} 左右排列，请复核上下方位指引（不扣分）")
+
+
 def measure(page, case: str, wide: _View, diagnostics: list[str] | None = None) -> dict[str, bool]:
     """Start on a fresh narrow page, with the independent wide screenshot's DOM evidence."""
-    narrow = _read(page)
+    narrow = _read(page, initial=True)
     notes = [] if diagnostics is None else diagnostics
     _markers(narrow, _INITIAL[case], notes)
+    _initial_visibility(case, narrow, wide, notes)
     if any(name not in wide.elements for name in _INITIAL[case]):
         _note(notes, "宽屏直开未检出全部初始标记，请对照宽屏截图")
     if case in new_cases.VIEWPORTS:

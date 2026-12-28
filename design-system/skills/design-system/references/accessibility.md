@@ -2,9 +2,8 @@
 
 ## First pass
 
-Use native keyboard activation and a visible focus indicator. Keep names
-and expanded or selected states meaningful. Associate feedback with the
-control it describes. Avoid duplicate or conflicting announcements.
+Use native controls with visible focus. Keep the accessible state in sync
+with what is shown. Attach feedback to its control.
 
 ## Details
 

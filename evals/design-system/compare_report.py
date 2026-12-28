@@ -375,7 +375,22 @@ INTRO = """<header><h1>{title}</h1>
 """
 
 
-def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE, recheck=False, paused=()) -> None:
+def _replay_table(changes):
+    if not changes:
+        return ""
+    title = f'原答复算 · {escape(changes["source_scorer"])} → {SCORER}'
+    table = _metrics(changes["arms"], "同卷前后", {
+        "升分": itemgetter("improved"), "持平": itemgetter("unchanged"),
+        "降分": itemgetter("decreased"), "不可比": itemgetter("unavailable"),
+        "可比卷总分变化": lambda a: _number(a["delta"], "+d")
+                        if a["improved"] + a["decreased"] + a["unchanged"] else "—",
+    })
+    return (f"<section><h2>{title}</h2>{table}"
+            "<p>仅比较两次均可评的同一份原答。变化来自复算，未生成新答卷。逐卷明细见本地 changes.csv。</p></section>")
+
+
+def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE, recheck=False,
+                 paused=(), changes=None) -> None:
     """Write an offline report from the full trial plan, including explicit missing rows."""
     models = _group(rows)
     suite = SUITE if paper_suite == "D2" else paper_suite
@@ -394,12 +409,12 @@ def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE, reche
     case_tables = "".join(f"<section>{_table(CASES[k], v)}</section>" for k, v in by_case.items())
     title = (f"{escape(paper_suite)} 原答 · 离线复查交互" if recheck else f"{suite} 设计盲测 · 自动评分")
     page = (HEAD + INTRO.format(title=title, arms=ARM_GUIDES[suite], scorer=SCORER) + pause_notice(paused)
-            + '<main><div class="tables"><section>' + _table("全部配对", overall)
+            + '<main>' + _replay_table(changes) + '<div class="tables"><section>' + _table("全部配对", overall)
             + '</section>' + split + '</div><details><summary>按题汇总</summary>'
             + f'<div class="tables">{case_tables}</div></details><h2>按模型查看</h2>'
             + f'<div class="tables">{tables}</div>{samples}</main></body></html>\n')
     summary = json.dumps({"suite": suite, "paper_suite": paper_suite, "recheck": recheck,
-                          "scorer": SCORER, "paused": list(paused),
+                          "scorer": SCORER, "paused": list(paused), **({"changes": changes} if changes else {}),
                           "overall": overall, "sets": sets, "cases": by_case, "models": stats},
                          ensure_ascii=False, indent=2, allow_nan=False)
     out.mkdir(exist_ok=True, parents=True)

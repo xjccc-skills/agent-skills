@@ -12,10 +12,9 @@ the requested outcome.
 
 ## First pass
 
-Keep the requested first view, data and actions, even when a familiar pattern
-suggests a different default. Give the next action and its result space before
-adding decoration. Use existing components. Test the tightest layout with real
-content and one full keyboard path.
+Preserve the requested first view, labels, data and actions. Reuse existing
+components. Keep controls and key text clear of decoration at both widths.
+Check one keyboard path and its result.
 
 ## Screen decisions
 
@@ -28,11 +27,9 @@ the interaction contract.
 
 ## Choose only what is unresolved
 
-Use the first pass alone for a settled pattern. For an unresolved decision,
-read the first pass of the closest guide below. Use its detailed section
-only if the decision still needs work. Add another guide only for an
-independent unresolved issue. Skip unrelated guides and examples. A guide
-never changes the requested sequence or adds product requirements.
+Stop after the first pass when the project already settles the decision.
+Otherwise read only the first pass of the closest guide below. Open details
+or a second guide only for a remaining question. The task takes precedence.
 
 - [Apple HIG](references/apple-hig.md) for image browsing and persistent controls.
 - [Material 3](references/material-3.md) for switching between lists and details.

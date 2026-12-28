@@ -1,10 +1,10 @@
-"""Compare only verifiable D4.1 rows by ID, independent of the order of either CSV."""
+"""Compare only verifiable archived rows by ID, independent of the order of either CSV."""
 import csv
 import json
 from pathlib import Path
 
 import visual_review
-from trial import SCORER
+from trial import ARMS, SCORER
 
 
 def original_scores(source: Path, plan: dict):
@@ -29,29 +29,33 @@ def original_scores(source: Path, plan: dict):
     return {r["id"]: r for r in rows}
 
 
-def compare(previous: dict, out: Path):
-    current = {r["id"]: r for r in visual_review._scores(out)}
+def compare(previous: dict, results: list[dict], out: Path, source_scorer: str):
+    current = {r["id"]: r for r in results}
     if current.keys() != previous.keys():
         raise ValueError("复算编号与原批次不符")
-    counts = dict(improved=0, unchanged=0, decreased=0, unavailable=0)
+    arms = {a: dict(improved=0, unchanged=0, decreased=0, unavailable=0, delta=0) for a in ARMS}
     path = out / "changes.csv"
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["id", "case", "repeat", "arm", "old_status", "new_status",
-                         "D4.1", SCORER, "delta", "changed_checks"])
+                         source_scorer, SCORER, "delta", "changed_checks", "model"])
         for key, before in previous.items():
             after = current[key]
+            counts = arms[after["arm"]]
             delta = None
             changed = []
             if before["status"] == after["status"] == "rated":
-                delta = int(after["points"]) - int(before["points"])
+                delta = after["points"] - int(before["points"])
+                counts["delta"] += delta
                 counts["improved" if delta > 0 else "decreased" if delta < 0 else "unchanged"] += 1
-                left, right = json.loads(before["checks"]), json.loads(after["checks"])
+                left, right = json.loads(before["checks"]), after["checks"]
                 changed = sorted(k for k in left.keys() | right.keys() if left.get(k) != right.get(k))
             else:
                 counts["unavailable"] += 1
             writer.writerow([key, after["case"], after["repeat"], after["arm"], before["status"],
                              after["status"], before["points"], after["points"], delta,
-                             json.dumps(changed, ensure_ascii=False)])
+                             json.dumps(changed, ensure_ascii=False), after["model"]])
+    counts = {k: sum(row[k] for row in arms.values()) for k in ("improved", "unchanged", "decreased", "unavailable")}
     print(f"原答复算 · 升 {counts['improved']} 平 {counts['unchanged']} 降 {counts['decreased']} "
           f"不可比 {counts['unavailable']} · {path}")
+    return dict(source_scorer=source_scorer, arms=arms)

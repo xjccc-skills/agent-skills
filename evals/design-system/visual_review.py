@@ -79,23 +79,6 @@ def _read_object(out, name):
     return data
 
 
-def _check_frozen(plan):
-    # Legacy manifests bound only the assignments and images. Rebuild the
-    # full plan from frozen digests without reading papers or answers.
-    from bench import build_plan
-
-    config = plan["config"]
-    try:
-        count = len(config["tasks"]) * len(config["models"]) * len(ARMS)
-        if type(config["repeats"]) is not int or count * config["repeats"] != len(plan["trials"]):
-            raise ValueError("旧批次计划卷数不符")
-        frozen = build_plan(config, plan["seed"], suite=plan["suite"], recheck=True, previous=plan)
-    except (AttributeError, KeyError, TypeError, ValueError) as error:
-        raise ValueError("旧批次计划不完整或配置无效") from error
-    if frozen != plan:
-        raise ValueError("旧批次计划或题面与冻结版本不符")
-
-
 def _source_plan(batch, rows):
     plan = _read_object(batch, "plan.json")
     suite = plan.get("suite")
@@ -109,8 +92,9 @@ def _source_plan(batch, rows):
     if not isinstance(trials, list) or len(trials) != len(rows):
         raise ValueError("原始批次计划卷数与评分表不符")
     if (("scorer" not in plan and suite in ("D2", "D3"))
-            or (plan.get("scorer") == "D4.1" and suite in FROZEN_SUITES)):
-        _check_frozen(plan)
+            or (plan.get("scorer") in ("D4.1", "D5.1") and suite in FROZEN_SUITES)):
+        from bench import check_frozen
+        check_frozen(plan)
     elif plan.get("scorer") != SCORER or suite == "D2":
         raise ValueError("原始批次计划评分器版本不符，请使用原版本")
     for trial in trials:

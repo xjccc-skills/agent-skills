@@ -2,10 +2,8 @@
 
 ## First pass
 
-Keep comparable numbers aligned with their units. On narrow screens give
-explanations their own wrapping row so the first data stays in view.
-Recalculate totals from the visible records and keep other filters intact
-when clearing one.
+Align amounts with their units. Let long names wrap separately. Recompute
+totals from visible rows when filters change.
 
 ## Screen decisions
 

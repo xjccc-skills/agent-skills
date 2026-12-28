@@ -14,6 +14,40 @@ def votes(group, scores):
 
 
 class JudgeReport(unittest.TestCase):
+    def test_cross_review_links_gaps_and_disagreement_to_unmodified_matched_panels(self):
+        x = triple(1)
+        groups = {"artist": {("routes", 1): x}}
+        results = {"first": votes(x, [1, 2, 2]), "second": votes(x, [1, 2, 2]),
+                   "partial": votes(x, [2, 0, 0]), "ARTIST": votes(x, [2, 0, 0])}
+        results["first"][x["B"]]["scores"] = [2, 2, 2, 2, 0]
+        results["partial"][x["C"]] = {"error": "缺评"}
+        points = {x["A"]: 9, x["B"]: 5, x["C"]: 9}
+        summary, page = build(groups, results, points, source="D6")
+        review = summary["review"]
+        self.assertEqual([x["A"]], [item["id"] for item in review["interaction_gap"]])
+        self.assertEqual([x["B"]], [item["id"] for item in review["visual_gap"]])
+        spread, = review["judge_spread"]
+        self.assertEqual((spread["id"], spread["lowest"], spread["highest"], spread["common"]),
+                         (x["B"], 8, 10, 2))
+        item, = review["reversal"]
+        self.assertEqual((item["pair"], item["left_id"], item["right_id"]), ("A-B", x["A"], x["B"]))
+        self.assertEqual((item["visual_delta"], item["interaction_delta"]), (-4, 4))
+        self.assertIn('href="#paper-' + x["A"] + '"', page)
+        self.assertIn('id="paper-' + x["A"] + '"', page)
+        self.assertIn("A-B 视觉 -4.00 分，交互 +4 分", page)
+        self.assertEqual(summary["overall"]["arms"]["B"]["mean_points"], 9)
+
+    def test_missing_points_and_ties_are_never_contrasts_or_zeroes(self):
+        x = triple(1)
+        groups = {"artist": {("cart", 1): x}}
+        results = {"first": votes(x, [1, 1, 0]), "second": votes(x, [1, 1, 0])}
+        results["first"][x["B"]]["scores"] = [2, 2, 2, 1, 0]
+        summary, page = build(groups, results, {x["A"]: 8, x["B"]: 10}, source="D5-recheck")
+        for flag in ("interaction_gap", "reversal", "visual_gap"):
+            self.assertEqual(summary["review"][flag], [])
+        self.assertIn("C 组 · 视觉 0.00 分", page)
+        self.assertIn("交互 —", page)
+
     def test_review_flags_use_common_judges_without_changing_visual_scores(self):
         x, y = triple(1), triple(4)
         groups = {"artist": {("tasks", 1): x, ("stock", 2): y}}
@@ -66,8 +100,8 @@ class JudgeReport(unittest.TestCase):
         }
         summary, page = build(groups, results, source="D4-lite", paused=["<已暂停>"])
         self.assertEqual(summary["paused"], ["<已暂停>"])
-        self.assertEqual(summary["scorer"], "D5.1")
-        self.assertIn("评分器 D5.1", page)
+        self.assertEqual(summary["scorer"], "D6.1")
+        self.assertIn("评分器 D6.1", page)
         self.assertIn("&lt;已暂停&gt;", page)
         self.assertIn("D4-lite 视觉盲评", page)
         self.assertIn("未签发", page)

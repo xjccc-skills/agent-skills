@@ -2,9 +2,8 @@
 
 ## First pass
 
-Leave a flexible column for long text beside compact commands. Use native
-activation once per action. Move focus to a reachable neighbor if its row
-disappears. Preserve the user's place when reversing a change.
+Let long text wrap beside compact actions. When an item disappears, keep
+focus on a reachable control and preserve the user's place.
 
 ## Screen decisions
 

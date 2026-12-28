@@ -2,9 +2,8 @@
 
 ## First pass
 
-Map each repeated role to the existing component or theme token. Keep
-labels, units and validation feedback legible in each state. Check the
-rendered result when a value changes or reaches a boundary.
+Use the project's semantic tokens for repeated roles. Verify the actual
+foreground and feedback when a value crosses a boundary.
 
 ## Details
 

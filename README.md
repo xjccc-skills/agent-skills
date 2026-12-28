@@ -63,12 +63,13 @@ The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
 
-Use the [D5 quick start](evals/design-system/D5.md) to compare three sets of
+Use the [D6 quick start](evals/design-system/D6.md) to compare three sets of
 guidance on the original five web tasks, fifteen new tasks or all twenty.
-D5 selects role excerpts by task. D5-full uses the full role guides.
+D6 selects role excerpts by task. D6-full uses the full role guides.
 Existing commands without a suite still run the five D3 tasks.
-See the [D4 findings](evals/design-system/D4-results.md) before rescoring
-saved answers offline. The [design trials](evals/design-system/README.md)
+See the [D5 findings](evals/design-system/D5-results.md) before rescoring
+saved answers offline. Rebuild a visual report from saved ratings with
+`judge.py review`. The [design trials](evals/design-system/README.md)
 produce paired scores and browser screenshots. Use the offline demo to
 test the workflow, then score visual quality independently on anonymized images.
 Use [judge.py](evals/design-system/judge.py) to get a separate visual

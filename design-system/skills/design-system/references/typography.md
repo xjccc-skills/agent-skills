@@ -2,9 +2,8 @@
 
 ## First pass
 
-Give the longest real label room before reducing type size. Keep values
-with units and use tabular figures for comparison. Check reading order,
-line wrapping and actions at enlarged text sizes.
+Give real labels room to wrap. Keep values with their units. Check
+reading order and the longest line at the larger text size.
 
 ## Details
 

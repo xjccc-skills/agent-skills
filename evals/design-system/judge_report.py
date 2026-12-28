@@ -13,7 +13,10 @@ SOURCES = {**{suite: f"{suite} 原始截图" for suite in ("D2", *PAPER_SUITES)}
 OPPOSING = {"C-B": "opposing", "A-B": "opposing_a_b", "C-A": "opposing_c_a"}
 FLAGS = {"low_coverage": "共同评委不足 2 位",
          **{flag: f"{pair} · 评委偏好相反" for pair, flag in OPPOSING.items()},
-         "visual_gap": "视觉至少 9 分且交互低于 6 分"}
+         "visual_gap": "视觉至少 9 分且交互低于 6 分",
+         "interaction_gap": "交互至少 9 分且视觉低于 6 分",
+         "judge_spread": "单页共同评委最高与最低分相差至少 2 分",
+         "reversal": "同题视觉与交互增减方向相反"}
 
 
 def _stats(groups, ratings, source, totals):
@@ -40,7 +43,7 @@ def _card(title, stats):
             f'</p>{"".join(changes)}{visual._table(stats)}</section>')
 
 
-def _sample(arm, key, panel, matched, means):
+def _sample(arm, key, panel, matched, means, points):
     if matched:
         totals = [sum(panel[j][key]["scores"]) for j in matched]
         title = f"{sum(means[key][0]):.2f} 分"
@@ -48,7 +51,8 @@ def _sample(arm, key, panel, matched, means):
             title += f" · 最高与最低差 {max(totals) - min(totals)} 分"
     else:
         title = "未纳入"
-    info = [f"<h3>{arm} 组 · {title}</h3><code>{key}</code>"]
+    interaction = f"{points} 分" if points is not None else "—"
+    info = [f"<h3>{arm} 组 · 视觉 {title} · 交互 {interaction}</h3><code>{key}</code>"]
     for judge, records in panel.items():
         row = records[key]
         if "error" in row:
@@ -59,7 +63,7 @@ def _sample(arm, key, panel, matched, means):
             info.append(f'<p><strong>{escape(judge)} · {sum(row["scores"])} 分{label}</strong>'
                         f'<br>{marks}<br>{escape(row["note"])}</p>')
     images = screenshots({"id": key, "screenshots": visual._images(key)})
-    return f'<article><div>{"".join(info)}</div>{images}</article>'
+    return f'<article id="paper-{key}"><div>{"".join(info)}</div>{images}</article>'
 
 
 def _flag_group(review, slot, group, panel, matched, points):
@@ -71,22 +75,39 @@ def _flag_group(review, slot, group, panel, matched, points):
         return
     totals = {arm: [sum(panel[j][key]["scores"]) for j in matched] for arm, key in group.items()}
     for pair, flag in OPPOSING.items():
-        if flag in review:
-            left, right = pair.split("-")
-            deltas = [x - y for x, y in zip(totals[left], totals[right], strict=True)]
-            if min(deltas) < 0 < max(deltas):
-                review[flag].append(context)
+        if flag not in review:
+            continue
+        left, right = pair.split("-")
+        deltas = [x - y for x, y in zip(totals[left], totals[right], strict=True)]
+        if min(deltas) < 0 < max(deltas):
+            review[flag].append(context)
+        a, b = group[left], group[right]
+        if a in points and b in points:
+            change = points[a] - points[b]
+            if change * sum(deltas) < 0:
+                review["reversal"].append(dict(context, pair=pair, left_id=a, right_id=b,
+                                               visual_delta=fmean(deltas), interaction_delta=change))
     for arm, key in group.items():
-        mean = fmean(totals[arm])
-        if mean >= 9 and key in points and points[key] < 6:
-            review["visual_gap"].append(dict(context, arm=arm, id=key, visual=mean, interaction=points[key]))
+        scores = totals[arm]
+        mean = fmean(scores)
+        page = dict(context, arm=arm, id=key, visual=mean, interaction=points.get(key))
+        if max(scores) - min(scores) >= 2:
+            review["judge_spread"].append(dict(page, highest=max(scores), lowest=min(scores)))
+        if key in points:
+            if mean >= 9 and points[key] < 6:
+                review["visual_gap"].append(page)
+            elif points[key] >= 9 and mean < 6:
+                review["interaction_gap"].append(page)
 
 
 def _queue(review, anchors):
-    html = ['<h2>建议复核</h2><p>复核提示不改变视觉分。偏好相反表示同一组对照中有共同评委偏好左侧，也有人偏好右侧。</p>']
+    html = ['<h2>建议复核</h2><p>提示不改分，一页可命中多项。仅用评齐三卷的共同评委。'
+            '偏好相反表示有评委偏好左侧，也有人偏好右侧。方向相反指同一对照的视觉均差与交互分差一正一负，平局不计。</p>']
     for key, entries in review.items():
         title = FLAGS[key]
-        unit = "份" if key == "visual_gap" else "组"
+        unit = "份" if key in ("visual_gap", "interaction_gap", "judge_spread") else "组"
+        if key == "reversal":
+            unit = "对"
         if not entries:
             html.append(f"<p>{title} · 0 {unit}</p>")
             continue
@@ -94,21 +115,31 @@ def _queue(review, anchors):
         for item in entries:
             model, case, repeat = item["model"], item["case"], item["repeat"]
             label = f'{escape(model)} · {CASES[case]} · 第 {repeat} 轮 · {item["common"]} 位共同评委'
-            if key == "visual_gap":
+            anchor = anchors[model, case, repeat]
+            if "id" in item:
+                anchor = f'paper-{item["id"]}'
+            if key in ("visual_gap", "interaction_gap"):
                 label += f' · {item["arm"]} 组视觉 {item["visual"]:.2f} 分，交互 {item["interaction"]} 分'
-            html.append(f'<li><a href="#{anchors[model, case, repeat]}">{label}</a></li>')
+            elif key == "judge_spread":
+                label += f' · {item["arm"]} 组最高 {item["highest"]} 分，最低 {item["lowest"]} 分'
+            elif key == "reversal":
+                label += f' · {item["pair"]} 视觉 {item["visual_delta"]:+.2f} 分，交互 {item["interaction_delta"]:+d} 分'
+            html.append(f'<li><a href="#{anchor}">{label}</a></li>')
         html.append("</ul></details>")
     return "".join(html)
 
 
 def build(groups: dict, results: dict, points: dict | None = None, *,
-          source: str = "unknown", source_scorer=None, panel_name: str = "custom", paused=()) -> tuple[dict, str]:
+          source: str = "unknown", source_scorer=None, panel_name: str = "custom",
+          paused=(), reviewed_with: str | None = None) -> tuple[dict, str]:
     """Use one vote per author/task/round, regardless of the number of eligible judges."""
+    points = points or {}
     assigned = {j: {} for j in results}
     ratings = {j: {} for j in results}
     all_groups, means, totals, details = {}, {}, {}, []
     anchors, replicated = {}, {}
-    review = {"low_coverage": [], **{OPPOSING[pair]: [] for pair in comparisons(source)}, "visual_gap": []}
+    review = {flag: [] for flag in FLAGS if flag not in OPPOSING.values()}
+    review.update({OPPOSING[pair]: [] for pair in comparisons(source)})
     for model, tasks in sorted(groups.items()):
         details.append(f"<h2>{escape(model)} · 逐题依据</h2>")
         for (case, repeat), group in sorted(tasks.items()):
@@ -125,7 +156,7 @@ def build(groups: dict, results: dict, points: dict | None = None, *,
                     matched.append(judge)
                     for key in group.values():
                         ratings[judge][key] = (rows[key]["scores"], rows[key]["note"])
-            _flag_group(review, slot, group, panel, matched, points or {})
+            _flag_group(review, slot, group, panel, matched, points)
             if not panel:
                 details.append(f'<p id="{anchor}">{title} · 缺少成套截图或无其他评委，整组排除</p>')
                 continue
@@ -139,7 +170,8 @@ def build(groups: dict, results: dict, points: dict | None = None, *,
                     totals[key] = fmean(map(sum, votes))
             label = f"共同评委 {len(matched)} / {len(panel)}" if matched else "无共同评委，整组排除"
             details.append(f'<details id="{anchor}"><summary>{title} · {label}</summary><div class="samples">')
-            details.extend(_sample(arm, group[arm], panel, matched, means) for arm in ARMS)
+            details.extend(_sample(arm, group[arm], panel, matched, means, points.get(group[arm]))
+                           for arm in ARMS)
             details.append("</div></details>")
 
     overall = _stats(all_groups, means, source, totals)
@@ -162,6 +194,7 @@ def build(groups: dict, results: dict, points: dict | None = None, *,
             f"<p>截图来源 · {SOURCES.get(source, '未知批次')}　交互评分器 {escape(source_scorer or '原版未标记')}　"
             f"视觉报告评分器 {SCORER}　"
             f"评委档位 · {escape(panel_name)}　共 {len(results)} 位</p>",
+            f"<p>离线复核 · 沿用 {escape(reviewed_with)} 评审回执，未补发请求。</p>" if reviewed_with else "",
             pause_notice(paused), arms,
             "<p>每题仅采用评齐三卷的共同评委，排除同名自评。先对每个维度取评委均值，再对完整配对等权平均。"
             "C − B 为两组视觉均分之差。— 表示没有可比数据。</p>",
