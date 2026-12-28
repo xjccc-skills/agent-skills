@@ -18,7 +18,8 @@ candidate.
 | Connected path | 2 meters | 2 meters |
 
 If both ends skip conversion, the connected result looks correct while the
-first two checks fail. Share the actual payload alongside the contract fixture.
+first two checks fail. Share the observed fields alongside the contract fixture.
+Redact sensitive data first.
 Keep a passing endpoint unchanged when repairing its peer. For lossy mappings
 use the specified rounding or tolerance at each boundary.
 

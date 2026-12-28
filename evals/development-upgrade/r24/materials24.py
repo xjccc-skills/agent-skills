@@ -18,6 +18,7 @@ NEW = {"new-" + t: module for module in (numeric24, evidence24) for t in module.
 SUITES = {"retest": list(OLD), "full": list(NEW), "all": [*OLD, *NEW]}
 MODES = {"fixed": ("fixed",), "demand": ("demand",), "both": ("fixed", "demand")}
 BASE = HERE / "baseline"
+BASELINE_DIGEST = "cd15783073ea86ad62dc8aaff7ed59aa6c7ffcc187b9c65f658142c43a48e29d"
 PAGE_PATHS = {key: guides(t + "1", "C")[-1] for t, key in materials23.TOPIC_PAGE.items()}
 PAGE_PATHS["recheck"] = RECHECK
 ENTRY_PATHS = {s: ROOT / s / "skills" / s / "SKILL.md" for s in SKILLS}
@@ -93,9 +94,10 @@ class Book:
     def __init__(self, config):
         self.config = config
         self.text = {task: question(task) for task in config["tasks"]}
-        manifest = decode((BASE / "manifest.json").read_text(encoding="utf-8"))
-        if manifest["kind"] != "report-based reconstruction":
+        raw_manifest = (BASE / "manifest.json").read_bytes()
+        if digest(raw_manifest) != BASELINE_DIGEST:
             raise ValueError("unknown R23 baseline")
+        manifest = decode(raw_manifest.decode())
         self.guides = {}
         self.hashes = {}
         for arm, paths in (("B", FROZEN), ("C", PACKAGE)):

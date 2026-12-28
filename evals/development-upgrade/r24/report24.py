@@ -101,7 +101,7 @@ def deliver(out, plan, rows, root):
     modes = MODES[cfg["mode"]]
     lines = ["# R24 · 三组盲测", "",
              f'宿主 `{cfg["host"]}`，按需方式 `{cfg["reader"]}`，每题 {cfg["repeats"]} 轮，'
-             f'共 {len(cfg["models"])} 个型号。A 为公共题面，B 为 R23 独立重建，C 为 R24。', "",
+             f'共 {len(cfg["models"])} 个型号。A 为公共题面，B 为 R23 本地补丁版，C 为 R24。', "",
              "fixed 为预选，demand 为按需。local 由发题器按可见文字预载，tool 为当前会话真实工具读页。"
              "选页只作诊断。工具会话的全部用量计入首答，未单独发选页卷。返工另计。"]
     totals, breakdown, pairs = [], [], []

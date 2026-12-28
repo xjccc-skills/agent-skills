@@ -9,14 +9,13 @@ Keep reviews read-only. Compare deliverables and diff with the request.
 For authorized edits show the failure or cost, then make the smallest
 useful change in project style. Preserve unrelated behavior.
 
-Trace the same valid input to the consumer before and after an edit.
-Check each outcome against the contract. Require evidence of new harm.
-Separate prior defects, omissions and optional cleanup. If the baseline
-is unknown, name the missing check. For mechanical edits verify uses,
-output and required checks.
+Compare both versions with the contract using identical inputs.
+Include required rejections and side effects. Trace new harm to the
+consumer. Separate prior defects, omissions and optional cleanup.
+Name baseline gaps. For mechanical edits verify uses, output and
+required checks.
 
-Check rejected inputs and unintended writes. Validate external shape,
-types, units and meaning. Distinguish absence,
+Validate external shape, types, units and meaning. Distinguish absence,
 zero and false. Open only pages needed for the current check.
 
 - Use [regression checks](references/regressions.md) to test equivalence

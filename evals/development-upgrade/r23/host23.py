@@ -119,7 +119,7 @@ def _check_completed(event, field, reason):
     # Older clients omit status. If present, both layers must agree with completion.
     for record in (event, event.get(field, {})):
         if (not isinstance(record, dict)
-                or record.get("status", "completed") not in ("completed", "succeeded", "success")
+                or record.get("status", "completed") != "completed"
                 or record.get("error") is not None or record.get("incomplete_details") is not None):
             raise Rejected(reason)
 
@@ -148,6 +148,8 @@ def _codex(raw, diag):
         item = event.get("item")
         if not isinstance(item, dict):
             raise Rejected("item_or_tool")
+        if item.get("error") is not None:
+            raise Rejected("message_incomplete")
         key, role = item.get("id"), item.get("type")
         if (not isinstance(key, str) or not key or role not in ("agent_message", "reasoning")
                 or key in closed or opened.get(key, role) != role or (kind == "item.started" and key in opened)):
@@ -168,27 +170,47 @@ def _codex(raw, diag):
     return final, usage, "ok"
 
 
+def verify_ollama_weight(config, model):
+    digest = config["environment"]["digests"][model]
+    if not re.fullmatch("[a-f0-9]{64}", digest) or "cloud" in model.lower():
+        raise Rejected("weights_changed")
+    models = [m for m in hosts.api("tags")["models"] if m["name"] == model]
+    if len(models) != 1 or not hosts.local_weight(models[0]) or models[0]["digest"] != digest:
+        raise Rejected("weights_changed")
+
+
+def ollama_chat(model, messages, remaining, tool=None):
+    body = dict(model=model, messages=messages, stream=False, keep_alive=0,
+                options=dict(temperature=0, num_ctx=16384, num_predict=remaining))
+    if tool is not None:
+        body["tools"] = [tool]
+    result = hosts.api("chat", body)
+    if result.get("model") != model or result.get("done") is not True or "error" in result:
+        raise Rejected("local_incomplete")
+    _check_completed(result, "message", "local_incomplete")
+    message = result.get("message")
+    # Older plain chat replies can omit the role. Tool history must be explicit.
+    default_role = "assistant" if tool is None and len(messages) == 1 else None
+    if (type(message) is not dict or message.get("role", default_role) != "assistant"
+            or type(message.get("content")) is not str or type(message.get("thinking", "")) is not str
+            or type(message.get("tool_calls", [])) is not list):
+        raise Rejected("local_invalid")
+    message["content"].encode("utf-8")
+    usage = hosts.counts(dict(input_tokens=result.get("prompt_eval_count"), output_tokens=result.get("eval_count")))
+    if usage["output_tokens"] is not None and usage["output_tokens"] > remaining:
+        raise Rejected("budget_invalid")
+    return message, usage, "ok" if result.get("done_reason") == "stop" else "truncated"
+
+
 def _ollama(config, model, prompt, diag):
     limit = config["max_output"]
     if type(limit) is not int or not 0 < limit < 16384:
         raise Rejected("budget_invalid")
-    expected = config["environment"]["digests"][model]
-    if not any(m["name"] == model and hosts.local_weight(m) and m["digest"] == expected
-               for m in hosts.api("tags")["models"]):
-        raise Rejected("weights_changed")
-    result = hosts.api("chat", dict(model=model, messages=[dict(role="user", content=prompt)],
-                                    stream=False, keep_alive=0,
-                                    options=dict(temperature=0, num_ctx=16384, num_predict=limit)))
-    if result["model"] != model or result["done"] is not True:
-        raise Rejected("local_incomplete")
-    message = result["message"]
+    verify_ollama_weight(config, model)
+    message, usage, status = ollama_chat(model, [dict(role="user", content=prompt)], limit)
     if message.get("tool_calls"):
         diag["tool_activity"] = True
         raise Rejected("item_or_tool")
-    if message.get("role", "assistant") != "assistant":
-        raise Rejected("local_invalid")
-    usage = hosts.counts(dict(input_tokens=result.get("prompt_eval_count"), output_tokens=result.get("eval_count")))
-    status = "ok" if result.get("done_reason") == "stop" else "truncated"
     return message["content"], usage, status
 
 

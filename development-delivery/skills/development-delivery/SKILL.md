@@ -9,16 +9,16 @@ Apply silently. Confirm scope, authority, acceptance and preserved behavior.
 Keep plans and reviews read-only except for requested artifacts. Readiness
 never authorizes merging, deploying or production writes.
 
-Trace defects from input to consumer before repair. Verify against the
-contract and project rules. Check uses and output for mechanical edits.
-For shared contracts, state, permissions or external effects test success,
-failure, boundaries and preserved behavior. Isolate test writes.
+Trace the failing input to the consumer before fixing. Flag gaps.
+Check actual output independently against the contract and project rules.
+For local mechanical edits verify affected uses. For behavior changes or
+risks to shared contracts, state, permissions or external effects, test
+success, failure, boundaries and retained cases. Isolate test writes.
 
 ## Choose by current action
 
-Start here. In this session read only pages that change the current
-action or check. Reuse current material. Skip background mentions,
-future steps and separate calls for page selection.
+In this session read only what changes the current check. Reuse it.
+Skip background mentions, future steps and separate selection calls.
 
 - [Calculate coupled amounts or enforce limits](references/invariants.md)
 - [Writes, stale updates, races, permissions or retries](references/state-and-effects.md).
@@ -31,7 +31,7 @@ future steps and separate calls for page selection.
 - [Instructions or settings](references/conditional-guidance.md)
 - [Specialized repairs, handoffs or templates](references/index.md)
 
-After a rejection or failed check, [diagnose it](references/recheck.md).
+After rejection or failure [diagnose it](references/recheck.md).
 Stop equivalent attempts without new evidence. Respect budgets. Never
 weaken checks or extend timeouts to pass.
 

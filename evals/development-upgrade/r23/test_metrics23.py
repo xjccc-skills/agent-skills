@@ -90,6 +90,8 @@ class MetricsTests(unittest.TestCase):
         totals = metrics([first, selection_failed], True)
         self.assertEqual((totals["first_sent"], totals["first_tokens"], totals["first_seconds"]), (1, 11, 1e-9))
         self.assertIsNone(metrics([selection_failed], True)["first_seconds"])
+        self.assertIsNone(metrics([selection_failed, dict(first, first_ns=None)], True)["first_seconds"])
+        self.assertEqual((totals["tokens"], totals["seconds"]), (22, 2e-9))
         missing = simulate("proof2", unknown("truncated"))
         totals = metrics([first, missing, selection_failed], True)
         self.assertEqual(totals["first_sent"], 2)

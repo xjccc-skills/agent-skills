@@ -52,6 +52,12 @@ class HostTests(unittest.TestCase):
         for events in ([RECONNECT, RECONNECT], [RECONNECT, dict(RECONNECT, message="Reconnecting... 2/9")]):
             self.assertEqual(self.codex([*START, *events, MESSAGE, END])[2], "error")
 
+    def test_earlier_message_errors_and_unrecognized_success_markers_are_fatal(self):
+        start = dict(type="item.started", item=dict(MESSAGE["item"], error="private"))
+        self.assertEqual(self.codex([*START, start, MESSAGE, END])[2], "error")
+        for status in ("success", "succeeded"):
+            self.assertEqual(self.codex([*START, MESSAGE, dict(END, status=status)])[2], "error")
+
     def test_completion_checks_status_on_both_envelope_and_payload(self):
         confirmed = dict(MESSAGE, status="completed", item=dict(MESSAGE["item"], status="completed"))
         final = dict(END, status="completed", turn=dict(status="completed", error=None))
@@ -135,6 +141,18 @@ class HostTests(unittest.TestCase):
         _, usage, status, _ = self.codex([*START, MESSAGE, dict(type="turn.completed")])
         self.assertEqual(status, "ok")
         self.assertIsNone(usage["input_tokens"])
+
+    def test_ollama_rejects_conflicting_completion_and_excess_usage(self):
+        config = dict(host="ollama", environment=dict(digests={"m": "a" * 64}), max_output=128)
+        tags = dict(models=[dict(name="m", digest="a" * 64)])
+        msg = dict(role="assistant", content="answer")
+        done = dict(model="m", done=True, done_reason="stop", message=msg)
+        for reply in [dict(done, status="failed"), dict(done, message=dict(msg, status="incomplete")),
+                      dict(done, message=dict(msg, error="private")), dict(done, eval_count=129)]:
+            with self.subTest(reply=reply), patch("hosts.api", side_effect=[tags, reply]):
+                result = host23.request(config, "m", "q")
+                self.assertEqual(result[:3], ("", {}, "error"))
+                self.assertNotIn("private", encode(result[-1]))
 
     def test_ollama_local_weights_budget_and_truncation(self):
         config = dict(host="ollama", environment=dict(digests={"m": "a" * 64}), max_output=4096)

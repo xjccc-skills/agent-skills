@@ -2,7 +2,7 @@
   "files": {
     "clean-code.md": {
       "file": "clean-code/skills/clean-code/SKILL.md",
-      "sha256": "5951bf5e4aafca60e22931b582fb2287d503aceb81dcb308f7eb78eb5dfb7a01",
+      "sha256": "7d1579587cd78cb00b381f31c27e6d1cc9f6c5972ee124e0b67faf8cb087a677",
       "source": "1139dd8813457246a783a6f6496540a0b799457ccfcc05363463be49ee48d9fd"
     },
     "compatibility-and-recovery.md": {
@@ -17,17 +17,17 @@
     },
     "development-delivery.md": {
       "file": "development-delivery/skills/development-delivery/SKILL.md",
-      "sha256": "2acc0be3eeadd13a3590871106b924922191ad08edeb3177e49db64f153cbcd7",
+      "sha256": "53ad577fb72ea6bc8b021908cf73b7f4674f12a95979effec00abad35436a563",
       "source": "66d7e580e0090cc0744d96a2d99918043b0e091ccf2b95813d2f5daef1fac2ea"
     },
     "development-team.md": {
       "file": "development-team/skills/development-team/SKILL.md",
-      "sha256": "00f96e0cc3ff3f3cb2de142dbcc2ef25f0d104823fa3bc57eb191df946ee00f1",
+      "sha256": "9e8f04d77a81e3b017319ac9577dc4067d6c8cb9b1101970b0e81dadbe759f5a",
       "source": "c5e9b093c9d4fe94d79689280a9b085f3d197ef108614e1cb6a6cfdb91701adf"
     },
     "integration.md": {
       "file": "development-team/skills/development-team/references/integration.md",
-      "sha256": "63caddaf90001b07453308170f470d66dd6025c95d719d3ee55f5a39394d7d95",
+      "sha256": "f9daed9353d9dfc10b548feb58b94b5d4d7319057a6d4c96ea1760fd8a31781d",
       "source": "63caddaf90001b07453308170f470d66dd6025c95d719d3ee55f5a39394d7d95"
     },
     "invariants.md": {
@@ -42,7 +42,7 @@
     },
     "regressions.md": {
       "file": "clean-code/skills/clean-code/references/regressions.md",
-      "sha256": "97f9648a08a077214adcdb0b028343c2477778f979d3d402b6e0bc3a0059e304",
+      "sha256": "310257980b1eeaaadcc83b42f8d61fb924decc1dc800b2675aa4348eb07510e9",
       "source": "97f9648a08a077214adcdb0b028343c2477778f979d3d402b6e0bc3a0059e304"
     },
     "state-and-effects.md": {
@@ -51,6 +51,7 @@
       "source": "4e268af94afcbbadc56d6c788634f4023cbeb26d004cfdecb6804b753979781f"
     }
   },
-  "kind": "report-based reconstruction",
-  "parent": "5116f7617d39ce5cfef40036ed40bb88a78f2a12"
+  "kind": "R23 local patch",
+  "parent": "5116f7617d39ce5cfef40036ed40bb88a78f2a12",
+  "patch_sha256": "6d88f18ba4cfb3850f332a992e88f268f27e13bed0691d0edfb38dc7d949d637"
 }

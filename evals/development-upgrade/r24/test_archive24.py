@@ -2,7 +2,8 @@
 import unittest
 
 from bootstrap24 import HERE
-from materials23 import ROUTES, SUITES
+from materials23 import Materials, ROUTES, SUITES
+from materials24 import FROZEN, PACKAGE
 
 
 def table(column):
@@ -13,6 +14,22 @@ def table(column):
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_local_patch_with_original_r23_guide_selection(self):
+        frozen = {path: FROZEN[key].read_bytes() for key, path in PACKAGE.items()}
+        self.assertEqual(len(frozen), 10)
+        for suite, dynamic, size in [
+            ("routing", False, 5593),
+            ("retest", False, 29245),
+            ("retest", True, 21375),
+            ("full", False, 116128),
+            ("full", True, 84488),
+        ]:
+            tasks = SUITES[suite][:1] if suite == "routing" else SUITES[suite]
+            docs = Materials(dict(tasks=tasks, dynamic=dynamic))
+            docs.contents.update(frozen)
+            with self.subTest(suite=suite, dynamic=dynamic):
+                self.assertEqual(sum(docs.opening(t, "C").guide_bytes for t in tasks), size)
+
     def test_distinct_batches_and_missing_accounting(self):
         *batches, total = table("批次")
         self.assertEqual([r[1] for r in batches], ["原版", "原版", "实测版", "实测版", "实测版", "最终版"])

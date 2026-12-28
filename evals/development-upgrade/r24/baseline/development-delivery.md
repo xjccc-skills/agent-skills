@@ -9,11 +9,11 @@ Apply silently. Confirm scope, authority, acceptance and preserved behavior.
 Keep plans and reviews read-only except for requested artifacts. Readiness
 never authorizes merging, deploying or production writes.
 
-Trace the original input to the consumer before fixing a defect. Flag
-missing evidence. Verify the candidate independently against the contract
-and project rules. For mechanical edits check uses and output. For changed
-behavior scale checks to shared contracts, state, permissions and external
-effects. Test success, failure, boundaries and retained cases. Isolate writes.
+Trace the failing input to the consumer before fixing. Flag gaps.
+Check actual output independently against the contract and project rules.
+For local mechanical edits verify affected uses. For behavior changes or
+risks to shared contracts, state, permissions or external effects, test
+success, failure, boundaries and retained cases. Isolate test writes.
 
 ## Choose by current action
 

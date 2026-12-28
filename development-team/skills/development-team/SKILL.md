@@ -17,10 +17,11 @@ Give each owner only the relevant contract, paths, output and checks.
 One writer per path. Serialize overlaps. If delegation is unavailable,
 work directly and disclose self-review.
 
-Match artifacts and receipts to one revision including local edits.
-Isolate test writes. For shared contracts use [integration checks](references/integration.md).
-Test each end, then both together. Reopen the first failing boundary. On resume reconcile revision, scope, owners,
-dependencies and uncertain effects before retrying.
+Verify artifacts and receipts on one candidate including local edits.
+For shared contracts use [integration checks](references/integration.md).
+Test each end alone, then together. Locate the first mismatch.
+At pauses record changes, evidence and gaps. On resume reconcile revision,
+owners, scope, dependencies and uncertain effects before retrying.
 
 Redact the diff and evidence before sharing with reviewers. Changes require
 project checks, Development Delivery and Clean Code Review. Perform and

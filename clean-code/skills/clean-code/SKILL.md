@@ -9,10 +9,11 @@ Review read-only against the request. Before authorized edits show
 the failure or cost. Make the smallest useful change in project style.
 Preserve unrelated work.
 
-Trace one valid input before and after the edit through its consumer.
-Check both outcomes against the contract. Distinguish new harm from
-prior defects, omissions and cleanup. Flag an unknown baseline.
-For mechanical edits verify uses, output and required checks.
+Compare both versions with the contract using identical inputs.
+Include required rejections and side effects. Trace new harm to the
+consumer. Separate prior defects, omissions and optional cleanup.
+Name baseline gaps. For mechanical edits verify uses, output and
+required checks.
 
 Check rejection paths for unintended writes. Verify external types,
 shape, units and meaning. Distinguish absence, zero and false.

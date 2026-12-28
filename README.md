@@ -23,7 +23,7 @@ and invocation details.
 compares fixed and in-session loading across six regression tasks and
 [24 new tasks](evals/development-upgrade/r24/cases/) with `--suite all --both`.
 The [R23 单型号实测](evals/development-upgrade/r24/R23-RESULTS.md)
-and the reconstructed baseline are documented separately.
+and its verified local patch are documented separately.
 
 [R23 按需加载与三组盲测](evals/development-upgrade/r23/README.md)
 runs the six tasks from the [R22 官方九型号实测](evals/development-upgrade/r23/R22-OFFICIAL.md)

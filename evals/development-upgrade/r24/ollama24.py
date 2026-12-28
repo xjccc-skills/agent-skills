@@ -1,6 +1,4 @@
 """One local chat history, one optional read of a bounded set of guide texts."""
-import re
-
 import bootstrap24
 import guide_server24 as guides
 import host23
@@ -32,36 +30,6 @@ def _requested(calls, pages):
         raise host23.Rejected("item_or_tool") from exc
 
 
-def _verify_weight(config, model):
-    digest = config["environment"]["digests"][model]
-    if not re.fullmatch("[a-f0-9]{64}", digest) or "cloud" in model.lower():
-        raise host23.Rejected("weights_changed")
-    models = [m for m in hosts.api("tags")["models"] if m["name"] == model]
-    if len(models) != 1 or not hosts.local_weight(models[0]) or models[0]["digest"] != digest:
-        raise host23.Rejected("weights_changed")
-
-
-def _chat(model, messages, remaining, pages=None):
-    body = dict(model=model, messages=messages, stream=False, keep_alive=0,
-                options=dict(temperature=0, num_ctx=16384, num_predict=remaining))
-    if pages:
-        body["tools"] = [_tool(pages)]
-    result = hosts.api("chat", body)
-    if result.get("model") != model or result.get("done") is not True or "error" in result:
-        raise host23.Rejected("local_incomplete")
-    host23._check_completed(result, "message", "local_incomplete")
-    message = result.get("message")
-    if (type(message) is not dict or message.get("role") != "assistant"
-            or type(message.get("content")) is not str or type(message.get("thinking", "")) is not str
-            or type(message.get("tool_calls", [])) is not list):
-        raise host23.Rejected("local_invalid")
-    message["content"].encode("utf-8")
-    usage = hosts.counts(dict(input_tokens=result.get("prompt_eval_count"), output_tokens=result.get("eval_count")))
-    if usage["output_tokens"] is not None and usage["output_tokens"] > remaining:
-        raise host23.Rejected("budget_invalid")
-    return message, usage, "ok" if result.get("done_reason") == "stop" else "truncated"
-
-
 def _run(config, model, prompt, pages, reads):
     limit = config["max_output"]
     if type(limit) is not int or not 0 < limit < 16384:
@@ -70,8 +38,8 @@ def _run(config, model, prompt, pages, reads):
             or not all(type(k) is str and k and type(v) is str and v for k, v in pages.items())):
         raise host23.Rejected("local_invalid")
     messages = [dict(role="user", content=prompt)]
-    _verify_weight(config, model)
-    first, usage, status = _chat(model, messages, limit, pages)
+    host23.verify_ollama_weight(config, model)
+    first, usage, status = host23.ollama_chat(model, messages, limit, _tool(pages) if pages else None)
     calls = first.get("tool_calls")
     if not calls or status != "ok":
         return first["content"], usage, status
@@ -88,9 +56,9 @@ def _run(config, model, prompt, pages, reads):
     answer = dict(role="tool", tool_name=guides.TOOL, content=guides.content(selected, pages)[0]["text"])
     if "id" in calls[0]:
         answer["tool_call_id"] = calls[0]["id"]
-    _verify_weight(config, model)
+    host23.verify_ollama_weight(config, model)
     reads.extend(selected)
-    final, second, status = _chat(model, [*messages, assistant, answer], remaining)
+    final, second, status = host23.ollama_chat(model, [*messages, assistant, answer], remaining)
     if final.get("tool_calls"):
         raise host23.Rejected("item_or_tool")
     totals = hosts.counts({k: measured_sum((usage[k], second[k])) for k in hosts.COUNTERS})

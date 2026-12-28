@@ -1,6 +1,7 @@
 # Establish a regression
 
-Hold valid input, initial state and dependencies fixed.
+Hold input, initial state and dependencies fixed. Where rejection is
+specified, check that rejected input leaves protected state intact.
 
 1. Trace the original in order, including early exits and side effects.
 2. Reset and apply only the suspected edit. Recompute key intermediate

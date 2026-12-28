@@ -1,7 +1,7 @@
 # Check the handoff
 
-Capture the failure. Derive a fixture from the contract alone.
-Use one revision and configuration.
+Capture failures. Derive fixtures from the contract alone. Keep candidate
+and configuration fixed. Isolate test writes. Redact shared evidence.
 
 1. Check sender output for agreed units, format, presence and precision.
 2. Feed the reader a known-good message and verify its effect.

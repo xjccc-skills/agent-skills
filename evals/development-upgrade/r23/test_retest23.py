@@ -10,7 +10,7 @@ from unittest.mock import patch
 import r23
 from booklet import topic
 from grading23 import BOUNDARIES, assess, question
-from materials23 import SUITES, TOPIC_PAGE, verify
+from materials23 import HERE, Materials, SUITES, TOPIC_PAGE, verify
 from paper import encode
 from test_grading23 import REFERENCES, mutate, submit
 from test_host23 import START, MESSAGE, END
@@ -40,6 +40,21 @@ class RetestTests(unittest.TestCase):
         for task in tasks:
             for arm in "ABC":
                 self.assertIn(question(task), papers[task + arm].text)
+
+    def test_published_guide_sizes_match_generated_papers(self):
+        readme = (HERE / "README.md").read_text(encoding="utf-8")
+        for suite, dynamic, label in [
+            ("routing", False, "选读专项单卷的三个入口"),
+            ("retest", False, "六题固定选页首答"),
+            ("retest", True, "六题自主选页的选页阶段"),
+            ("full", False, "24 题固定选页首答"),
+            ("full", True, "24 题自主选页的选页阶段"),
+        ]:
+            tasks = SUITES[suite][:1] if suite == "routing" else SUITES[suite]
+            docs = Materials(dict(tasks=tasks, dynamic=dynamic))
+            sizes = [sum(docs.opening(t, arm).guide_bytes for t in tasks) for arm in "BC"]
+            with self.subTest(label=label):
+                self.assertIn(f"| {label} | {sizes[0]:,} | {sizes[1]:,} |", readme)
 
     def test_expression_note_agrees_with_evaluator(self):
         for task in SUITES["full"]:

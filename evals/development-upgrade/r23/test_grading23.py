@@ -134,6 +134,10 @@ class GradingTests(unittest.TestCase):
             ("async4", "start", "page == next_page", "page == (next_page or 0)"),
             ("async4", "finish", "request == pending", "request == (pending or 0)"),
             ("async4", "finish", "request == pending", "request > 0 and request == pending"),
+            ("money2", "weigh", "(volume+divisor-1)//divisor", "(volume+divisor)//divisor if volume else 0"),
+            ("async2", "evolve", "event == 0 and state == 0", "event == 0"),
+            ("async4", "start", "generation > epoch", "generation > epoch and request > 0"),
+            ("async4", "finish", "request == pending", "request == pending and pending != 0"),
         ]:
             with self.subTest(task=task, wrong=wrong):
                 raw = mutate(task, key, old, wrong)
