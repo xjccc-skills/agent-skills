@@ -5,24 +5,24 @@ description: Review regressions, contracts and upkeep. Use for final Clean Code 
 
 # Clean Code
 
-Review read-only. Compare old and new to the contract on identical inputs.
-Include local edits and side effects, even writes on rejection. Count only
-newly failing outcomes as regressions. Trace consumer harm. Separate
-fixes, prior defects, omissions and optional cleanup. Flag baseline gaps.
-Check external types, shape, units and meaning. Distinguish absent, zero
-and false.
+Review read-only, including local edits. Compare baseline and candidate
+on identical inputs against the contract. Trace intermediate values,
+outputs and writes even on rejection. Test changes alone and together.
+Only prior passes now failing are regressions. Separate fixes, old
+defects, omissions and cleanup. Flag missing evidence.
 
-For mechanical edits verify uses, output and required checks. Read needed
-pages together in this session. Reuse until scope or evidence changes.
+For mechanical edits check uses and output. Report location, trigger,
+impact, smallest fix or test and gaps. Edit only as authorized.
+Recheck failures, prior passes, integration and required reviews.
 
-- [Regressions](references/regressions.md) for disputed equivalence,
-  prior defects or interacting edits
-- [Concurrency](references/concurrency.md) for ownership, feasible order
-  and cost before synchronization
-- [Principles](references/principles.md) or [examples](references/decision-examples.md)
-  for design disputes, [refactoring](references/refactoring.md) for structural edits
+## Deeper checks
 
-Report location, trigger, impact, smallest fix or test and coverage gaps.
-Show failure or cost before authorized edits. Minimize edits in project
-style. Preserve unrelated work. Recheck failure, prior passes, integration,
-project checks and required independent reviews.
+Trace divergence to consumers. Check external types, shape, units and
+meaning. Distinguish absent, zero and false. Prove cost before refactoring.
+Preserve unrelated work. Read relevant pages together in this session.
+Reuse until scope or evidence changes.
+
+- [Regressions](references/regressions.md) for disputed behavior
+- [Concurrency](references/concurrency.md) for ownership, order and cost
+- [Principles](references/principles.md) and [examples](references/decision-examples.md)
+  for design, [refactoring](references/refactoring.md) for structural edits

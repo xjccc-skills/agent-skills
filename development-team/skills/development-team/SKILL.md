@@ -5,27 +5,26 @@ description: Coordinate requested teams or independent work worth parallelizing.
 
 # Development Team
 
-Work solo unless asked for a team or parallelism helps. Plans and reviews
-are read-only except requested artifacts. The host selects models.
-Read needed pages together in this session. Reuse until scope or evidence
-changes. Never delegate selection.
+Work solo unless asked or independent work benefits from parallelism.
+The host selects models. One coordinator confirms authority, goals,
+contracts, checks and owners. One writer per path. Serialize overlaps.
+Plans and reviews are read-only except requested artifacts.
 
-One coordinator confirms authority, goal, targets, consumers and checks.
-Use [roles](references/roles.md) for unclear ownership. Agree on types,
-units, failures and a test before dependent edits. Share only relevant
-contracts, paths, outputs and checks. One writer per path. Serialize
-overlaps. If delegation fails, work solo and disclose self-review.
+Test each side independently, then together on one revision. Changes
+need project checks, Development Delivery and Clean Code Review.
+Fix authorized findings and repeat affected checks and reviews until
+all pass. Disclose equivalents for missing skills. Required independent
+reviews remain pending until received. Report verdicts, evidence, gaps
+and next owner. Merge or deploy only if authorized.
 
-Test [shared contracts](references/integration.md) at each end, then
-together. Find the first mismatch. Match receipts to one integrated
-candidate including local edits. Independently verify its required
-artifacts and actual outputs. At pauses record changes, evidence and gaps.
-Reconcile revision, owners, scope, dependencies and uncertain effects
-before retrying.
+## Coordination and recovery
 
-Redact review diffs and evidence. Changes require project checks,
-Development Delivery and Clean Code Review. Run and disclose equivalents
-for missing skills. Fix authorized findings. Repeat affected checks and
-reviews until all pass. Keep missing replies and required independent
-reviews pending. Report verdicts, evidence, gaps and next owner.
-Merge or deploy only if authorized. Verify availability separately.
+Read relevant pages together in this session. Reuse until scope or
+evidence changes. Never delegate routing. Assign [roles](references/roles.md).
+Agree on types, units, failures and tests before dependent edits.
+Share relevant paths and redacted evidence. Flag solo fallback.
+
+Trace [integration](references/integration.md) to the first mismatch.
+Verify artifacts, outputs and availability independently. Match receipts
+to local edits. At pauses record changes and gaps. Reconcile owners,
+dependencies, scope, revision and uncertain effects before retrying.

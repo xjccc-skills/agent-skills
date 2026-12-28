@@ -14,3 +14,8 @@ Any regression blocks acceptance even if totals rise. Preserve verified gains
 separately. If failure persists, change the hypothesis, isolate a dependency
 or seek independent review. Stop when no distinct plan or budget remains.
 Record unresolved work.
+
+For bounded ASCII Python expressions, optionally pipe one line to
+[constraint_check.py](../scripts/constraint_check.py). Set `--characters`
+and `--nodes` from the contract. It checks syntax and size without running
+the expression. Verify allowed operations and behavior separately.

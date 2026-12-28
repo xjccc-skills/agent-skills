@@ -68,7 +68,7 @@ class StudyTests(unittest.TestCase):
                 self.assertFalse(p.pages)
         for arm, entry_total, original, full in [
             ("B", 5574, (29190, 21320), (270476, 191880)),
-            ("C", 5021, (26420, 18879), (245226, 169911)),
+            ("C", 4831, (25982, 18441), (241284, 165969)),
         ]:
             self.assertEqual(len("\n\n".join(book.guides[arm, s] for s in m.SKILLS).encode()), entry_total)
             for tasks, totals in ((m.old.OLD, original), (m.SUITES["all"], full)):
