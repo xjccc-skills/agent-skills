@@ -1,5 +1,7 @@
 # R27 · 四级单会话加载与本地盲测
 
+> 本页统计对应 [62814ed](https://github.com/xjccc-skills/agent-skills/tree/62814ed3fb3f8a44421e55352354642915a2e8af)。在当前工作树运行旧脚本时 C 会读到更新的指南。请用 [R28](../r28/README.md) 对比冻结的 R27 与新版本，原批次复算方法见[实测记录](../r28/R27-RESULTS.md)。
+
 [上轮实测与 564 份原答复评](R26-RESULTS.md) · [分组数据](R26-regrade.csv) · [冻结指南](baseline/manifest.json) · [新题](cases/) · [读页情境](routing27.py)
 
 先用 6 题快速复核，按预算选择是否扩大到严格盲测。**同一批次各型号使用相同题面、评分和预算策略。** 目录由宿主提供，程序不根据型号分支。仅 `run` 和 `resume` 会发题，可能消耗额度。以下命令在 PR #8 工作树上运行，使用 Python 3.12 和标准库 SQLite。各输出路径都要在仓库外且尚不存在。

@@ -19,6 +19,12 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R28 本地快速复核与三组盲测](evals/development-upgrade/r28/README.md)
+compares frozen R27 and current guides across 114 retests, 24 new questions,
+144 reading scenarios and a 24-task contribution study.
+See the [R27 measurements](evals/development-upgrade/r28/R27-RESULTS.md)
+and [review](evals/development-upgrade/r28/R27-REVIEW.md).
+
 [R27 四级单会话加载与本地盲测](evals/development-upgrade/r27/README.md)
 covers 78 regression tasks, 24 new cases, 12 isolated engineering tasks,
 72 guide selection scenarios and a separate contribution study.
