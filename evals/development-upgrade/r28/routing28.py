@@ -25,8 +25,8 @@ TEAM = re.compile(
 )
 INDEPENDENT = re.compile(r"独立|分别|并行|跨组件|跨模块|跨仓库|发送[和与]接收|发送端和接收端|生产者|多个模块|两端修复")
 SOLO = re.compile(
-    r"单人(?=处理|完成|修复|修改|实现|审查|验证)|(?:无需|暂不|不要|不用|禁止|不得|不能|不需要|不)"
-    r"(?:调用|组建|使用|启用|用)?\s*(?:团队|并行|分工|子代理|development-team)"
+    r"单人(?=处理|完成|修复|修改|实现|审查|验证)|(?:无需|暂不|不要|不用|禁止|不得|不能|不需要|不允许|不可|不)"
+    r"(?:调用|组建|使用|启用|启动|用)?\s*(?:团队|并行|分工|子代理|development-team)"
 )
 CHANGE = re.compile(
     r"修复|修正|修补|修改|更改|改进|实现|重写|调整|改造|迁移|重命名|改名|改为|替换(?:文件|函数|代码|逻辑)"
@@ -35,7 +35,7 @@ CHANGE = re.compile(
 CHECK = re.compile(r"检查|验证|测试|诊断|排查")
 ACTION = re.compile(rf"核对|审查|处理|重试|{CHECK.pattern}|{CHANGE.pattern}|{TEAM.pattern}")
 EXCLUDED = re.compile(
-    r"无需|不需要|不做|忽略|暂不|不要|不用|禁止|(?:不得|不能|不可)(?=修复|修改|更改|审查|实施)"
+    r"无需|不需要|不允许|不做|忽略|暂不|不要|不用|禁止|(?:不得|不能|不可)(?=修复|修改|更改|审查|实施)"
     r"|不(?:检查|核对|更改|修复|修改|改|审查|判断|迁移|处理|涉及|实施|进行修复)"
     r"|下次再|以后再"
 )
@@ -90,7 +90,8 @@ def _work(text):
         if not part or HISTORY.search(part):
             continue
         part = BACKGROUND.split(part, maxsplit=1)[0]
-        part = re.sub(r"(?:无需|不需要|不做|不得|不要|禁止|不能|不可|不)(?:修改|修复|更改)(?:代码)?\s*(?=(?:只|仅)审查)", "", part)
+        part = re.sub(r"(?:无需|不需要|不允许|不做|不得|不要|禁止|不能|不可|不)"
+                      r"(?:修改|修复|更改)(?:代码)?\s*(?=(?:并|请)?(?:只|仅)审查)", "", part)
         parts.append(part)
 
     # “不要用团队修复...” normally restricts delegation. An explicit
@@ -99,10 +100,15 @@ def _work(text):
     active = []
     mechanical = solo = False
     for part in parts:
-        if SOLO.search(part):
+        limit = SOLO.search(part)
+        if limit:
             solo = True
             if not review_only:
                 part = SOLO.sub(" ", part)
+            elif re.match(r"\s*(?:并|请)?(?:只|仅)审查", part[limit.end():]):
+                part = part[:limit.start()] + part[limit.end():]
+            elif not limit[0].startswith("单人"):
+                part = part[:limit.start()]
         part = EXCLUDED.split(part, maxsplit=1)[0]
         edit = TEXT_ONLY.search(part)
         if not edit:
@@ -132,15 +138,25 @@ def _implementation(part):
             # A list of targets (“迁移改动和修复变更”) differs from
             # an imperative (“并修复改动中的问题”).
             if part.startswith(("改动", "变更"), match.end()):
-                if re.search(r"(?:并|再|后|请)(?:一起|直接|立即)?\s*$", link):
+                if re.search(r"(?:并|再|后|请)(?:一起|直接|立即|自动|按需|自行|尽快)?\s*$", link):
                     return True
                 continue
-            if not re.search(r"并(?!发)|再|后(?!端)|请|顺便|还要|(?:另|也|[+、]|及|和)\s*$", link):
+            if not re.search(r"并(?!发|行)|再|后(?!端)|请|顺便|还要|(?:另|也|[+、]|及|和)\s*$", link):
                 continue
         if part.startswith(("后的", "前后", "过的", "建议", "方案", "记录", "改动", "变更"), match.end()):
             continue
         return True
     return False
+
+
+def _requests_team(part):
+    # Ignore the subject of a review, even if a team is mentioned inside it.
+    prefix, _, target = part.partition("审查")
+    if any(not prefix.startswith(("方案", "逻辑", "记录", "改动"), match.end())
+           for match in TEAM.finditer(prefix)):
+        return True
+    # An explicit second action can follow the target without a comma.
+    return bool(re.search(r"(?:并|后|再|请|另)(?:请)?(?:调用|使用|组建|启用|用)\s*(?:团队|子代理|development-team)", target))
 
 
 def select(text):
@@ -153,7 +169,8 @@ def select(text):
     audit = "regression" in pages or ("审查" in request and "decision" not in pages)
     audit_only = audit and not implement
     parallel = "handoff" in pages and INDEPENDENT.search(request) and not audit_only
-    if not solo and (TEAM.search(request) or parallel):
+    team = any(map(_requests_team, active)) if audit_only else bool(TEAM.search(request))
+    if not solo and (team or parallel):
         return Selection("L3", SKILLS, pages, optional)
     if audit_only:
         return Selection("L2", (review,), pages, optional)

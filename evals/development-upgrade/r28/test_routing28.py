@@ -105,6 +105,25 @@ class Routing(TestCase):
             with self.subTest(text=text):
                 self.assertEqual(r.select(text).entries, (DELIVERY, REVIEW))
 
+    def test_solo_review_without_separator_and_qualified_repairs(self):
+        for limit in ("禁止使用子代理", "不允许使用子代理", "不要用团队", "不可并行"):
+            for target in ("异步队列", "跨组件协议"):
+                self.assertEqual(r.select(limit + "只审查" + target), r.select("只审查" + target))
+                self.assertEqual(r.select(limit + "，修复" + target).level, "L2")
+                self.assertEqual(r.select("只审查变更" + limit + "修复" + target), r.select("只审查变更"))
+        for action in ("并自动", "后按需", "后自行", "并尽快"):
+            self.assertEqual(r.select("审查" + action + "修复变更中的错误").entries, (DELIVERY, REVIEW))
+
+    def test_review_targets_do_not_delegate_or_hide_work(self):
+        for target in ("团队协作方案", "并行修改逻辑", "团队协作代码和修改记录", "，团队协作方案是否合适"):
+            self.assertEqual(r.select("只审查" + target).entries, (REVIEW,))
+        for text in ("请团队协作只审查变更", "只审查修复方案，请使用团队协作",
+                     "请审查本次变更并调用 development-team 复核", "审查本次变更并使用团队验证跨组件协议"):
+            self.assertEqual(r.select(text).entries, SKILLS)
+        for limit in ("禁止启动子代理请", "禁止使用子代理并", "不允许修改代码"):
+            self.assertEqual(r.select(limit + "只审查异步队列"), r.select("只审查异步队列"))
+        self.assertEqual(r.select("禁止启动子代理，修复跨组件协议").level, "L2")
+
     def test_change_and_review_are_independent_of_order(self):
         for work in permutations(["审查变更", "修复金额计算", "修正异步队列回执", "只翻译提示文字"]):
             choice = r.select("，".join(work))

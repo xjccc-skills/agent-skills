@@ -9,16 +9,16 @@ Confirm scope, authority and acceptance. Preserve unrelated work.
 Plans and reviews allow only requested artifacts. Readiness grants
 no merge, deployment or production writes.
 
-Combine active tasks at the highest needed level. Omit examples
-and forbidden work. Reuse pages in session.
+Use the highest level across active tasks. Skip examples and
+excluded work. Reuse pages in session.
 
 - L0 Facts or mechanical text. Verify output.
 - L1 Local edits. Check uses and prior passes.
 - L2 Trace risks. Read relevant pages together.
 - L3 Coordinate requested teams or useful parallel work.
 
-Trace prior behavior. Check edit scope, output schema and limits.
-Count all AST nodes if bounded. Verify integrated outputs.
+Trace old behavior. Verify integrated outputs. Before delivery,
+check edit scope, schema and limits. Count all AST nodes if bounded.
 Changes require project checks, Development Delivery and Clean Code
 Review via `clean-code`. Fix authorized issues and repeat affected
 checks and reviews until all pass. Report evidence, substitutes and gaps.
