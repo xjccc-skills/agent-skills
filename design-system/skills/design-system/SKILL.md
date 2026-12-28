@@ -10,6 +10,13 @@ theme, comparable screen and approved mockup. Reuse a settled pattern for
 small fixes and check just the affected states. Flag conflicts that change
 the requested outcome.
 
+## First pass
+
+Keep the requested first view, data and actions, even when a familiar pattern
+suggests a different default. Give the next action and its result space before
+adding decoration. Use existing components. Test the tightest layout with real
+content and one full keyboard path.
+
 ## Screen decisions
 
 Lead with the content people act on. Reuse controls, spacing and semantic
@@ -21,9 +28,11 @@ the interaction contract.
 
 ## Choose only what is unresolved
 
-Keep the project's design language. Pick the closest interaction pattern
-for the main task. Read its first section, then stop if it resolves the
-decision. Examples illustrate patterns and add no requirements.
+Use the first pass alone for a settled pattern. For an unresolved decision,
+read the first pass of the closest guide below. Use its detailed section
+only if the decision still needs work. Add another guide only for an
+independent unresolved issue. Skip unrelated guides and examples. A guide
+never changes the requested sequence or adds product requirements.
 
 - [Apple HIG](references/apple-hig.md) for image browsing and persistent controls.
 - [Material 3](references/material-3.md) for switching between lists and details.

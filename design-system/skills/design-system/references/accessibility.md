@@ -1,5 +1,13 @@
 # Verify access to the task
 
+## First pass
+
+Use native keyboard activation and a visible focus indicator. Keep names
+and expanded or selected states meaningful. Associate feedback with the
+control it describes. Avoid duplicate or conflicting announcements.
+
+## Details
+
 Start with the same action and recovery path for touch, keyboard and
 assistive technology where supported. Follow the host standard and the
 project's accessibility target. On the web, relevant

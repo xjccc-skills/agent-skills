@@ -114,10 +114,10 @@ class ComparisonReport(unittest.TestCase):
             row.update(dispatch="pending", tokens=None, seconds=None)
         write_report(self.out, self.rows, paused=["<暂停>"])
         data = json.loads((self.out / "summary.json").read_bytes())
-        self.assertEqual(data["scorer"], "D4.1")
+        self.assertEqual(data["scorer"], "D5.1")
         self.assertEqual(data["paused"], ["<暂停>"])
         page = (self.out / "report.html").read_text()
-        self.assertIn("评分器 D4.1", page)
+        self.assertIn("评分器 D5.1", page)
         self.assertIn("&lt;暂停&gt;", page)
         self.assertNotIn("暂停", (self.out / "blind.html").read_text())
         arm = data["overall"]["arms"]["A"]

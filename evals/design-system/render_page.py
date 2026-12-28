@@ -11,7 +11,8 @@ import tempfile
 from page_checks import VIEWPORTS, measure, read_view
 
 ORIGIN = "https://design.invalid/"
-POLICY = ("sandbox allow-scripts; default-src 'none'; base-uri 'none'; form-action 'none'; "
+# Let local submit handlers run. Native submissions still cannot send form data.
+POLICY = ("sandbox allow-scripts allow-forms; default-src 'none'; base-uri 'none'; form-action 'none'; "
           "style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:")
 SIZES = ("narrow", "wide")
 

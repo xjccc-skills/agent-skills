@@ -1,11 +1,13 @@
-"""Blind visual judging for D2, D3 and D4 screenshots. Only run without --dry-run sends images."""
+"""Blind visual judging for saved screenshots. Only run without --dry-run sends images."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 from zipfile import ZipFile
 import zlib
 
@@ -156,7 +158,8 @@ def _write(path, data):
 
 def _plan(args, version, mode, models, jobs, source_suite, evidence, points):
     sources = ("judge.py", "judge_report.py", "vision_hosts.py", "model_hosts.py",
-               "visual_review.py", "compare_report.py", "dispatch_guard.py", "trial.py", "page_checks.py")
+               "visual_review.py", "compare_report.py", "dispatch_guard.py", "trial.py", "page_checks.py",
+               "new_cases.py", "new_checks.py")
     return dict(suite=SUITE, scorer=SCORER, source_suite=source_suite, host=args.host, version=version,
                 panel=mode, models=models, jobs=jobs,
                 effort=args.effort, timeout=args.timeout,
@@ -201,7 +204,23 @@ def _result(record):
     return dict(scores=value["scores"], note=f'窄屏 · {value["narrow"]}　宽屏 · {value["wide"]}')
 
 
-def _collect(out, plan, eligible, guard, *, dry_run=False):
+def _review_waves(pending):
+    """Separate judges of one page while rotating who goes first, even after a partial run."""
+    pages = {}
+    for issued, path, identity in pending:
+        pages.setdefault(identity["id"], []).append((issued, path, identity))
+    waves = []
+    for offset, key in enumerate(sorted(pages)):
+        jobs = pages[key]
+        for index in range(len(jobs)):
+            if index == len(waves):
+                waves.append([])
+            waves[index].append(jobs[(index + offset) % len(jobs)])
+    return waves
+
+
+def _load_progress(out, plan):
+    """Validate all previous claims and receipts before allowing a single new request."""
     dispatch_guard.check_progress(out, "judge-summary.json")
     results = {judge: {} for judge in plan["jobs"]}
     batch_id = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
@@ -223,25 +242,57 @@ def _collect(out, plan, eligible, guard, *, dry_run=False):
                 if not isinstance(saved, dict) or saved.get("identity") != identity:
                     raise ValueError("评分回执不属于这次评审")
                 results[judge][key] = _result(saved["rating"])
+    return results, pending
+
+
+def _collect(out, plan, eligible, guard, *, dry_run=False, workers=1):
+    results, pending = _load_progress(out, plan)
     print(f"本次尚未签发 {len(pending)} 份评审")
     if dry_run:
         return results
-    for index, (issued, path, identity) in enumerate(pending, 1):
+
+    def evaluate(index, issued, path, identity):
         judge, key = identity["judge"], identity["id"]
         images = _pair(out, key, eligible[key])
         # Claim before dispatch. A timeout or interrupted write must never trigger a second charge.
         if not guard.claim(judge, issued):
-            results[judge][key] = {"error": "未签发"}
-            continue
+            return judge, key, {"error": "未签发"}
+        started_unix_ms = time.time_ns() // 1_000_000
+        start = time.monotonic()
         try:
             rating = _evaluate(plan, judge, images)
             outcome = "invalid" if "error" in rating else "rated"
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             rating, outcome = {"error": model_hosts.diagnostic(exc)}, "missing"
         guard.record(judge, outcome)
-        _write(path, dict(identity=identity, rating=rating))
-        results[judge][key] = _result(rating)
+        # Keep timing and failure type in the private receipt, never in the prompt or exported ZIP.
+        _write(path, dict(identity=identity, rating=rating, outcome=outcome,
+                          started_unix_ms=started_unix_ms, elapsed_ms=round((time.monotonic() - start) * 1000)))
         print(f"{index}/{len(pending)} · {judge} · {key} · {rating.get('error', '已评')}", flush=True)
+        return judge, key, _result(rating)
+
+    def request(item):
+        index, paths = item
+        try:
+            return evaluate(index, *paths)
+        except BaseException:
+            guard.stop()
+            raise
+
+    if workers == 1:
+        for judge, key, result in map(request, enumerate(pending, 1)):
+            results[judge][key] = result
+    else:
+        # Drain each wave before allowing another judge to see the same page.
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            try:
+                start = 1
+                for wave in _review_waves(pending):
+                    for judge, key, result in pool.map(request, enumerate(wave, start)):
+                        results[judge][key] = result
+                    start += len(wave)
+            finally:
+                guard.stop()
     dispatch_guard.checkpoint(out, guard.paused)
     return results
 
@@ -260,7 +311,8 @@ def _interaction(rows):
 
 def _report(out, groups, results, eligible, points, plan, paused):
     summary, html = judge_report.build(groups, results, points, source=plan["source_suite"],
-                                       panel_name=plan["panel"], paused=paused)
+                                       source_scorer=plan["evidence"]["scorer"], panel_name=plan["panel"],
+                                       paused=paused)
     fields = ("suite", "scorer", "source_suite", "host", "version", "panel", "effort", "timeout")
     summary["config"] = {k: plan[k] for k in fields}
     summary["config"]["source_scorer"] = plan["evidence"]["scorer"]
@@ -295,11 +347,14 @@ def main(argv=None):
     for command in (listing, run):
         command.add_argument("--host", choices=("ollama", "codex"), default="ollama")
     run.add_argument("batch", type=Path)
+    run.add_argument("--jobs", type=int, default=1, help="parallel requests on different pages (default 1)")
     dispatch_guard.options(run)
     selection = run.add_mutually_exclusive_group()
     selection.add_argument("--panel", choices=PANELS, help="quick 3, standard 4 (default), full all")
     selection.add_argument("--models", nargs="+")
     selection.add_argument("--all", action="store_true", help="alias for --panel full")
+    run.add_argument("--exclude", nargs="+", default=[],
+                     help="exclude exact names from the image-capable --all catalog")
     run.add_argument("--effort", help="Codex reasoning effort (default medium, auto uses each model’s default)")
     run.add_argument("--out", type=Path)
     run.add_argument("--max-requests", type=int, help="refuse a batch larger than this many calls")
@@ -314,6 +369,8 @@ def main(argv=None):
         for name in sorted(catalog):
             print(name)
         return 0
+    if args.jobs < 1:
+        raise ValueError("并发数须为正整数")
     if args.host == "codex" and not (args.dry_run or args.allow_remote):
         raise ValueError("Codex 可能发送截图到远端。确认后加 --allow-remote，或选择本机 Ollama")
     if args.effort is not None and (args.host != "codex" or not args.effort.isalnum()):
@@ -330,6 +387,10 @@ def main(argv=None):
     points = _interaction(rows)
     levels = {}
     version, catalog = vision_hosts.catalog(args.host, levels=levels)
+    if args.exclude:
+        if not args.all or not set(args.exclude).issubset(catalog):
+            raise ValueError("--exclude 仅搭配 --all 使用，请核对图文型号目录")
+        catalog = {name: digest for name, digest in catalog.items() if name not in args.exclude}
     mode, selected = _selection(args, out, catalog)
     limit = PANELS.get(mode)
     models, weights, source_suite = _panel(original, selected, catalog, None if args.resume else limit)
@@ -344,6 +405,7 @@ def main(argv=None):
     for judge, keys in jobs.items():
         print(f"{judge} · {len(keys)} 次")
     print(f"整批计划 {total} 次双图请求，跳过同名或同权重自评和截图不完整的三组")
+    print(f"评审并发上限 {args.jobs} · 同页评委分开派发")
     guard = dispatch_guard.DispatchGuard(args)
     guard.describe()
     plan = _plan(args, version, mode, models, jobs, source_suite, evidence, points)
@@ -356,7 +418,7 @@ def main(argv=None):
         if args.resume:
             _collect(out, plan, eligible, guard, dry_run=True)
         return 0
-    results = _collect(out, plan, eligible, guard)
+    results = _collect(out, plan, eligible, guard, workers=args.jobs)
     return _report(out, groups, results, eligible, points, plan, guard.paused)
 
 

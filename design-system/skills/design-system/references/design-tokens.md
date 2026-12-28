@@ -1,5 +1,13 @@
 # Map design decisions to tokens
 
+## First pass
+
+Map each repeated role to the existing component or theme token. Keep
+labels, units and validation feedback legible in each state. Check the
+rendered result when a value changes or reaches a boundary.
+
+## Details
+
 Trace a real component in each affected theme. Follow its use of public
 props, theme roles, aliases and primitive values back to the owner. Check
 generated bindings against their source. Prefer a supported variant over

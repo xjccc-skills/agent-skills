@@ -58,6 +58,14 @@ class BrowserDiagnostics(unittest.TestCase):
         self.assertFalse(checks["键盘撤销恢复列表和输入"])
         self.assertTrue(checks["保存过长值保留输入并提示"])
         self.assertTrue(any("未能补测" in note for note in notes))
+        self.assertTrue(any("切站检查缺少前置状态" in note for note in notes))
+
+    def test_failed_save_marks_dependent_undo_and_switch_as_unverified(self):
+        checks, notes = self.changed("itinerary", "previous = locationOf(current).textContent;", "return;")
+        self.assertTrue(checks["编辑不提前提交"])
+        self.assertFalse(checks["键盘保存仅更新第二站"])
+        self.assertFalse(checks["键盘撤销恢复列表和输入"])
+        self.assertTrue(any("撤销和切站检查缺少前置状态" in note for note in notes))
 
     def test_broken_space_does_not_turn_into_a_pointer_retry(self):
         checks, notes = self.changed(

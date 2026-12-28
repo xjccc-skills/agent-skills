@@ -1,5 +1,13 @@
 # Typography and reading order
 
+## First pass
+
+Give the longest real label room before reducing type size. Keep values
+with units and use tabular figures for comparison. Check reading order,
+line wrapping and actions at enlarged text sizes.
+
+## Details
+
 - Start with the longest realistic title, value and action in the product's
   languages. Assign existing type roles to title, body, metadata and controls.
   Compare weight, size, leading and spacing together. Keep a single dominant

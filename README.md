@@ -63,12 +63,13 @@ The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
 
-The [design trials](evals/design-system/README.md) compare three sets of
-guidance on five web tasks including form editing. Choose [D4 or D4-lite](evals/design-system/D4.md)
-to measure the general design guidance and task-specific excerpts separately.
-D4-lite shortens the two shared role guides. D3 remains the default.
-Run a local model
-batch for paired scores and browser screenshots. Use the offline demo to
+Use the [D5 quick start](evals/design-system/D5.md) to compare three sets of
+guidance on the original five web tasks, fifteen new tasks or all twenty.
+D5 selects role excerpts by task. D5-full uses the full role guides.
+Existing commands without a suite still run the five D3 tasks.
+See the [D4 findings](evals/design-system/D4-results.md) before rescoring
+saved answers offline. The [design trials](evals/design-system/README.md)
+produce paired scores and browser screenshots. Use the offline demo to
 test the workflow, then score visual quality independently on anonymized images.
 Use [judge.py](evals/design-system/judge.py) to get a separate visual
 report from image-capable models. Preview generation and judging counts with `--dry-run`.

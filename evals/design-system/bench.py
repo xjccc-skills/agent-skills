@@ -14,10 +14,12 @@ import time
 from compare_report import write_report
 import dispatch_guard
 import model_hosts
+import new_cases
 import visual_review
 from page_checks import instructions
 from render_page import document, format_issue, render
-from trial import ABLATIONS, ARMS, CASES, HERE, LITE, PAPER_SUITES, ROOT, SCORER, SUITE, paper, role_savings
+from trial import (ABLATIONS, ALL_CASES, ARMS, CASES, D5, D5_FULL, FROZEN_SUITES, HERE, LITE,
+                   PAPER_SUITES, ROOT, SCORER, SETS, SUITE, paper, role_savings, select_cases)
 
 HOSTS = ("codex", "ollama", "command")
 CHANNELS = ("chrome", "chromium")
@@ -25,7 +27,8 @@ ORDERS = ("ABC", "BCA", "CAB", "ACB", "CBA", "BAC")
 DEMO = "demo-fixtures"
 REFERENCES = {"D2": "d2-reference.json", "D3": "d3-reference.json"}
 FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py",
-         "compare_report.py", "visual_review.py", "dispatch_guard.py")
+         "compare_report.py", "visual_review.py", "dispatch_guard.py",
+         "new_cases.py", "new_checks.py", "new_fixtures.py", "recheck_delta.py")
 
 
 def digest(data):
@@ -41,6 +44,9 @@ def publish(path, data):
 
 
 def fixture(case):
+    if case in new_cases.GUIDES:
+        from new_fixtures import fixture as example
+        return example(case)
     return (HERE / "fixtures" / f"{case}.html").read_text(encoding="utf-8")
 
 
@@ -52,7 +58,7 @@ def preflight(channel):
     return probe["version"]
 
 
-def environment(host, program, models, effort):
+def environment(host, program, models, effort, excluded=()):
     if host == "command":
         if not models or not program or not program.is_file() or not os.access(program, os.X_OK):
             raise ValueError("command 需要 --models 和可信的可执行 --program")
@@ -63,7 +69,9 @@ def environment(host, program, models, effort):
         raise ValueError("仅 command 可指定 --program")
     levels = {}
     version, catalog = model_hosts.catalog(host, levels=levels)
-    selected = models or sorted(catalog)
+    if excluded and (models or not set(excluded).issubset(catalog)):
+        raise ValueError("--exclude 仅搭配 --all 使用，请核对需要排除的目录型号")
+    selected = models or sorted(catalog.keys() - set(excluded))
     if not selected or not set(selected).issubset(catalog):
         raise ValueError("目录为空或型号不在可用清单，请先用 list 核对")
     model_hosts.check_effort(selected, effort, levels)
@@ -81,7 +89,7 @@ def validate(config):
         names = config[key]
         if not isinstance(names, list) or not names or len(names) != len(set(names)):
             raise ValueError(f"{key} 不能为空或重复")
-    if not set(config["tasks"]).issubset(CASES):
+    if not set(config["tasks"]).issubset(ALL_CASES):
         raise ValueError("题目未知")
     for name in config["models"]:
         model_hosts.validate_model(name)
@@ -96,12 +104,25 @@ def prompt(case, arm, suite=SUITE):
     return paper(case, arm, suite) + contract.encode()
 
 
-def build_plan(config, seed, *, suite=SUITE, recheck=False):
+def build_plan(config, seed, *, suite=SUITE, recheck=False, previous=None):
     validate(config)
     if recheck:
         # Only frozen digests are reused, never the old programs.
-        reference = json.loads((HERE / REFERENCES[suite]).read_bytes())
-        sources, papers = reference["sources"], reference["papers"]
+        if previous and previous.get("scorer") == "D4.1":
+            archive = json.loads((HERE / "d4-reference.json").read_bytes())
+            if suite not in archive["suites"]:
+                raise ValueError("原题与 D4.1 评分版本不符")
+            reference = archive["suites"][suite]
+            sources = archive["sources"]
+            # The user's CLI patch changes only this generator source. Never trust arbitrary hashes.
+            if previous.get("sources", {}).get("model_hosts.py") == archive["cli_0178_sha256"]:
+                sources["model_hosts.py"] = archive["cli_0178_sha256"]
+        elif suite in REFERENCES:
+            reference = json.loads((HERE / REFERENCES[suite]).read_bytes())
+            sources = reference["sources"]
+        else:
+            raise ValueError("D4 原卷须包含 D4.1 版本标记")
+        papers = reference["papers"]
         materials = {case: reference["materials"][case] for case in config["tasks"]}
     else:
         sources = {name: digest((HERE / name).read_bytes()) for name in FILES}
@@ -109,11 +130,11 @@ def build_plan(config, seed, *, suite=SUITE, recheck=False):
         for case in config["tasks"]:
             payloads = {arm: prompt(case, arm, suite) for arm in ARMS}
             papers[case] = {arm: digest(data) for arm, data in payloads.items()}
-            materials[case] = dict(guide=CASES[case], extra_bytes=len(payloads["C"]) - len(payloads["B"]))
+            materials[case] = dict(guide=ALL_CASES[case], extra_bytes=len(payloads["C"]) - len(payloads["B"]))
             if suite in ABLATIONS:
                 materials[case]["entry_bytes"] = len(payloads["A"]) - len(payloads["B"])
                 materials[case]["guide_bytes"] = len(payloads["C"]) - len(payloads["A"])
-            if suite == LITE:
+            if suite in (LITE, D5):
                 materials[case]["saved_bytes_per_paper"] = role_savings(case)
     trials = []
     namespace = f"{suite}/{seed}" if suite in ABLATIONS else seed
@@ -133,6 +154,8 @@ def build_plan(config, seed, *, suite=SUITE, recheck=False):
                 sources=sources, materials=materials, trials=trials)
     if not recheck:
         plan["scorer"] = SCORER
+    elif previous and previous.get("scorer") == "D4.1":
+        plan["scorer"] = "D4.1"
     return plan
 
 
@@ -150,9 +173,9 @@ def prepare(out, config, suite=SUITE):
 def read_plan(out, *, recheck=False):
     plan = json.loads((out / "plan.json").read_bytes())
     suite = plan.get("suite") if isinstance(plan, dict) else None
-    if not isinstance(suite, str) or suite not in (REFERENCES if recheck else PAPER_SUITES):
-        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2、D3 原卷")
-    if plan != build_plan(plan["config"], plan["seed"], suite=suite, recheck=recheck):
+    if not isinstance(suite, str) or suite not in (FROZEN_SUITES if recheck else PAPER_SUITES):
+        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2、D3、D4 和 D4-lite 原卷")
+    if plan != build_plan(plan["config"], plan["seed"], suite=suite, recheck=recheck, previous=plan):
         raise ValueError("计划、题面或代码已改变，请切回原版本")
     dispatch_guard.require_directories(out, "papers", "issued", "answers", "receipts")
     if not recheck:
@@ -310,6 +333,12 @@ def recheck_batch(source, out):
     config = plan["config"]
     if not any(read_record(source, row) for row in plan["trials"]):
         raise ValueError("缺少原答与回执，无法从静态结果包复查交互")
+    previous = None
+    if plan.get("scorer") == "D4.1":
+        from recheck_delta import original_scores
+        if (source / "dispatch.json").exists():
+            dispatch_guard.check_progress(source, "summary.json")
+        previous = original_scores(source, plan)
     if preflight(config["browser"]) != config["browser_version"]:
         raise ValueError("复查需使用原批次浏览器版本")
     out.mkdir(mode=0o700, parents=True)
@@ -317,17 +346,24 @@ def recheck_batch(source, out):
     # Keep the original author identities for self-review exclusion, without a dispatchable plan.
     publish(out / "plan.json", dict(suite=plan["suite"] + "-recheck", scorer=SCORER, config=config,
                                     config_sha256=plan["config_sha256"], trials=plan["trials"],
+                                    source_scorer=plan.get("scorer"),
+                                    sources={name: digest((HERE / name).read_bytes()) for name in FILES},
                                     source_sha256=digest((source / "plan.json").read_bytes())))
-    return score(out, plan, source=source)
+    status = score(out, plan, source=source)
+    if previous is not None:
+        from recheck_delta import compare
+        compare(previous, out)
+    return status
 
 
 def preview(config, args, total, suite):
     effort = f" · 推理档位 {config['effort']}" if config["effort"] else ""
     print(f"{suite} · {config['host']} · {len(config['models'])} 款{effort} · {', '.join(config['models'])}")
     print(f"{', '.join(config['tasks'])} · {config['repeats']} 轮 · 本次计划 {total} 次生成请求")
-    if suite == LITE:
+    if suite in (LITE, D5):
         saved = [role_savings(case) for case in config["tasks"]]
-        print(f"轻量双角色每卷比 D4 少 {min(saved)}–{max(saved)} 个 UTF-8 字节，实际 Token 看回执")
+        full = D5_FULL if suite == D5 else "D4"
+        print(f"轻量双角色每卷比 {full} 少 {min(saved)}–{max(saved)} 个 UTF-8 字节，实际 Token 看回执")
     if not args.dry_run and args.max_requests is not None and total > args.max_requests:
         raise ValueError("本次生成请求数超出上限，未派发任何试卷")
 
@@ -339,7 +375,7 @@ def main(argv=None):
     listing.add_argument("--host", choices=HOSTS[:2], required=True)
     run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
     resume = modes.add_parser("resume", allow_abbrev=False, help="send unissued trials only, may consume quota")
-    recheck = modes.add_parser("recheck", help="check original D2/D3 answers offline in a new directory")
+    recheck = modes.add_parser("recheck", help="check original D2/D3/D4/D4-lite answers offline in a new directory")
     recheck.add_argument("source", type=Path)
     recheck.add_argument("--out", type=Path, required=True)
     demo = modes.add_parser("demo", help="use synthetic answers, no inference")
@@ -357,20 +393,26 @@ def main(argv=None):
         mode.add_argument("--max-requests", type=int, help="cap new requests for this invocation")
     for mode in (run, demo):
         mode.add_argument("--suite", choices=PAPER_SUITES, default=SUITE,
-                          help="D4 measures entry and guide separately. D4-lite uses shorter role excerpts.")
+                          help="D5 uses role excerpts and D5-full uses full roles (20 tasks). Older suites keep five tasks.")
         mode.add_argument("--browser", choices=CHANNELS, default="chrome")
-        mode.add_argument("--tasks", nargs="+", choices=CASES, default=list(CASES))
+        selection = mode.add_mutually_exclusive_group()
+        selection.add_argument("--tasks", nargs="+", choices=ALL_CASES)
+        selection.add_argument("--set", dest="selection", choices=SETS,
+                               help="D5 original five, new fifteen or all twenty (default)")
     demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None, pause_errors=0, pause_invalid=0)
     selection = run.add_mutually_exclusive_group(required=True)
     selection.add_argument("--models", nargs="+")
     selection.add_argument("--all", action="store_true")
+    run.add_argument("--exclude", nargs="+", default=[],
+                     help="exclude exact catalog names from --all before calculating the request count")
     run.add_argument("--effort", help="Codex reasoning effort (default medium, auto uses each model’s default)")
     run.add_argument("--timeout", type=int, default=600)
     run.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args(argv)
     if args.mode == "list":
         version, catalog = model_hosts.catalog(args.host)
-        print(version, f"· {len(catalog)} 款，单轮 {len(CASES)} 题共 {len(catalog) * len(CASES) * len(ARMS)} 次请求")
+        print(version, f"· {len(catalog)} 款，原五题每轮 {len(catalog) * len(CASES) * len(ARMS)} 次，"
+              f"D5 全题每轮 {len(catalog) * len(ALL_CASES) * len(ARMS)} 次生成请求")
         print(*sorted(catalog), sep="\n")
         return 0
     out = args.out.expanduser().resolve()
@@ -410,12 +452,18 @@ def main(argv=None):
     else:
         if out.exists():
             raise ValueError("目录已存在，请使用新目录")
+        available = select_cases(args.suite, args.selection)
+        if args.tasks and not set(args.tasks).issubset(available):
+            raise ValueError("新题需要指定 --suite D5 或 D5-full")
+        args.tasks = args.tasks or available
         if args.mode == "demo":
             models, env = [DEMO], {}
         else:
             if args.host == "codex" and args.effort is None:
                 args.effort = "medium"
-            models, env = environment(args.host, args.program, args.models, args.effort)
+            if args.exclude and not args.all:
+                raise ValueError("--exclude 仅搭配 --all 使用")
+            models, env = environment(args.host, args.program, args.models, args.effort, args.exclude)
         config = dict(host=args.host, models=models, environment=env, tasks=args.tasks,
                       repeats=args.repeats, effort=args.effort, timeout=args.timeout, browser=args.browser)
         validate(config)

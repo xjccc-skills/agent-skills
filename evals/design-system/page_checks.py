@@ -3,12 +3,15 @@ import re
 from dataclasses import dataclass, field
 from time import monotonic
 
+import new_cases
+
 VIEWPORTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     "album": ((360, 640), (1024, 768)),
     "inbox": ((390, 800), (1280, 800)),
     "tasks": ((320, 420), (960, 640)),
     "stock": ((375, 700), (1366, 768)),
     "itinerary": ((360, 720), (1160, 760)),
+    **new_cases.VIEWPORTS,
 }
 
 _MARKERS = {
@@ -22,6 +25,7 @@ _MARKERS = {
 仅未完成开关 filter，撤销按钮 undo。初始不过滤，两项均未完成。""",
     "stock": """四行货品 item-1 至 item-4（行内按库存、最低量、缺口顺序显示数字和文字状态），
 仅缺货开关 filter，搜索输入框 query，总缺口 total（含单位），空状态提示 empty。初始不过滤。""",
+    **new_cases.MARKERS,
 }
 
 _INITIAL = {
@@ -30,6 +34,7 @@ _INITIAL = {
     "inbox": ("message-1", "message-2", "message-3"),
     "tasks": ("task-1", "task-2", "done-1", "done-2", "filter"),
     "stock": ("item-1", "item-2", "item-3", "item-4", "filter", "query"),
+    **new_cases.INITIAL,
 }
 
 
@@ -66,6 +71,7 @@ class _Element:
     radius: str = ""
     colors: str = ""
     task: str = ""
+    font: float = 0
 
     @property
     def text(self):
@@ -124,9 +130,39 @@ async () => {
         if (animation instanceof CSSTransition && animation.playState === 'running') animation.finish();
     }
     await frame();
-    const visible = el => el.getClientRects().length && el.checkVisibility({
+    // innerText and Range still include text in a clipped screen-reader hint.
+    // Require both a tiny box and a fully closed clip. Overflow alone, CSS
+    // class names and aria-hidden say nothing about what a sighted user sees.
+    const clipped = new WeakSet();
+    const containsClip = new WeakSet();
+    for (const el of document.querySelectorAll('body *')) {
+        if (clipped.has(el.parentElement)) {
+            clipped.add(el);
+            continue;
+        }
+        const box = el.getBoundingClientRect();
+        if (box.width > 1 || box.height > 1) continue;
+        const css = getComputedStyle(el);
+        const legacy = ['absolute', 'fixed'].includes(css.position)
+            && /^rect\((0px|1px), \1, \1, \1\)$/.test(css.clip);
+        if (!legacy && css.clipPath !== 'inset(50%)') continue;
+        clipped.add(el);
+        for (let p = el.parentElement; p; p = p.parentElement) containsClip.add(p);
+    }
+    const visible = el => !clipped.has(el) && el.getClientRects().length && el.checkVisibility({
         checkOpacity: true, checkVisibilityCSS: true
     });
+    function visibleText(el) {
+        const diagram = el instanceof SVGElement && el.dataset.testid === 'diagram';
+        if ((!diagram && typeof el?.innerText !== 'string') || clipped.has(el)) return '';
+        if (!diagram && !containsClip.has(el)) return el.innerText;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        for (let node; node = walker.nextNode();) {
+            if (visible(node.parentElement)) parts.push(node.textContent);
+        }
+        return parts.join(' ');
+    }
     const inside = r => r.left >= -1 && r.right <= innerWidth + 1;
     function fits(el) {
         const box = el.getBoundingClientRect();
@@ -181,12 +217,13 @@ async () => {
         const state = /^(message|stop)-/.test(id) ? el.ariaCurrent :
             id.startsWith('page-') ? el.ariaPressed : el.ariaChecked ?? el.ariaPressed;
         elements[id] = {
-            raw: typeof el.innerText === 'string' ? el.innerText : '', fits: fits(surface),
+            raw: visibleText(el), fits: fits(surface),
             task: el.closest('[data-testid="task-1"],[data-testid="task-2"]')?.dataset.testid || '',
             on: el.matches('input[type=checkbox],input[type=radio]') ? el.checked :
                 state === 'true' ? true : state === 'false' ? false : null,
             disabled: el.matches(':disabled,[aria-disabled=true]'), value: typeof el.value === 'string' ? el.value : '',
             top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right,
+            font: parseFloat(getComputedStyle(el).fontSize) || 0,
             radius: getComputedStyle(el).borderRadius,
             colors: [el, ...el.querySelectorAll('*')].filter(visible).map(colors).join(' ')
         };
@@ -204,7 +241,7 @@ async () => {
         !active.matches(':disabled,[aria-disabled=true]')
         ? active.dataset.testid || '' : '';
     return {elements, counts, tokens, focus, fits: root.scrollWidth <= innerWidth+1,
-        unit: (document.body?.innerText || '').includes('件')};
+        unit: visibleText(document.body).includes('件')};
 }
 """
 
@@ -317,6 +354,10 @@ def _album(page, narrow, wide, notes):
     if opened:
         _markers(preview, ("selection",), notes)
     text = preview["selection"].text
+    if not (fourth and second and _selected(chosen, 2, 4)):
+        _note(notes, "未确认第二和第四页已选，预览顺序与返回保留选择缺少前置状态")
+    elif not opened or not text:
+        _note(notes, "未观察到预览内容，返回保留选择缺少前置状态")
     back = _act(page, "back", notes)
     returned = _read(page)
     removed = _act(page, "page-4", notes)
@@ -634,6 +675,14 @@ def _itinerary(page, narrow, wide, notes):
     edited = changed and matches(draft, 2, "北门")
     committed = edited and save and matches(updated, 2, "北门", "北门")
     undone = committed and undo and matches(reverted, 2, "西门")
+    if not rejected:
+        _note(notes, "未确认过长值被拒且保留输入和提示，切屏保留错误和纠错检查缺少前置状态")
+    if not edited:
+        _note(notes, "未确认第二站保留原值和新草稿，保存及撤销检查缺少前置状态")
+    elif not committed:
+        _note(notes, "回车后未确认仅更新第二站，撤销和切站检查缺少前置状态")
+    elif not undone:
+        _note(notes, "撤销后未确认恢复第二站原值，切站检查缺少前置状态")
     limits = rejected
     if rejected:
         if not matches(end, 2, "西门"):
@@ -666,6 +715,10 @@ def measure(page, case: str, wide: _View, diagnostics: list[str] | None = None) 
     _markers(narrow, _INITIAL[case], notes)
     if any(name not in wide.elements for name in _INITIAL[case]):
         _note(notes, "宽屏直开未检出全部初始标记，请对照宽屏截图")
+    if case in new_cases.VIEWPORTS:
+        from new_checks import measure as measure_new
+
+        return measure_new(page, case, narrow, wide, notes)
     check = {"album": _album, "inbox": _inbox, "tasks": _tasks, "stock": _stock,
              "itinerary": _itinerary}
     return check[case](page, narrow, wide, notes)

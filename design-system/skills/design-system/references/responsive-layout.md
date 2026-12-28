@@ -1,5 +1,12 @@
 # Adapt to the space the content has
 
+## First pass
+
+When editing, keep draft, saved value and validation distinct across resizes.
+A rejected change must leave the draft editable. Check the displayed value
+and focus after saving or undoing. For other layouts keep related content
+and controls reachable as a unit.
+
 ## Screen decisions
 
 Group each label, input and error. Keep the correction and save action in

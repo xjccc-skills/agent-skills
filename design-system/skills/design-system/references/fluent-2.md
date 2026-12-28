@@ -1,5 +1,11 @@
 # Microsoft Fluent 2
 
+## First pass
+
+Leave a flexible column for long text beside compact commands. Use native
+activation once per action. Move focus to a reachable neighbor if its row
+disappears. Preserve the user's place when reversing a change.
+
 ## Screen decisions
 
 Keep tools compact. Put frequent commands near their items and let titles

@@ -7,6 +7,8 @@ import re
 import secrets
 from pathlib import Path
 
+import new_cases
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEAM = ROOT / "development-team/skills"
@@ -14,10 +16,16 @@ DESIGN = ROOT / "design-system/skills/design-system"
 SUITE = "D3"
 ABLATION = "D4"
 LITE = "D4-lite"
-ABLATIONS = (ABLATION, LITE)
+D5 = "D5"
+D5_FULL = "D5-full"
+D5_SUITES = (D5, D5_FULL)
+ABLATIONS = (ABLATION, LITE, *D5_SUITES)
 PAPER_SUITES = (SUITE, *ABLATIONS)
-SCORER = "D4.1"
+SCORER = "D5.1"
+FROZEN_SUITES = ("D2", SUITE, ABLATION, LITE)
 ARM_GUIDES = {
+    D5: "B 组选读双角色原则。A 组再加通用设计入口。C 组在 A 组基础上只加对应专项页的首段。",
+    D5_FULL: "B 组使用双角色全文。A 组再加通用设计入口。C 组在 A 组基础上只加对应专项页的首段。",
     SUITE: "A 组只看公共题面。B 组另有前端实现和界面审查指南。C 组在 B 组基础上增加设计系统指南。",
     ABLATION: "B 组使用前端实现和界面审查指南。A 组在 B 组基础上增加通用设计入口。C 组在 A 组基础上再加对应专页。",
     LITE: "B 组只选读前端实现和界面审查的相关原则。A 组在 B 组基础上增加通用设计入口。C 组在 A 组基础上再加对应专页。",
@@ -29,6 +37,18 @@ CASES = {
     "stock": "carbon",
     "itinerary": "responsive-layout",
 }
+ALL_CASES = {**CASES, **new_cases.GUIDES}
+SETS = ("original", "new", "all")
+
+
+def select_cases(suite, selection=None):
+    if selection is None:
+        selection = "all" if suite in D5_SUITES else "original"
+    if selection not in SETS or (suite not in D5_SUITES and selection != "original"):
+        raise ValueError("新增题目仅适用于 D5 或 D5-full")
+    return list({"original": CASES, "new": new_cases.GUIDES, "all": ALL_CASES}[selection])
+
+
 ARMS = "ABC"
 RATINGS = ("reuse", "hierarchy", "layout", "flow", "access")
 REVIEW_FIELDS = ("status", *RATINGS, "evidence")
@@ -47,10 +67,9 @@ INSTRUCTIONS = """按题面要求重做单页原型。只交付一份完整、�
 不要在页面、注释或文件名中透露指南来源、模型或组别。"""
 
 
-def excerpt(path):
+def excerpt(path, heading="## Screen decisions"):
     """Load the shared first-pass rule, excluding links, workflow and unrelated examples."""
     text = path.read_text(encoding="utf-8")
-    heading = "## Screen decisions"
     lines = text.splitlines()
     if lines.count(heading) != 1:
         raise ValueError(f"{path.name} 缺少唯一的设计决策段")
@@ -62,9 +81,10 @@ def excerpt(path):
     return content
 
 
-def design_notes(case):
-    path = DESIGN / "references" / (CASES[case] + ".md")
-    return "\n\n".join([excerpt(DESIGN / "SKILL.md"), excerpt(path)])
+def design_notes(case, suite=SUITE):
+    heading = "## First pass" if suite in D5_SUITES else "## Screen decisions"
+    path = DESIGN / "references" / (ALL_CASES[case] + ".md")
+    return "\n\n".join([excerpt(DESIGN / "SKILL.md", heading), excerpt(path, heading)])
 
 
 def _selected_rules(role, source, task):
@@ -97,51 +117,56 @@ def _roles(task, lite):
 
 
 def _task(case):
+    if case in new_cases.GUIDES:
+        return new_cases.task(case)
     if case not in CASES:
         raise ValueError("未知题目")
     return (HERE / "cases" / f"{case}.md").read_text(encoding="utf-8").strip()
 
 
 def role_savings(case):
-    """Return UTF-8 bytes saved on each D4-lite paper relative to the same D4 arm."""
+    """Return UTF-8 bytes saved on each D4-lite paper relative to the same full-length arm."""
     return _roles(_task(case), lite=True)[1]
 
 
 def paper(case, arm, suite=SUITE):
-    if suite not in PAPER_SUITES or arm not in tuple(ARMS):
+    if suite not in PAPER_SUITES or arm not in tuple(ARMS) or case not in select_cases(suite):
         raise ValueError("未知试卷或组别")
     task = _task(case)
     parts = [INTRO]
     if arm in ("B", "C") or suite in ABLATIONS:
-        roles, _ = _roles(task, lite=suite == LITE)
+        roles, _ = _roles(task, lite=suite in (LITE, D5))
         parts.extend(roles)
     if arm == "C":
-        parts.append(design_notes(case))
+        parts.append(design_notes(case, suite))
     elif suite in ABLATIONS and arm == "A":
-        parts.append(excerpt(DESIGN / "SKILL.md"))
+        heading = "## First pass" if suite in D5_SUITES else "## Screen decisions"
+        parts.append(excerpt(DESIGN / "SKILL.md", heading))
     return ("\n\n".join([*parts, task, INSTRUCTIONS]) + "\n").encode()
 
 
-def papers(seed, suite=SUITE):
+def papers(seed, suite=SUITE, selection=None):
     batch = {}
     # Preserve original D3 IDs, but never share IDs between different suites.
     namespace = seed if suite == SUITE else f"{suite}/{seed}"
-    for case in CASES:
+    for case in select_cases(suite, selection):
         for arm in ARMS:
             key = hashlib.sha256(f"{namespace}/{case}/{arm}".encode()).hexdigest()[:16]
             batch[key] = (case, arm, paper(case, arm, suite))
     return batch
 
 
-def prepare(out, suite=SUITE):
+def prepare(out, suite=SUITE, selection=None):
     if out.resolve().is_relative_to(ROOT):
         raise ValueError("请选择仓库外的新目录")
     seed = secrets.token_hex(16)
-    batch = papers(seed, suite)
+    batch = papers(seed, suite, selection)
     out.mkdir(parents=True)
     (out / "papers").mkdir()
     (out / "private.txt").write_text(seed, encoding="utf-8")
     (out / "suite.txt").write_text(suite, encoding="utf-8")
+    if suite in D5_SUITES:
+        (out / "set.txt").write_text(selection or "all", encoding="utf-8")
     for key, (_, _, prompt) in batch.items():
         (out / "papers" / f"{key}.md").write_bytes(prompt)
     for name, fields in [("reviews", REVIEW_FIELDS), ("usage", COSTS)]:
@@ -193,10 +218,11 @@ def score(out, expected_suite=None):
     suite = label.read_text(encoding="utf-8").strip() if label.exists() else SUITE
     if suite not in PAPER_SUITES or (expected_suite is not None and expected_suite != suite):
         raise ValueError("手工试卷版本不匹配")
-    batch = papers((out / "private.txt").read_text(encoding="utf-8"), suite)
+    selection = (out / "set.txt").read_text().strip() if suite in D5_SUITES else None
+    batch = papers((out / "private.txt").read_text(encoding="utf-8"), suite, selection)
     reviews = records(out, batch, "reviews", REVIEW_FIELDS)
     usage = records(out, batch, "usage", COSTS)
-    results = {case: {} for case in CASES}
+    results = {case: {} for case in select_cases(suite, selection)}
     for key, (case, arm, prompt) in batch.items():
         if (out / "papers" / f"{key}.md").read_bytes() != prompt:
             raise ValueError(f"{key} 题面或指南已变更")
@@ -211,20 +237,23 @@ def score(out, expected_suite=None):
             totals[field] = {arm: sum(group[arm][field] for group in paired) for arm in ARMS}
         else:
             totals[field] = None
-    return dict(suite=suite, paired=len(paired), planned=len(CASES), totals=totals, results=results)
+    return dict(suite=suite, paired=len(paired), planned=len(results), totals=totals, results=results)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "score"))
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--set", dest="selection", choices=SETS, help="D5 paper set for prepare")
     parser.add_argument("--suite", choices=PAPER_SUITES,
                         help="prepare selects D3 by default, score checks the saved suite")
     args = parser.parse_args()
     try:
         if args.action == "prepare":
-            prepare(args.directory, args.suite or SUITE)
+            prepare(args.directory, args.suite or SUITE, args.selection)
         else:
+            if args.selection:
+                raise ValueError("score 按批次保存的题集评分，无需 --set")
             print(json.dumps(score(args.directory, args.suite), indent=2))
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))

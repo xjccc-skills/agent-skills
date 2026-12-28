@@ -1,5 +1,12 @@
 # IBM Carbon
 
+## First pass
+
+Keep comparable numbers aligned with their units. On narrow screens give
+explanations their own wrapping row so the first data stays in view.
+Recalculate totals from the visible records and keep other filters intact
+when clearing one.
+
 ## Screen decisions
 
 Use compact rows with clear headers. Right-align comparable numbers with

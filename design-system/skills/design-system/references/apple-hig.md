@@ -1,5 +1,11 @@
 # Apple Human Interface Guidelines
 
+## First pass
+
+Keep the subject and its caption together. Separate navigation from selection.
+Reserve actual space for persistent controls, including safe insets. Scroll
+the last item clear of them and check its entire touch target.
+
 ## Screen decisions
 
 Let imagery lead. Group captions and controls on a stable reading surface.

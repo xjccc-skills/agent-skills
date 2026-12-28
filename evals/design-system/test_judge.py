@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import struct
 import tempfile
+from threading import Barrier, Event
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -18,12 +19,12 @@ from test_visual_review import fixture_plan
 import visual_review
 
 
-def png(width, height):
+def png(width, height, ink=0):
     def chunk(name, content):
         return struct.pack(">I", len(content)) + name + content + struct.pack(">I", zlib.crc32(name + content))
 
     header = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
-    pixels = zlib.compress(bytes((width + 1) * height))
+    pixels = zlib.compress((b"\x00" + bytes([ink]) * width) * height)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b"")
 
 
@@ -71,6 +72,7 @@ class Judging(unittest.TestCase):
         self.assertEqual(judge.main(self.args + ["--host", "codex", "--dry-run"]), 0)
         self.assertIn("整批计划 3 次", self.console.getvalue())
         for extra in (["--host", "codex"], ["--max-requests", "2"], ["--timeout", "0"],
+                      ["--jobs", "0"], ["--jobs", "8", "--max-requests", "2"],
                       ["--effort", "high"], ["--host", "codex", "--dry-run", "--effort", "hi!"]):
             with self.assertRaises(ValueError):
                 judge.main(self.args + extra)
@@ -96,6 +98,19 @@ class Judging(unittest.TestCase):
                 self.assertEqual(selected, list("de" if label == "custom" else "abcde"[:n]))
         self.request.assert_not_called()
         self.assertFalse(self.out.exists())
+
+    def test_exclude_unavailable_judges_before_dispatch_and_keep_remaining_panel(self):
+        self.catalog.return_value = ("mock", {"critic": "a" * 64, "other": "b" * 64})
+        for args in (self.args + ["--exclude", "unknown"], self.args[:-1] + ["--exclude", "critic"]):
+            with self.assertRaisesRegex(ValueError, "exclude"):
+                judge.main(args)
+        self.request.assert_not_called()
+        self.assertEqual(judge.main(self.args + ["--exclude", "other"]), 0)
+        self.assertEqual(judge.main(self.args + ["--resume"]), 0)
+        self.assertEqual(self.request.call_count, 3)
+        self.assertEqual(list(json.loads((self.out / "plan.json").read_bytes())["models"]), ["critic"])
+        with self.assertRaises(ValueError):
+            judge.main(self.args + ["--exclude", "critic", "--resume"])
 
     def test_codex_effort_and_actual_panel_are_locked_on_resume(self):
         self.catalog.return_value = ("mock", {"critic": None})
@@ -310,6 +325,12 @@ class Judging(unittest.TestCase):
             self.assertNotIn(secret.encode(), path.read_bytes())
         result = json.loads((self.out / "judge-summary.json").read_bytes())
         self.assertIsNone(result["overall"]["arms"]["A"]["points"])
+        receipts = [json.loads(p.read_bytes()) for p in (self.out / "receipts").glob("*.json")]
+        self.assertCountEqual([r["outcome"] for r in receipts], ["missing", "invalid", "invalid"])
+        self.assertTrue(all(r["started_unix_ms"] > 0 and r["elapsed_ms"] >= 0 for r in receipts))
+        with ZipFile(self.out / "judge-results.zip") as archive:
+            self.assertNotIn(b"started_unix_ms", archive.read("judge-summary.json"))
+            self.assertNotIn(b"elapsed_ms", archive.read("judge-summary.json"))
 
     def test_strict_votes_need_two_observations_and_integer_marks(self):
         valid = json.loads(OK[0])
@@ -320,6 +341,96 @@ class Judging(unittest.TestCase):
         for text in texts:
             self.request.return_value = (text, {}, "ok")
             self.assertIn("error", judge._evaluate(plan, "m", self.images))
+
+    def test_parallel_receipts_are_unique_and_resume_never_reissues(self):
+        barrier = Barrier(3, timeout=10)
+
+        def synchronized(*args, **kwargs):
+            barrier.wait()
+            return OK
+
+        self.request.side_effect = synchronized
+        self.assertEqual(judge.main(self.args + ["--jobs", "3"]), 0)
+        self.assertEqual(self.request.call_count, 3)
+        self.assertEqual(len(list((self.out / "issued").iterdir())), 3)
+        self.assertEqual(len(list((self.out / "receipts").iterdir())), 3)
+        self.assertEqual(judge.main(self.args + ["--resume"]), 0)
+        self.assertEqual(self.request.call_count, 3)
+
+    def distinct_pages(self):
+        images = []
+        for index, row in enumerate(self.rows):
+            narrow = png(*VIEWPORTS["tasks"][0], ink=index)
+            (self.batch / row["screenshots"][0]).write_bytes(narrow)
+            images.append(narrow)
+        self.publish()
+        return images
+
+    def test_each_wave_uses_different_pages_and_rotates_judges(self):
+        pages = self.distinct_pages()
+        self.catalog.return_value = ("mock", {model: None for model in ("one", "two", "three")})
+        barrier = Barrier(3, timeout=5)
+
+        def synchronized(*args, **kwargs):
+            barrier.wait()
+            return OK
+
+        self.request.side_effect = synchronized
+        self.assertEqual(judge.main(self.args + ["--jobs", "3"]), 0)
+        calls = [(c.args[1], c.args[4][0]) for c in self.request.call_args_list]
+        self.assertEqual(len(set(calls)), 9)
+        for start in (0, 3, 6):
+            wave = calls[start:start + 3]
+            self.assertCountEqual([image for _, image in wave], pages)
+            self.assertCountEqual([model for model, _ in wave], self.catalog.return_value[1])
+
+    def test_late_success_cannot_reopen_a_paused_judge(self):
+        pages = self.distinct_pages()
+        self.catalog.return_value = ("mock", {"one": None, "two": None})
+        first_wave = Barrier(2, timeout=5)
+        stored = Event()
+        write = judge._write
+
+        def on_receipt(path, payload):
+            write(path, payload)
+            if path.parent.name == "receipts" and payload["outcome"] == "invalid":
+                stored.set()
+
+        def vote(host, model, digest, prompt, images, timeout, **kwargs):
+            if model == "one" and images[0] in (pages[0], pages[2]):
+                first_wave.wait()
+                if images[0] == pages[0]:
+                    return "{}", {}, "ok"
+                self.assertTrue(stored.wait(5))
+            return OK
+
+        self.request.side_effect = vote
+        with patch("judge._write", side_effect=on_receipt):
+            self.assertEqual(judge.main(self.args + ["--jobs", "3", "--pause-invalid", "1"]), 1)
+        self.assertCountEqual([c.args[1] for c in self.request.call_args_list], ["one"] * 2 + ["two"] * 3)
+        summary = json.loads((self.out / "judge-summary.json").read_bytes())
+        self.assertEqual(summary["unissued"], 1)
+        self.assertIn("one", summary["paused"][0])
+        self.assertEqual(judge.main(self.args + ["--resume", "--dry-run"]), 0)
+        self.assertEqual(self.request.call_count, 5)
+        self.assertEqual(judge.main(self.args + ["--resume"]), 1)
+        self.assertEqual(self.request.call_count, 6)
+        self.assertEqual(len({(c.args[1], c.args[4][0]) for c in self.request.call_args_list}), 6)
+
+    def test_parallel_error_stops_new_claims(self):
+        self.add_group("second")
+        barrier = Barrier(2, timeout=10)
+
+        def failed(*args, **kwargs):
+            barrier.wait()
+            raise TimeoutError()
+
+        self.request.side_effect = failed
+        self.assertEqual(judge.main(self.args + ["--jobs", "2", "--pause-errors", "1"]), 1)
+        self.assertEqual(self.request.call_count, 2)
+        self.request.side_effect = None
+        self.assertEqual(judge.main(self.args + ["--resume", "--jobs", "2"]), 1)
+        self.assertEqual(self.request.call_count, 9)
 
     def test_resume_after_interruption_does_not_reissue_even_if_plan_is_reformatted(self):
         self.add_group("second")

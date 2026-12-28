@@ -277,7 +277,7 @@ class Batch(unittest.TestCase):
         snapshot = dict(sources=plan["sources"], materials=plan["materials"],
                         papers={"stock": {r["arm"]: r["sha256"] for r in plan["trials"]}})
         bench.publish(self.out.parent / "d2-reference.json", snapshot)
-        with patch.object(bench, "HERE", self.out.parent), patch.object(bench, "preflight", return_value="fixture"):
+        with patch.dict(bench.REFERENCES, {"D2": self.out.parent / "d2-reference.json"}), patch.object(bench, "preflight", return_value="fixture"):
             self.assertEqual(bench.main(args), 0)
             self.assertEqual({p: p.read_bytes() for p in self.out.rglob("*") if p.is_file()}, old)
             summary = json.loads((target / "summary.json").read_bytes())

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 from statistics import fmean
 
+from new_cases import TITLES
 from trial import ABLATIONS, ARM_GUIDES, ARMS, SCORER, SUITE
 
 
@@ -24,7 +25,7 @@ SHEET_INSTRUCTIONS = (
 
 
 CASES = {"album": "相册选页", "inbox": "旅行收件箱", "tasks": "待办浮窗", "stock": "仓库盘点",
-         "itinerary": "行程编辑"}
+         "itinerary": "行程编辑", **TITLES}
 STATUS = {"rated": "有效", "invalid": "无效", "missing": "缺测"}
 DISPATCH = {"unissued": "未签发", "pending": "已签发无回执", "error": "请求失败", "answered": "收到答卷",
             "unknown": "签发情况未知"}
@@ -33,6 +34,18 @@ VIEWPORTS = {"narrow": "窄屏", "wide": "宽屏"}
 
 def _paths(key):
     return {size: f"shots/{key}-{size}.png" for size in VIEWPORTS}
+
+
+SET_NAMES = {"original": "原五题", "new": "新增十五题"}
+
+
+def task_sets(groups):
+    """Split model/case/repeat triples without changing the denominator of either set."""
+    parts = {}
+    for slot, group in groups.items():
+        label = "new" if slot[1] in TITLES else "original"
+        parts.setdefault(label, {})[slot] = group
+    return parts
 
 
 def _group(rows):
@@ -63,7 +76,7 @@ def _paired(group):
 
 
 def comparisons(suite):
-    return ("C-B", "A-B", "C-A") if suite in ABLATIONS else ("C-B",)
+    return ("C-B", "A-B", "C-A") if suite.removesuffix("-recheck") in ABLATIONS else ("C-B",)
 
 
 def pair_stats(deltas):
@@ -365,25 +378,29 @@ INTRO = """<header><h1>{title}</h1>
 def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE, recheck=False, paused=()) -> None:
     """Write an offline report from the full trial plan, including explicit missing rows."""
     models = _group(rows)
-    suite = SUITE if recheck else paper_suite
+    suite = SUITE if paper_suite == "D2" else paper_suite
     stats = {model: _summarize(groups, suite) for model, groups in models.items()}
     tables = "".join(f"<section>{_table(model, stats[model], i)}</section>" for i, model in enumerate(models))
     samples = "".join(_details(model, groups, i) for i, (model, groups) in enumerate(models.items()))
     combined = {(model, case, repeat): group for model, groups in models.items()
                 for (case, repeat), group in groups.items()}
     overall = _summarize(combined, suite)
+    sets = {label: _summarize(group, suite) for label, group in task_sets(combined).items()}
+    split = ""
+    if len(sets) > 1:
+        split = "".join(f"<section>{_table(title, sets[key])}</section>" for key, title in SET_NAMES.items())
     by_case = {case: _summarize({k: g for k, g in combined.items() if k[1] == case}, suite)
                for case in sorted({k[1] for k in combined})}
     case_tables = "".join(f"<section>{_table(CASES[k], v)}</section>" for k, v in by_case.items())
     title = (f"{escape(paper_suite)} 原答 · 离线复查交互" if recheck else f"{suite} 设计盲测 · 自动评分")
     page = (HEAD + INTRO.format(title=title, arms=ARM_GUIDES[suite], scorer=SCORER) + pause_notice(paused)
             + '<main><div class="tables"><section>' + _table("全部配对", overall)
-            + '</section></div><details><summary>按题汇总</summary>'
+            + '</section>' + split + '</div><details><summary>按题汇总</summary>'
             + f'<div class="tables">{case_tables}</div></details><h2>按模型查看</h2>'
             + f'<div class="tables">{tables}</div>{samples}</main></body></html>\n')
     summary = json.dumps({"suite": suite, "paper_suite": paper_suite, "recheck": recheck,
                           "scorer": SCORER, "paused": list(paused),
-                          "overall": overall, "cases": by_case, "models": stats},
+                          "overall": overall, "sets": sets, "cases": by_case, "models": stats},
                          ensure_ascii=False, indent=2, allow_nan=False)
     out.mkdir(exist_ok=True, parents=True)
     _write_csv(out / "scores.csv", models)

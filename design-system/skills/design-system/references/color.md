@@ -1,5 +1,13 @@
 # Color and state
 
+## First pass
+
+Use semantic surface and foreground pairs. Communicate selected, disabled
+and warning states with readable text or shape as well as color. Check
+contrast in the actual component, including focus.
+
+## Details
+
 Use semantic foreground and surface pairs from the active theme. Resolve
 normal, selected, pressed, focus, error and disabled roles separately. Pair
 status color with a word, icon or shape that still conveys meaning in

@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZipInfo
 
 from compare_report import CASES, HEAD, RUBRIC, blind_page, screenshots
 from model_hosts import validate_model
-from trial import ARM_GUIDES, ARMS, PAPER_SUITES, SCORER, SUITE
+from trial import ARM_GUIDES, ARMS, FROZEN_SUITES, PAPER_SUITES, SCORER, SUITE
 
 DIMENSIONS = ("层次", "排版", "留白", "配色", "一致性")
 FIELDS = ("id", "case", "图版", *DIMENSIONS, "依据")
@@ -89,7 +89,7 @@ def _check_frozen(plan):
         count = len(config["tasks"]) * len(config["models"]) * len(ARMS)
         if type(config["repeats"]) is not int or count * config["repeats"] != len(plan["trials"]):
             raise ValueError("旧批次计划卷数不符")
-        frozen = build_plan(config, plan["seed"], suite=plan["suite"], recheck=True)
+        frozen = build_plan(config, plan["seed"], suite=plan["suite"], recheck=True, previous=plan)
     except (AttributeError, KeyError, TypeError, ValueError) as error:
         raise ValueError("旧批次计划不完整或配置无效") from error
     if frozen != plan:
@@ -99,7 +99,7 @@ def _check_frozen(plan):
 def _source_plan(batch, rows):
     plan = _read_object(batch, "plan.json")
     suite = plan.get("suite")
-    if suite not in ("D2", *PAPER_SUITES, "D2-recheck", "D3-recheck"):
+    if suite not in ("D2", *PAPER_SUITES, *(v + "-recheck" for v in FROZEN_SUITES)):
         raise ValueError("原始批次计划版本无效")
     config = plan.get("config")
     if not isinstance(config, dict) or _digest(config) != plan.get("config_sha256"):
@@ -108,7 +108,8 @@ def _source_plan(batch, rows):
     expected = {row["id"]: row for row in rows}
     if not isinstance(trials, list) or len(trials) != len(rows):
         raise ValueError("原始批次计划卷数与评分表不符")
-    if "scorer" not in plan and suite in ("D2", "D3"):
+    if (("scorer" not in plan and suite in ("D2", "D3"))
+            or (plan.get("scorer") == "D4.1" and suite in FROZEN_SUITES)):
         _check_frozen(plan)
     elif plan.get("scorer") != SCORER or suite == "D2":
         raise ValueError("原始批次计划评分器版本不符，请使用原版本")
@@ -130,7 +131,7 @@ def _manifest(out, plan, records):
     recheck = suite.endswith("-recheck")
     summary = _read_object(out, "summary.json")
     if (summary.get("paper_suite", summary.get("suite")) != suite.removesuffix("-recheck")
-            or summary.get("suite") != (SUITE if recheck else suite)
+            or summary.get("suite") != (SUITE if suite in ("D2-recheck", "D3-recheck") else suite.removesuffix("-recheck"))
             or summary.get("recheck", False) is not recheck
             or summary.get("scorer") != plan.get("scorer")):
         raise ValueError("原始批次计划与汇总的版本不符")

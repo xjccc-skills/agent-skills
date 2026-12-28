@@ -80,6 +80,17 @@ class CodexHost(unittest.TestCase):
             answer = hosts._codex("\n".join(map(json.dumps, events)))
             self.assertEqual(answer, ("<html>答卷</html>", {"input_tokens": 40, "output_tokens": 15}, "ok"))
 
+    def test_codex_0178_known_notice_with_warning_severity(self):
+        def parse(**fields):
+            notice = dict(self.notice, item=dict(self.notice["item"], **fields))
+            return hosts._codex("\n".join(map(json.dumps, [self.events[0], notice, *self.events[1:]])))
+
+        self.assertEqual(parse(severity="warning"), ("<html>答卷</html>", self.events[-1]["usage"], "ok"))
+        for fields in (dict(severity="error"), dict(severity=None), dict(severity="warning", status=429),
+                       dict(severity="warning", message="Reconnecting... 1/5")):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                parse(**fields)
+
     def test_startup_notice_does_not_excuse_other_events_or_incomplete_turns(self):
         start = [self.events[0], self.notice]
         rest = self.events[1:]

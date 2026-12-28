@@ -1,5 +1,11 @@
 # Material Design 3
 
+## First pass
+
+Decide which panes are visible on first open independently of the selected
+item. Preserve the active ID, return target and scroll position when panes
+collapse or expand. Keep a single source of truth across layouts.
+
 ## Screen decisions
 
 Separate selection by stable ID from pane visibility. Back can close a

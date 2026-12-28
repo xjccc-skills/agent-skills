@@ -66,8 +66,8 @@ class JudgeReport(unittest.TestCase):
         }
         summary, page = build(groups, results, source="D4-lite", paused=["<已暂停>"])
         self.assertEqual(summary["paused"], ["<已暂停>"])
-        self.assertEqual(summary["scorer"], "D4.1")
-        self.assertIn("评分器 D4.1", page)
+        self.assertEqual(summary["scorer"], "D5.1")
+        self.assertIn("评分器 D5.1", page)
         self.assertIn("&lt;已暂停&gt;", page)
         self.assertIn("D4-lite 视觉盲评", page)
         self.assertIn("未签发", page)

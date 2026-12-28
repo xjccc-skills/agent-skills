@@ -62,7 +62,10 @@ class DispatchGuard:
         # A healthy worker must not mask repeated failures on a concurrent worker.
         with self._lock:
             failed = outcome == "missing"
-            self._invalid[model] = self._invalid.get(model, 0) + 1 if outcome == "invalid" else 0
+            # Once the limit is reached, a late success already in flight cannot reopen this model.
+            streak = self._invalid.get(model, 0)
+            if self.invalid and streak < self.invalid:
+                self._invalid[model] = streak + 1 if outcome == "invalid" else 0
             self._by_model[model] = self._by_model.get(model, 0) + 1 if failed else 0
             if self.errors and self._consecutive < self.errors:
                 self._consecutive = max(self._consecutive + 1, self._by_model[model]) if failed else 0

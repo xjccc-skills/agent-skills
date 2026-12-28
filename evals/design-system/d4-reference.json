@@ -1,0 +1,195 @@
+{
+  "commit": "a60dd8a278ac332b0e60696f4f71c1113bf7ae39",
+  "scorer": "D4.1",
+  "cli_0178_sha256": "bd1505ac6a0c51ceccfea2577aa63691a37767618b0656d7cb6ede1b997a485b",
+  "suites": {
+    "D3": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5033765ad7ec2f25b6fa36951a5ecb1ab7479b793851ea8bd86ab7975c22a05f",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+        },
+        "inbox": {
+          "A": "2dc81951014adc0bad33c2b30101a6abee6307d83cdbe1deae7cdc85db6ce05a",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+        },
+        "tasks": {
+          "A": "db59b4317554e42ec65c6627d6f990f1a1317d15022934f94c800473958a84a6",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+        },
+        "stock": {
+          "A": "c54b1290ad56a8ecd4883e36abf99cbe45149363dcfd3684abc199918497a410",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+        },
+        "itinerary": {
+          "A": "54f9714b15b7d2783da0b7ed18eafbd8ac9a43d27d1418be14d4dc986eea1b9e",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+        }
+      }
+    },
+    "D4": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683,
+          "entry_bytes": 395,
+          "guide_bytes": 288
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718,
+          "entry_bytes": 395,
+          "guide_bytes": 323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723,
+          "entry_bytes": 395,
+          "guide_bytes": 328
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735,
+          "entry_bytes": 395,
+          "guide_bytes": 340
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704,
+          "entry_bytes": 395,
+          "guide_bytes": 309
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5233ed6f2a111d698cdbd6cd7cd758c78fcdb4252af41c0fbfb65c0e8fccbe27",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+        },
+        "inbox": {
+          "A": "1e6fbb1e864b10543c77dae4be52cfb70b731adf4c4cb81119f283e5d0338cec",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+        },
+        "tasks": {
+          "A": "24f60703073ea7fd2f6e4fa002cfdf85e9814d7c7c4a59d95ce2f9a0e960b262",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+        },
+        "stock": {
+          "A": "b48a78b76e6945258c9c310d4ef563352e0889ea28eb5ae13df98c7c94756fc1",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+        },
+        "itinerary": {
+          "A": "4a0060188f18e75081098a2104bf10d36e5a96d9ea64589fc9b1abcc86c84bf5",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+        }
+      }
+    },
+    "D4-lite": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683,
+          "entry_bytes": 395,
+          "guide_bytes": 288,
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718,
+          "entry_bytes": 395,
+          "guide_bytes": 323,
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723,
+          "entry_bytes": 395,
+          "guide_bytes": 328,
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735,
+          "entry_bytes": 395,
+          "guide_bytes": 340,
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704,
+          "entry_bytes": 395,
+          "guide_bytes": 309,
+          "saved_bytes_per_paper": 3251
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "19421ed58a7ed67cb8834330603d7dd5f41e62a64b12e736a37d28b18b2073e4",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "05697b3865ea123164ef0348d456dea859f62135b2aef2b6ca8ca855221ad77c"
+        },
+        "inbox": {
+          "A": "0d126edf9213d0b04662e43cd8c33db50e7f585e0a80636a3935924162ce2c1e",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "f67ae29d9747647f87ee27210d3f9f80c0d5331ac58f3f224177688dbfa3da4b"
+        },
+        "tasks": {
+          "A": "511b8357f2d912a8c686a619302bc02d6194dda52a15f82cb6ffa88e7cecfe53",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "f1d5ab7fb66e791f137eedb48312eb383be1f18e3edc8b5fe73f29d49518fd7d"
+        },
+        "stock": {
+          "A": "f049602f3e71140f549a5e45611ecc247957b35b2e741ad5656dc2c8836ee0b6",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "d1ea858193cf8005d35c6e1ad6fd0142bc33649eba234d7034f20ebb9faecb8f"
+        },
+        "itinerary": {
+          "A": "6e54931f8f07995e95e89734c25890ac30e073778e56f1d7901fdb9b6681a8c4",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "d7eeb0526644d3955fc5a353af6663b29be1c1d060b954882e7066c2f2d04507"
+        }
+      }
+    }
+  },
+  "sources": {
+    "trial.py": "fca07be2ae32396e406274e67c73f2478eaaa24e7b595a9bab6893ab3a934499",
+    "bench.py": "504e888ba88c6f1de67af6a5628449f2a923b2ad10e3663d6e4cb624f222dad0",
+    "model_hosts.py": "4b75cf4ed29cc4f983c021baa9d0de7cd4156222cd8c15f139b35a6614f7d49f",
+    "page_checks.py": "78901fab38a03fe6a04a8d1ba8983a1c4b97cce09d6cc304c3e27dddc129842a",
+    "render_page.py": "91096a23155b8cee276fc167240feaa95bbdf4bd063cf59b5550752630082f91",
+    "compare_report.py": "7b886aab5aedb0e18b1700ea2bb37aedf775dca00b5f6eecdfe38891c7ae5760",
+    "visual_review.py": "e666eeac88a943e8bb2348f697bf044df0eedb40ec8fd6e6f0eef5fc27f98452",
+    "dispatch_guard.py": "d498dbdb83e75a835fcadc144b0277ebe364454fa1ba471522ff6614df1ee884"
+  }
+}

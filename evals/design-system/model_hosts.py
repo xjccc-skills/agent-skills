@@ -211,13 +211,14 @@ def _codex(raw):
         raise ValueError("expected one Codex thread")
     answer = None
     pending, completed = {}, set()
-    # The CLI reports this specific startup notice as an error item. No other
-    # error or extra field is safe to ignore, even when a later answer exists.
+    # Codex 0.178 adds severity=warning to this specific startup notice.
+    # Both known shapes must match exactly, including the absence of extra fields.
     start = 1
     notice_id = events[1].get("item", {}).get("id")
     if (isinstance(notice_id, str) and notice_id.strip()
-            and any(events[1] == dict(type="item.completed", item=dict(id=notice_id, type="error", message=notice))
-                    for notice in _CODE_MODE_NOTICES)):
+            and any(events[1] == dict(type="item.completed",
+                                      item=dict(id=notice_id, type="error", message=notice, **fields))
+                    for notice in _CODE_MODE_NOTICES for fields in ({}, {"severity": "warning"}))):
         completed.add(notice_id)
         start += 1
     if events[start].get("type") != "turn.started":
