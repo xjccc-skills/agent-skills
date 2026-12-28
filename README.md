@@ -19,6 +19,11 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R25 单会话读页验证与开发盲测](evals/development-upgrade/r25/README.md)
+covers 30 regression tasks, [24 new tasks](evals/development-upgrade/r25/cases/),
+a separate tool preflight and a leave-one-skill-out study.
+See the [R24 results and patch verification](evals/development-upgrade/r25/R24-RESULTS.md).
+
 [R24 单会话按需加载与三组盲测](evals/development-upgrade/r24/README.md)
 compares fixed and in-session loading across six regression tasks and
 [24 new tasks](evals/development-upgrade/r24/cases/) with `--suite all --both`.
