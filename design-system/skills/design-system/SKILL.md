@@ -28,8 +28,14 @@ the interaction contract.
 ## Choose only what is unresolved
 
 Stop after the first pass when the project already settles the decision.
-Otherwise read only the first pass of the closest guide below. Open details
-or a second guide only for a remaining question. The task takes precedence.
+For an open question, read the first pass of one relevant guide below.
+Choose by the interaction at risk. For example, start with Carbon when
+filters change the figures, even on a phone. A settled static layout can
+skip the guides. Expand details only if the question remains open.
+
+For a change to state or recovery, use the state check below. For a new
+view, redesign or layout change, use the first-view check. Reuse earlier
+observations in the same session. The task takes precedence.
 
 - [Apple HIG](references/apple-hig.md) for image browsing and persistent controls.
 - [Material 3](references/material-3.md) for switching between lists and details.
@@ -41,6 +47,17 @@ or a second guide only for a remaining question. The task takes precedence.
 Consult [design tokens](references/design-tokens.md) for shared roles,
 [typography](references/typography.md) for text scale, [color](references/color.md)
 for state contrast or [accessibility](references/accessibility.md) for input and access.
+
+## Check a state change
+
+Trace one action through success, failure and recovery. Verify the active
+record, draft, totals, focus and available actions agree after a change.
+
+## Check the first view
+
+At both widths, compare the main action and reading order. Check that
+labels, counts and empty states agree. Look for clipped units and content
+under fixed controls.
 
 ## Deliver and check
 

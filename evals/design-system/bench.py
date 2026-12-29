@@ -14,22 +14,25 @@ import time
 from compare_report import write_report
 import dispatch_guard
 import model_hosts
+import field_cases
 import new_cases
 import visual_review
 from page_checks import instructions
 from render_page import document, format_issue, render
-from trial import (ABLATIONS, ALL_CASES, ARMS, CASES, D5, D5_FULL, D6, D6_FULL, FROZEN_SUITES, HERE, LIGHT, LITE,
-                   PAPER_SUITES, ROOT, SCORER, SETS, SUITE, paper, role_savings, select_cases)
+from trial import (ABLATIONS, ALL_CASES, ARMS, CASES, CATALOG, D5, D5_FULL, D6, D6_FULL, D7,
+                   D7_SUITES, FROZEN_SUITES, HERE, LIGHT, LITE, PAPER_SUITES, RISKS, ROOT, SCORER,
+                   SETS, SUITE, components, paper, role_savings, routed_guide, select_cases)
 
 HOSTS = ("codex", "ollama", "command")
 CHANNELS = ("chrome", "chromium")
 ORDERS = ("ABC", "BCA", "CAB", "ACB", "CBA", "BAC")
 DEMO = "demo-fixtures"
-ARCHIVES = {"D4.1": "d4-reference.json", "D5.1": "d5-reference.json"}
+ARCHIVES = {"D4.1": "d4-reference.json", "D5.1": "d5-reference.json", "D6.1": "d6-reference.json"}
 REFERENCES = {"D2": "d2-reference.json", "D3": "d3-reference.json"}
 FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py",
          "compare_report.py", "visual_review.py", "dispatch_guard.py",
-         "new_cases.py", "new_checks.py", "new_fixtures.py", "recheck_delta.py", "dom_checks.py")
+         "new_cases.py", "new_checks.py", "new_fixtures.py", "recheck_delta.py", "dom_checks.py",
+         "field_cases.py", "field_checks.py", "field_fixtures.py", "visual_d7.py")
 
 
 def digest(data):
@@ -45,6 +48,9 @@ def publish(path, data):
 
 
 def fixture(case):
+    if case in field_cases.GUIDES:
+        from field_fixtures import fixture as example
+        return example(case)
     if case in new_cases.GUIDES:
         from new_fixtures import fixture as example
         return example(case)
@@ -91,7 +97,7 @@ def validate(config):
         if (not isinstance(names, list) or not names or not all(isinstance(n, str) for n in names)
                 or len(names) != len(set(names))):
             raise ValueError(f"{key} 不能为空或重复")
-    if not set(config["tasks"]).issubset(ALL_CASES):
+    if not set(config["tasks"]).issubset(CATALOG):
         raise ValueError("题目未知")
     for name in config["models"]:
         model_hosts.validate_model(name)
@@ -137,10 +143,15 @@ def build_plan(config, seed, *, suite=SUITE, recheck=False, previous=None):
         for case in config["tasks"]:
             payloads = {arm: prompt(case, arm, suite) for arm in ARMS}
             papers[case] = {arm: digest(data) for arm, data in payloads.items()}
-            materials[case] = dict(guide=ALL_CASES[case], extra_bytes=len(payloads["C"]) - len(payloads["B"]))
-            if suite in ABLATIONS:
-                materials[case]["entry_bytes"] = len(payloads["A"]) - len(payloads["B"])
-                materials[case]["guide_bytes"] = len(payloads["C"]) - len(payloads["A"])
+            info = dict(guide=CATALOG[case], extra_bytes=len(payloads["C"]) - len(payloads["B"]))
+            if suite in D7_SUITES:
+                info.update(guide=routed_guide(case) if "guide" in components(case, "C", suite) else None,
+                            risk=RISKS.get(case), parts={a: list(components(case, a, suite)) for a in ARMS},
+                            prompt_bytes={a: len(payloads[a]) for a in ARMS})
+            elif suite in ABLATIONS:
+                info["entry_bytes"] = len(payloads["A"]) - len(payloads["B"])
+                info["guide_bytes"] = len(payloads["C"]) - len(payloads["A"])
+            materials[case] = info
             if suite in LIGHT:
                 materials[case]["saved_bytes_per_paper"] = role_savings(case)
     trials = []
@@ -198,7 +209,7 @@ def read_plan(out, *, recheck=False):
     plan = visual_review._read_object(out, "plan.json")
     suite = plan.get("suite") if isinstance(plan, dict) else None
     if not isinstance(suite, str) or suite not in (FROZEN_SUITES if recheck else PAPER_SUITES):
-        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2 至 D5 系列原卷")
+        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2 至 D6 系列原卷")
     if recheck:
         check_frozen(plan)
     elif plan != build_plan(plan["config"], plan["seed"], suite=suite):
@@ -307,6 +318,7 @@ def read_record(out, row):
 def grade(out, row, config, source):
     key = row["id"]
     result = dict(row, status="missing", dispatch="answered", seconds=None, tokens=None,
+                  input_tokens=None, output_tokens=None,
                   points=None, checks={}, screenshots=[])
     if not (source / "issued" / key).exists():
         return dict(result, dispatch="unissued", reason="未签发")
@@ -315,6 +327,7 @@ def grade(out, row, config, source):
         return dict(result, dispatch="pending", reason="已签发但未收齐回执和原答")
     record, data = completed
     counts = [record["usage"].get(k) for k in ("input_tokens", "output_tokens")]
+    result["input_tokens"], result["output_tokens"] = counts
     if None not in counts:
         result["tokens"] = sum(counts)
     result["seconds"] = record["seconds"]
@@ -375,7 +388,7 @@ def score(out, plan, *, source=None, graded=None, paused=(), jobs=1, previous=No
     return 0 if rated == len(results) else 1
 
 
-def recheck_batch(source, out, *, jobs=1, dry_run=False, expect_answers=None):
+def recheck_batch(source, out, *, jobs=1, dry_run=False, expect_answers=None, expect_coverage=None):
     if source.is_relative_to(ROOT) or out.is_relative_to(source) or out.exists():
         raise ValueError("保留原目录，请选择仓库和原批次以外的新目录")
     plan = read_plan(source, recheck=True)
@@ -392,6 +405,9 @@ def recheck_batch(source, out, *, jobs=1, dry_run=False, expect_answers=None):
         raise ValueError("缺少原答与回执，无法从静态结果包复查交互")
     if expect_answers is not None and (expect_answers != available or available != len(plan["trials"])):
         raise ValueError(f"预期完整原答 {expect_answers} 份，可重绘 {available}/{len(plan['trials'])}，请检查原批次")
+    coverage = f"{available}/{len(plan['trials'])}"
+    if expect_coverage is not None and expect_coverage != coverage:
+        raise ValueError(f"预期可重绘 {expect_coverage}，实际 {coverage}，请核对原始批次")
     previous = None
     if plan.get("scorer") in ARCHIVES:
         from recheck_delta import original_scores
@@ -421,8 +437,14 @@ def preview(config, args, total, suite):
     print(f"{', '.join(config['tasks'])} · {config['repeats']} 轮 · 本次计划 {total} 次生成请求")
     if suite in LIGHT:
         saved = [role_savings(case) for case in config["tasks"]]
-        full = {D6: D6_FULL, D5: D5_FULL, LITE: "D4"}[suite]
+        full = {D6: D6_FULL, D5: D5_FULL, LITE: "D4"}.get(suite, "同题双角色全文")
         print(f"轻量双角色每卷比 {full} 少 {min(saved)}–{max(saved)} 个 UTF-8 字节，实际 Token 看回执")
+    if suite in D7_SUITES:
+        print(f"生成计划共 {len(config['tasks'])} 题，每卷最多一个专项段落。")
+        if config["repeats"] % 3:
+            print("各组出场位置未完全平衡。建议 --repeats 3，先确认请求预算。")
+        else:
+            print("每三轮平衡三组位置。")
     if not args.dry_run and args.max_requests is not None and total > args.max_requests:
         raise ValueError("本次生成请求数超出上限，未派发任何试卷")
 
@@ -435,10 +457,12 @@ def main(argv=None):
     run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
     resume = modes.add_parser("resume", allow_abbrev=False, help="send unissued trials only, may consume quota")
     recheck = modes.add_parser("recheck", allow_abbrev=False,
-                               help="check frozen D2 through D5 answers offline in a new directory")
+                               help="check frozen D2 through D6 answers offline in a new directory")
     recheck.add_argument("--jobs", type=int, default=1, help="parallel offline renderers (default 1)")
     recheck.add_argument("--dry-run", action="store_true", help="verify saved inputs without browser or inference")
-    recheck.add_argument("--expect-answers", type=int, help="require a complete batch of exactly this size")
+    count = recheck.add_mutually_exclusive_group()
+    count.add_argument("--expect-answers", type=int, help="require a complete batch of exactly this size")
+    count.add_argument("--expect-coverage", help="require the exact replayable/planned count, e.g. 474/480")
     recheck.add_argument("source", type=Path)
     recheck.add_argument("--out", type=Path, required=True)
     demo = modes.add_parser("demo", help="use synthetic answers, no inference")
@@ -456,12 +480,12 @@ def main(argv=None):
         mode.add_argument("--max-requests", type=int, help="cap new requests for this invocation")
     for mode in (run, demo):
         mode.add_argument("--suite", choices=PAPER_SUITES, default=SUITE,
-                          help="D6 and D5 use role excerpts, -full uses both full roles. Default D3 keeps five tasks.")
+                          help="D7, D6 and D5 use role excerpts, -full uses both full roles. Default D3 keeps five tasks.")
         mode.add_argument("--browser", choices=CHANNELS, default="chrome")
         selection = mode.add_mutually_exclusive_group()
-        selection.add_argument("--tasks", nargs="+", choices=ALL_CASES)
+        selection.add_argument("--tasks", nargs="+", choices=CATALOG)
         selection.add_argument("--set", dest="selection", choices=SETS,
-                               help="D5/D6 original five, new fifteen or all twenty (default)")
+                               help="D7 defaults to development (24), excluding two holdouts. D5/D6 default to 20.")
     demo.set_defaults(host="demo", jobs=1, repeats=1, timeout=600, effort=None, pause_errors=0, pause_invalid=0)
     selection = run.add_mutually_exclusive_group(required=True)
     selection.add_argument("--models", nargs="+")
@@ -475,7 +499,8 @@ def main(argv=None):
     if args.mode == "list":
         version, catalog = model_hosts.catalog(args.host)
         print(version, f"· {len(catalog)} 款，原五题每轮 {len(catalog) * len(CASES) * len(ARMS)} 次，"
-              f"D6 全题每轮 {len(catalog) * len(ALL_CASES) * len(ARMS)} 次生成请求")
+              f"D6 全题每轮 {len(catalog) * len(ALL_CASES) * len(ARMS)} 次生成请求，"
+              f"D7 默认每轮 {len(catalog) * len(select_cases(D7)) * len(ARMS)} 次")
         print(*sorted(catalog), sep="\n")
         return 0
     out = args.out.expanduser().resolve()
@@ -483,7 +508,7 @@ def main(argv=None):
         raise ValueError("使用仓库外的目录，并发数至少为 1")
     if args.mode == "recheck":
         return recheck_batch(args.source.expanduser().resolve(), out, jobs=args.jobs,
-                             dry_run=args.dry_run, expect_answers=args.expect_answers)
+                             dry_run=args.dry_run, expect_answers=args.expect_answers, expect_coverage=args.expect_coverage)
     if args.mode == "pack":
         visual_review.pack(out)
         print(out / "blind.zip", out / "results.zip", sep="\n")
@@ -516,9 +541,10 @@ def main(argv=None):
     else:
         if out.exists():
             raise ValueError("目录已存在，请使用新目录")
-        available = select_cases(args.suite, args.selection)
+        selection = "all" if args.tasks and args.suite in D7_SUITES else args.selection
+        available = select_cases(args.suite, selection)
         if args.tasks and not set(args.tasks).issubset(available):
-            raise ValueError("新题需要指定 --suite D5 或 D6 系列")
+            raise ValueError("新题需要指定 --suite D5 或 D6 系列，产品题仅适用于 D7 系列")
         args.tasks = args.tasks or available
         if args.mode == "demo":
             models, env = [DEMO], {}

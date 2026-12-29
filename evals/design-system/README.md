@@ -1,6 +1,8 @@
 # Design System 三组盲测
 
-**本地全型号测试从 [D6 快速开始](D6.md) 进入。** 先看 [D5 实测与视觉抽样](D5-results.md)，再用 `bench.py recheck` 预检并复算原答。已有模型评审回执时可用 `judge.py review` 离线重建原图复核清单。`--suite D6` 按任务选读双角色材料，`--suite D6-full` 保留角色全文。两版均支持 `--set original`、`--set new` 和 `--set all`，分别选择原五题、新十五题或全部二十题。生成和模型视觉评审均支持 `--all --exclude 型号`。
+**本地全型号测试从 [D7 快速开始](D7.md) 进入。** 先读 [D6 实测](D6-results.md)。D7 默认选取 20 道回归题和 4 道产品题，另外 2 道保留题单独运行。D7、D7-check、D7-review 分别检查短入口与按需专项、状态自检优先、视觉自检优先。生成、人工评分和模型评审独立报告，量表对照复用同一批截图。
+
+**复现旧实验请查看 [D6 指南](D6.md)。** 先看 [D5 实测与视觉抽样](D5-results.md)，再用 `bench.py recheck` 预检并复算原答。已有模型评审回执时可用 `judge.py review` 离线重建原图复核清单。`--suite D6` 按任务选读双角色材料，`--suite D6-full` 保留角色全文。两版均支持 `--set original`、`--set new` 和 `--set all`，分别选择原五题、新十五题或全部二十题。生成和模型视觉评审均支持 `--all --exclude 型号`。
 
 以下示例保留默认 D3 五题的分组和预算。D4、D5、D6 的 A、B 含义与 D3 不同，详见 [D4 分组](D4.md)、[D5 分组](D5.md#三组和题面)和 [D6 改动](D6.md#d6-的五项改动)。每批另建目录，已发批次回原提交续跑。更早的原答见[离线复查](#复查-d2-与-d3-原答)。
 
@@ -69,7 +71,7 @@ python3 -B evals/design-system/bench.py run --host command --program /path/to/ad
 
 ## 模型自动视觉盲评
 
-[judge.py](judge.py) 要求同一批次的 `plan.json`、`summary.json`、`scores.csv`、`visual-evidence.json` 和 `shots/`。支持 D6、D6-full、D5、D5-full、D4、D4-lite、D3、冻结的 D2/D3 及离线复查目录。默认串行，可用 `--jobs 3` 并行评审不同页面，同页评委分轮派发。单独评审不生成页面或启动浏览器。自动交互分、模型视觉分和人工视觉分分别报告。
+[judge.py](judge.py) 要求同一批次的 `plan.json`、`summary.json`、`scores.csv`、`visual-evidence.json` 和 `shots/`。支持 D7 系列、D6、D6-full、D5、D5-full、D4、D4-lite、D3、冻结的 D2/D3 及离线复查目录。默认串行，可用 `--jobs 3` 并行评审不同页面，同页评委分轮派发。单独评审不生成页面或启动浏览器。自动交互分、模型视觉分和人工视觉分分别报告。
 
 打包、揭盲和模型盲评核对配置摘要、作者、编号、题目、轮次、分组、逐项计分和截图。新图版绑定计划、汇总和逐卷明细，不能跨套卷或跨复算结果套用旧评分。旧 D2/D3 图版仅绑定分组和截图，须能从冻结摘要重建原计划。已有旧人工评分请回原提交揭盲，或用本版 `pack` 导出新表重新盲评。评委收图前另查尺寸、PNG 图块和图版摘要，未解码像素。
 

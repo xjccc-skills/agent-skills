@@ -63,9 +63,11 @@ The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
 
-Use the [D6 quick start](evals/design-system/D6.md) to compare three sets of
-guidance on the original five web tasks, fifteen new tasks or all twenty.
-D6 selects role excerpts by task. D6-full uses the full role guides.
+Use the [D7 quick start](evals/design-system/D7.md) for independent comparisons
+of the short entry, conditional guidance and two self-checks. The default D7
+set contains twenty regression tasks and four product briefs. Two further
+briefs are held out for a separate run. See the [D6 findings](evals/design-system/D6-results.md)
+for the baseline and the [D6 quick start](evals/design-system/D6.md) for its earlier configuration.
 Existing commands without a suite still run the five D3 tasks.
 See the [D5 findings](evals/design-system/D5-results.md) before rescoring
 saved answers offline. Rebuild a visual report from saved ratings with

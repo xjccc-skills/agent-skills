@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
+import field_cases
 import new_cases
 import page_checks as checks
 
@@ -15,7 +16,7 @@ class PageChecks(unittest.TestCase):
     def test_contract_matches_cases_and_fixtures(self):
         root = Path(__file__).parent
         original = {p.stem for p in (root / "cases").glob("*.md")}
-        self.assertEqual(set(checks.VIEWPORTS), original | set(new_cases.TITLES))
+        self.assertEqual(set(checks.VIEWPORTS), original | set(new_cases.TITLES) | set(field_cases.TITLES))
         self.assertEqual(checks.VIEWPORTS.keys(), checks._INITIAL.keys())
         self.assertEqual(checks.VIEWPORTS.keys(), checks._MARKERS.keys())
         for case, sizes in checks.VIEWPORTS.items():
@@ -24,7 +25,7 @@ class PageChecks(unittest.TestCase):
                     task = (root / "cases" / f"{case}.md").read_text(encoding="utf-8")
                     self.assertTrue((root / "fixtures" / f"{case}.html").is_file())
                 else:
-                    task = new_cases.task(case)
+                    task = (field_cases if case in field_cases.TITLES else new_cases).task(case)
                 self.assertLess(sizes[0][0], sizes[1][0])
                 for width, height in sizes:
                     self.assertIn(f"{width}×{height}", task)

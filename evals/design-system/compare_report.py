@@ -9,8 +9,10 @@ from pathlib import Path
 import re
 from statistics import fmean
 
+import field_cases
 from new_cases import TITLES
-from trial import ABLATIONS, ARM_GUIDES, ARMS, SCORER, SUITE
+import visual_d7
+from trial import ABLATIONS, ARM_GUIDES, ARMS, CHECK, D7, D7_SUITES, SCORER, SUITE, case_set, routed_guide
 
 
 RUBRIC = (
@@ -25,7 +27,7 @@ SHEET_INSTRUCTIONS = (
 
 
 CASES = {"album": "相册选页", "inbox": "旅行收件箱", "tasks": "待办浮窗", "stock": "仓库盘点",
-         "itinerary": "行程编辑", **TITLES}
+         "itinerary": "行程编辑", **TITLES, **field_cases.TITLES}
 STATUS = {"rated": "有效", "invalid": "无效", "missing": "缺测"}
 DISPATCH = {"unissued": "未签发", "pending": "已签发无回执", "error": "请求失败", "answered": "收到答卷",
             "unknown": "签发情况未知"}
@@ -36,14 +38,14 @@ def _paths(key):
     return {size: f"shots/{key}-{size}.png" for size in VIEWPORTS}
 
 
-SET_NAMES = {"original": "原五题", "new": "新增十五题"}
+SET_NAMES = {"original": "原五题", "new": "新增十五题", "field": "产品开发题", "holdout": "独立保留题"}
 
 
 def task_sets(groups):
     """Split model/case/repeat triples without changing the denominator of either set."""
     parts = {}
     for slot, group in groups.items():
-        label = "new" if slot[1] in TITLES else "original"
+        label = case_set(slot[1])
         parts.setdefault(label, {})[slot] = group
     return parts
 
@@ -88,6 +90,54 @@ def pair_stats(deltas):
                 losses=sum(d < 0 for d in deltas) if count else None)
 
 
+def _effect(samples, pair):
+    """Compare complete triples. A zero score is an observation, a missing page isn't."""
+    left, right = pair.split("-")
+    values = [(key[1], row[left] - row[right]) for key, row in samples.items()
+              if all(row[a] is not None for a in ARMS)]
+    diffs = [value for _, value in values]
+    tasks = sorted({case for case, _ in values})
+    omissions = []
+    if len(tasks) > 1:
+        for case in tasks:
+            omissions.append(fmean(value for task, value in values if task != case))
+    bounds = [min(omissions), max(omissions)] if omissions else None
+    return dict(planned=len(samples), tasks=len(tasks), leave_one_task_out=bounds, **pair_stats(diffs))
+
+
+def contribution_report(suite, grouped_scores):
+    """Keep independent comparisons within one experiment and set. Never pool holdouts."""
+    if suite not in D7_SUITES:
+        return {}, ""
+    routed = {key: scores for key, scores in grouped_scores.items() if routed_guide(key[1])}
+    controls = {key: scores for key, scores in grouped_scores.items() if key not in routed}
+    if suite == D7:
+        comparisons = [("通用入口", "A-B", grouped_scores), ("触发专项", "C-A", routed),
+                       ("同提示对照", "C-A", controls)]
+    elif suite == CHECK:
+        comparisons = [("状态自检", "A-B", grouped_scores), ("已有状态自检，再核对首屏", "C-A", grouped_scores)]
+    else:
+        comparisons = [("按需选读后核对首屏", "A-B", grouped_scores),
+                       ("已有首屏自检，再核对状态", "C-A", grouped_scores)]
+    result = {}
+    parts = ['<section><h2>单项贡献</h2><p>每个差值只比较本实验中三卷均可评的同题、同作者、同轮样本。'
+             '逐题排除范围显示每次去掉一道题后均差的最小值和最大值。只有一道题时不计算。</p>']
+    if suite == D7:
+        parts.append('<p>未触发专项时 C 与 A 的题面相同，单列为同提示对照，用来观察重复生成的波动。</p>')
+    for label, pair, subset in comparisons:
+        for name, sample in task_sets(subset).items():
+            stats = _effect(sample, pair)
+            result.setdefault(label, {})[name] = dict(pair=pair, **stats)
+            bounds = stats["leave_one_task_out"]
+            diff = _number(stats["delta"], "+.3f")
+            span = f'{bounds[0]:+.3f} 至 {bounds[1]:+.3f}' if bounds else "—"
+            parts.append(f'<p>{SET_NAMES[name]} · {label}（{pair}） <strong>{diff}</strong> · '
+                         f'可比 {stats["paired"]}/{stats["planned"]} · 胜 / 平 / 负 {record(stats)} · '
+                         f'逐题排除 {span}</p>')
+    parts.append('</section>')
+    return result, "".join(parts)
+
+
 def _page_quality(groups, left, right):
     # Invalid answers have a delivery score of zero but no observable page.
     return pair_stats([g[left]["points"] - g[right]["points"] for g in groups.values()
@@ -110,8 +160,8 @@ def _delivery(rows):
     cost = dict(issued=len(issued), timed_errors=len(timed_errors),
                 error_seconds=sum(timed_errors) if timed_errors else None)
     # A failed, invalid or interrupted request may still consume time and tokens.
-    for field in ("tokens", "seconds"):
-        values = [r[field] for r in issued if r[field] is not None]
+    for field in ("input_tokens", "output_tokens", "tokens", "seconds"):
+        values = [r[field] for r in issued if r.get(field) is not None]
         complete = bool(issued) and len(values) == len(issued) and not dispatch["unknown"]
         total = sum(values) if values else None
         cost[field] = dict(known=len(values), known_total=total, complete=complete,
@@ -184,7 +234,8 @@ def _write_csv(path, models):
     fields = ("id", "model", "case", "repeat", "arm", "status", "points", "tokens", "seconds", "reason")
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow([*fields, "paired", "checks", *VIEWPORTS, "diagnostics", "dispatch"])
+        writer.writerow([*fields, "paired", "checks", *VIEWPORTS, "diagnostics", "dispatch",
+                         "input_tokens", "output_tokens"])
         for groups in models.values():
             for group in groups.values():
                 for row in group.values():
@@ -194,6 +245,7 @@ def _write_csv(path, models):
                         _paired(group), json.dumps(row["checks"], ensure_ascii=False),
                         *(shot if shot in row["screenshots"] else "" for shot in shots),
                         json.dumps(row.get("diagnostics", []), ensure_ascii=False), _dispatch(row),
+                        row.get("input_tokens"), row.get("output_tokens"),
                     ])
 
 
@@ -231,7 +283,8 @@ def _cost_table(arms):
         "失败计时份数": lambda a: a["cost"]["timed_errors"],
         "已知失败秒数": lambda a: _number(a["cost"]["error_seconds"], ",.2f"),
     })
-    for field, label, spec in (("tokens", "Token", ","), ("seconds", "秒数", ",.2f")):
+    for field, label, spec in (("input_tokens", "输入 Token", ","), ("output_tokens", "输出 Token", ","),
+                               ("tokens", "Token", ","), ("seconds", "秒数", ",.2f")):
         metrics[f"{label}已知份数"] = lambda a, k=field: a["cost"][k]["known"]
         metrics[f"已知{label}合计"] = lambda a, k=field, s=spec: _number(a["cost"][k]["known_total"], s)
         metrics[f"每份可评{label}"] = lambda a, k=field: _number(a["cost"][k]["per_rated"], ",.2f")
@@ -290,8 +343,9 @@ def screenshots(row):
     return "".join(figures)
 
 
-def blind_page(rows):
-    page = [HEAD, "<main><h1>匿名截图</h1>", f"<p>{escape(RUBRIC + SHEET_INSTRUCTIONS)}</p>"]
+def blind_page(rows, suite=SUITE):
+    rubric = visual_d7.RUBRIC if suite in D7_SUITES else RUBRIC
+    page = [HEAD, "<main><h1>匿名截图</h1>", f"<p>{escape(rubric + SHEET_INSTRUCTIONS)}</p>"]
     by_id = sorted(rows, key=itemgetter("case", "id"))
     for case, items in groupby(by_id, key=itemgetter("case")):
         page.append(f'<h2>{CASES[case]}</h2><div class="samples">')
@@ -400,25 +454,30 @@ def write_report(out: Path, rows: list[dict], *, paper_suite: str = SUITE, reche
     combined = {(model, case, repeat): group for model, groups in models.items()
                 for (case, repeat), group in groups.items()}
     overall = _summarize(combined, suite)
+    contribution, contribution_html = contribution_report(suite, {
+        key: {arm: row["points"] if row["status"] == "rated" else None for arm, row in group.items()}
+        for key, group in combined.items()
+    })
     sets = {label: _summarize(group, suite) for label, group in task_sets(combined).items()}
     split = ""
     if len(sets) > 1:
-        split = "".join(f"<section>{_table(title, sets[key])}</section>" for key, title in SET_NAMES.items())
+        split = "".join(f"<section>{_table(title, sets[key])}</section>" for key, title in SET_NAMES.items() if key in sets)
     by_case = {case: _summarize({k: g for k, g in combined.items() if k[1] == case}, suite)
                for case in sorted({k[1] for k in combined})}
     case_tables = "".join(f"<section>{_table(CASES[k], v)}</section>" for k, v in by_case.items())
     title = (f"{escape(paper_suite)} 原答 · 离线复查交互" if recheck else f"{suite} 设计盲测 · 自动评分")
     page = (HEAD + INTRO.format(title=title, arms=ARM_GUIDES[suite], scorer=SCORER) + pause_notice(paused)
             + '<main>' + _replay_table(changes) + '<div class="tables"><section>' + _table("全部配对", overall)
-            + '</section>' + split + '</div><details><summary>按题汇总</summary>'
+            + '</section>' + split + '</div>' + contribution_html + '<details><summary>按题汇总</summary>'
             + f'<div class="tables">{case_tables}</div></details><h2>按模型查看</h2>'
             + f'<div class="tables">{tables}</div>{samples}</main></body></html>\n')
     summary = json.dumps({"suite": suite, "paper_suite": paper_suite, "recheck": recheck,
                           "scorer": SCORER, "paused": list(paused), **({"changes": changes} if changes else {}),
+                          **({"contribution": contribution} if contribution else {}),
                           "overall": overall, "sets": sets, "cases": by_case, "models": stats},
                          ensure_ascii=False, indent=2, allow_nan=False)
     out.mkdir(exist_ok=True, parents=True)
     _write_csv(out / "scores.csv", models)
     (out / "summary.json").write_text(summary + "\n", encoding="utf-8")
-    (out / "blind.html").write_text(blind_page(rows), encoding="utf-8")
+    (out / "blind.html").write_text(blind_page(rows, suite), encoding="utf-8")
     (out / "report.html").write_text(page, encoding="utf-8")

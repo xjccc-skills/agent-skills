@@ -10,12 +10,20 @@ import sys
 import tempfile
 from zipfile import ZipFile, ZipInfo
 
-from compare_report import CASES, HEAD, RUBRIC, blind_page, screenshots
+import visual_d7
+from compare_report import (CASES, HEAD, RUBRIC, SET_NAMES, blind_page, contribution_report,
+                            screenshots, task_sets)
 from model_hosts import validate_model
-from trial import ARM_GUIDES, ARMS, FROZEN_SUITES, PAPER_SUITES, SCORER, SUITE
+from trial import ARM_GUIDES, ARMS, D7_SUITES, FROZEN_SUITES, PAPER_SUITES, SCORER, SUITE
 
 DIMENSIONS = ("层次", "排版", "留白", "配色", "一致性")
 FIELDS = ("id", "case", "图版", *DIMENSIONS, "依据")
+
+
+def _fields(suite):
+    if suite in D7_SUITES:
+        return ("id", "case", "图版", *visual_d7.DIMENSIONS, "依据")
+    return FIELDS
 
 
 def _path(out, name):
@@ -31,7 +39,7 @@ def _read(path, fields):
         try:
             names = reader.fieldnames or []
             if (len(names) != len(set(names)) or not set(fields).issubset(names)
-                    or (fields == FIELDS and names != list(FIELDS))):
+                    or ("图版" in fields and names != list(fields))):
                 raise ValueError(f"{path.name} 表头不匹配")
             for row in reader:
                 if None in row or None in row.values():
@@ -92,7 +100,7 @@ def _source_plan(batch, rows):
     if not isinstance(trials, list) or len(trials) != len(rows):
         raise ValueError("原始批次计划卷数与评分表不符")
     if (("scorer" not in plan and suite in ("D2", "D3"))
-            or (plan.get("scorer") in ("D4.1", "D5.1") and suite in FROZEN_SUITES)):
+            or (plan.get("scorer") in ("D4.1", "D5.1", "D6.1") and suite in FROZEN_SUITES)):
         from bench import check_frozen
         check_frozen(plan)
     elif plan.get("scorer") != SCORER or suite == "D2":
@@ -172,7 +180,8 @@ def _snapshot(out, rows):
 
 
 def _has_marks(sheet):
-    return any(row[name] for row in _read(sheet, FIELDS) for name in FIELDS[3:])
+    fields = _fields(_read_object(sheet.parent, "plan.json")["suite"])
+    return any(row[name] for row in _read(sheet, fields) for name in fields[3:])
 
 
 def check_rerender(out: Path) -> None:
@@ -198,15 +207,15 @@ def prepare(out: Path, rows: list[dict]) -> None:
                   "重新执行 score 后再盲评。", file=sys.stderr)
             return
     with sheet.open("w", encoding="utf-8", newline="") as file:
-        _template(file, _editions(evidence, eligible))
+        _template(file, _editions(evidence, eligible), _fields(plan["suite"]))
     manifest.write_text(json.dumps(evidence, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _template(file, eligible):
+def _template(file, eligible, fields=FIELDS):
     writer = csv.writer(file)
-    writer.writerow(FIELDS)
+    writer.writerow(fields)
     for key in sorted(eligible, key=lambda k: (eligible[k][0], k)):
-        writer.writerow([key, *eligible[key]] + [""] * (len(FIELDS) - 3))
+        writer.writerow([key, *eligible[key]] + [""] * (len(fields) - 3))
 
 
 def _verified(out, rows=None, *, plan=None):
@@ -233,9 +242,9 @@ def pack(out: Path) -> None:
     if not eligible:
         raise ValueError("没有可供评审的双视口截图")
     blank = io.StringIO(newline="")
-    _template(blank, _editions(evidence, eligible))
+    _template(blank, _editions(evidence, eligible), _fields(evidence["suite"]))
     gallery = blind_page([{"id": key, "case": fields[0], "screenshots": _images(key)}
-                          for key, fields in eligible.items()])
+                          for key, fields in eligible.items()], evidence["suite"])
     files = {"blind": (), "results": ("report.html", "scores.csv", "summary.json")}
     for kind, names in files.items():
         archive = _path(out, kind + ".zip")
@@ -257,14 +266,14 @@ def pack(out: Path) -> None:
             pending.unlink(missing_ok=True)
 
 
-def _ratings(out, eligible):
+def _ratings(out, eligible, fields=FIELDS):
     seen, ratings = set(), {}
-    for row in _read(_path(out, "visual.csv"), FIELDS):
+    for row in _read(_path(out, "visual.csv"), fields):
         key = row["id"]
         if key in seen or key not in eligible or (row["case"], row["图版"]) != eligible[key]:
             raise ValueError("视觉评分编号重复、混卷或图版不符")
         seen.add(key)
-        scores = [row[d].strip() for d in DIMENSIONS]
+        scores = [row[d].strip() for d in fields[3:-1]]
         note = row["依据"].strip()
         if not any(scores) and not note:
             continue
@@ -280,14 +289,14 @@ def _paired(group, ratings):
     return all(key in ratings for key in group.values())
 
 
-def _summary(groups, ratings):
+def _summary(groups, ratings, dimensions=DIMENSIONS):
     paired = [group for group in groups.values() if _paired(group, ratings)]
     count = len(paired)
     arms = {}
     for arm in ARMS:
         marks = [ratings[group[arm]][0] for group in paired]
         total = sum(map(sum, marks)) if count else None
-        means = {d: sum(row[i] for row in marks) / count if count else None for i, d in enumerate(DIMENSIONS)}
+        means = {d: sum(row[i] for row in marks) / count if count else None for i, d in enumerate(dimensions)}
         arms[arm] = dict(points=total, mean_points=total / count if count else None, mean_dimensions=means)
     return dict(planned=len(groups), paired=count, arms=arms)
 
@@ -308,16 +317,31 @@ def reveal(out: Path) -> dict:
     """Produce a separate report. Ignore all automatic point values."""
     rows = list(_scores(out))
     evidence, eligible, models = _verified(out, rows)
-    ratings = _ratings(out, _editions(evidence, eligible))
+    fields = _fields(evidence["suite"])
+    rubric = visual_d7.RUBRIC if evidence["suite"] in D7_SUITES else RUBRIC
+    ratings = _ratings(out, _editions(evidence, eligible), fields)
     result = {"models": {}, "source_suite": evidence["suite"], "scorer": evidence["scorer"]}
-    page = [HEAD, "<main><h1>视觉盲评</h1>", f"<p>{escape(RUBRIC)}</p>",
+    page = [HEAD, "<main><h1>视觉盲评</h1>", f"<p>{escape(rubric)}</p>",
             "<p>各维度均分满分 2 分。仅汇总同型号、同题、同轮三份均有评分的组合，单独展示视觉分。</p>"]
     suite = evidence["suite"].removesuffix("-recheck")
     result["paper_suite"] = suite
     edition = evidence["scorer"] or "旧图版未绑定试卷版本，已核对冻结计划"
     page.append(f'<p>{evidence["suite"]} · {edition} · {ARM_GUIDES.get(suite, ARM_GUIDES[SUITE])}</p>')
+    if suite in D7_SUITES:
+        combined = {(model, case, repeat): group for model, grouped in models.items()
+                    for (case, repeat), group in grouped.items()}
+        sets = {name: _summary(group, ratings, fields[3:-1]) for name, group in task_sets(combined).items()}
+        result["sets"] = sets
+        for name, stats in sets.items():
+            page.append(f'<h2>{SET_NAMES[name]} · 完整配对 {stats["paired"]} / {stats["planned"]}</h2>')
+            page.append(_table(stats))
+        result["contribution"], html = contribution_report(suite, {
+            slot: {arm: sum(ratings[key][0]) if key in ratings else None for arm, key in group.items()}
+            for slot, group in combined.items()
+        })
+        page.append(html)
     for model, groups in sorted(models.items()):
-        stats = _summary(groups, ratings)
+        stats = _summary(groups, ratings, fields[3:-1])
         result["models"][model] = stats
         page.append(f'<h2>{escape(model)} · 完整配对 {stats["paired"]} / {stats["planned"]}</h2>')
         page.append(_table(stats))

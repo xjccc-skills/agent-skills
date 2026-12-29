@@ -3,6 +3,7 @@ import re
 from dataclasses import dataclass, field
 from time import monotonic
 
+import field_cases
 import new_cases
 from dom_checks import CLIPPED, covered_labels
 
@@ -13,6 +14,7 @@ VIEWPORTS: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {
     "stock": ((375, 700), (1366, 768)),
     "itinerary": ((360, 720), (1160, 760)),
     **new_cases.VIEWPORTS,
+    **field_cases.VIEWPORTS,
 }
 
 _MARKERS = {
@@ -27,6 +29,7 @@ _MARKERS = {
     "stock": """四行货品 item-1 至 item-4（行内按库存、最低量、缺口顺序显示数字和文字状态），
 仅缺货开关 filter，搜索输入框 query，总缺口 total（含单位），空状态提示 empty。初始不过滤。""",
     **new_cases.MARKERS,
+    **field_cases.MARKERS,
 }
 
 _INITIAL = {
@@ -36,6 +39,7 @@ _INITIAL = {
     "tasks": ("task-1", "task-2", "done-1", "done-2", "filter"),
     "stock": ("item-1", "item-2", "item-3", "item-4", "filter", "query"),
     **new_cases.INITIAL,
+    **field_cases.INITIAL,
 }
 
 
@@ -804,6 +808,10 @@ def measure(page, case: str, wide: _View, diagnostics: list[str] | None = None) 
     _initial_visibility(case, narrow, wide, notes)
     if any(name not in wide.elements for name in _INITIAL[case]):
         _note(notes, "宽屏直开未检出全部初始标记，请对照宽屏截图")
+    if case in field_cases.VIEWPORTS:
+        from field_checks import measure as measure_field
+
+        return measure_field(page, case, narrow, wide, notes)
     if case in new_cases.VIEWPORTS:
         from new_checks import measure as measure_new
 

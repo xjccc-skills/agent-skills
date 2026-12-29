@@ -1,7 +1,6 @@
-"""Scoring paths for the D5 paper. Each point uses an observed state or transition."""
+"""Scoring paths for the fifteen D5 regression tasks in current and replayed papers."""
 import re
 
-from new_cases import INITIAL, VIEWPORTS
 import page_checks as browser
 
 
@@ -9,13 +8,13 @@ def _has(view, key, *words):
     return view[key].fits and all(word in view[key].text for word in words)
 
 
-def _amount(view, key, number, unit, *, context=None, notes=None):
+def _amount(view, key, number, unit, *metadata, notes=None):
     """Ignore only explicitly identified metadata. A second amount is ambiguous."""
     item = view[key]
     if not item.fits or (item.adjacent and item.adjacent != unit):
         return False
     text = item.raw + item.adjacent
-    if context:
+    for context in metadata:
         text = re.sub(context, "·", text, count=1)
     if unit == "件" and "限购" in text:
         return False  # A cap alone cannot stand in for the current count.
@@ -51,20 +50,32 @@ class _Flow:
 
     def initial(self, predicate):
         for label, view, wide in (("窄屏", self.view, False), ("宽屏", self.wide, True)):
-            visible = view.fits and all(view[name].fits for name in INITIAL[self.case])
+            visible = view.fits and all(view[name].fits for name in browser._INITIAL[self.case])
             self.checks[label + "直开内容、布局与初始状态"] = visible and predicate(view, wide)
 
-    def step(self, label, control, expected, key=None):
+    def step(self, label, control, expected, key=None, *, diagnose=None):
         before = expected(self.view)
         done = browser._act(self.page, control, self.notes, key=key)
         self.view = browser._read(self.page)
         self.changed = done and not before and self.view.fits and expected(self.view)
         self.checks[label] = self.changed
+        if diagnose and not self.changed:
+            if not done:
+                issue = "操作未执行"
+            elif before:
+                issue = "操作前已是目标状态，无法证明发生切换"
+            elif not self.view.fits:
+                issue = "页面超出可用宽度"
+            else:
+                issue = diagnose(self.view)
+            browser._note(self.notes, f"「{label}」{issue}")
 
     def resize(self, expected):
+        if not self.changed and self.case in ("quota", "energy", "expenses", "trains"):
+            browser._note(self.notes, "切屏检查缺少前置操作结果，展开和缩窄失分可能同源")
         for wide, label in ((True, "展开"), (False, "缩窄")):
             before = self.changed and expected(self.view, not wide)
-            self.view = browser._read(self.page, VIEWPORTS[self.case][int(wide)])
+            self.view = browser._read(self.page, browser.VIEWPORTS[self.case][int(wide)])
             self.changed = before and self.view.fits and expected(self.view, wide)
             self.checks[label + "保留操作结果和布局"] = self.changed
 
@@ -140,9 +151,9 @@ def _choices(flow):
 
 
 def _table(flow):
-    def matches(v, mode, only):
+    def mismatch(v, mode, only):
         if v["filter"].on != only:
-            return False
+            return "筛选开关状态不符"
         if flow.case == "trains":
             rows = (("湖畔号", "12:40", "直达"), ("跨江号", "08:25", "换乘"), ("山城号", "09:05", "直达"))
             order = [2, 3, 1] if mode else [1, 2, 3]
@@ -158,12 +169,12 @@ def _table(flow):
                 # After filtering, an ordinal may identify the source row or its visible position.
                 ordinal = rf"^\s*(?:#|第)?0*(?:{i}|{position})(?=\s*[.·、)）]?\s*{name})"
                 return (_has(v, key, name)
-                        and _amount(v, key, value, "度", context=ordinal, notes=flow.notes)
+                        and _amount(v, key, value, "度", ordinal, notes=flow.notes)
                         and ("超标" in v[key].text) == (value > 10))
 
             valid = all(row_matches(position, i) for position, i in enumerate(ids, 1))
-            total = _amount(v, "total", sum(amounts[i-1] for i in ids), "度", notes=flow.notes,
-                            context=rf"{len(v.rows('row'))}\s*个?区域")
+            total = _amount(v, "total", sum(amounts[i-1] for i in ids), "度",
+                            rf"{len(v.rows('row'))}\s*个?区域", notes=flow.notes)
         else:
             amounts = (3, 5, 14) if mode else (9, 15, 42)
             names = ("公交", "茶点", "渡船")
@@ -171,16 +182,28 @@ def _table(flow):
             valid = all(_has(v, f"row-{i}", names[i-1]) and _amount(v, f"row-{i}", amounts[i-1], "元")
                         for i in ids)
             total = _amount(v, "total", sum(amounts[i-1] for i in ids), "元")
-        return valid and total and v.rows("row") == [f"row-{i}" for i in ids]
+        if v.rows("row") != [f"row-{i}" for i in ids]:
+            return "可见行编号或顺序不符"
+        if not valid:
+            return "当前模式的行内容、单位或状态不符"
+        if not total:
+            return "可见行汇总或单位不符"
+        return ""
+
+    def matches(v, mode, only):
+        return not mismatch(v, mode, only)
 
     mode_name = {"trains": "按时间排序", "energy": "切换日期", "expenses": "切换人均"}[flow.case]
     flow.initial(lambda v, _: matches(v, False, False))
     flow.step(mode_name + "后行与汇总正确", "mode", lambda v: matches(v, True, False), "Enter")
-    flow.step("空格筛选保留当前模式并重算汇总", "filter", lambda v: matches(v, True, True), "Space")
+    mode_ready = flow.changed
+    flow.step("空格筛选保留当前模式并重算汇总", "filter", lambda v: matches(v, True, True), "Space",
+              diagnose=lambda v: mismatch(v, True, True) if mode_ready else "未确认前置模式切换")
     flow.resize(lambda v, _: matches(v, True, True))
     flow.step("筛选时恢复原模式并更新结果", "mode", lambda v: matches(v, False, True))
     flow.step("关闭筛选恢复原始三行", "filter", lambda v: matches(v, False, False))
-    flow.step("原模式直接筛选", "filter", lambda v: matches(v, False, True), "Space")
+    flow.step("原模式直接筛选", "filter", lambda v: matches(v, False, True), "Space",
+              diagnose=lambda v: mismatch(v, False, True))
     flow.step("先筛选再" + mode_name + "得到同一结果", "mode", lambda v: matches(v, True, True))
 
 
@@ -208,12 +231,26 @@ def _form(flow):
     def inputs(v, values):
         return all(v[k].fits and v[k].value == x for k, x in zip(fields, values, strict=True))
 
-    def clean(v, values):
-        return inputs(v, values) and saved(v, values) and "error" not in v.elements
+    def mismatch(v, draft, old, *, error=False):
+        if not inputs(v, draft):
+            return "输入值未保留或不符"
+        if not saved(v, old):
+            return "已保存结果不符"
+        if not error:
+            return "错误提示未清除" if "error" in v.elements else ""
+        if not v["error"].fits:
+            return "错误提示不可见"
+        if warning not in v["error"].text:
+            return f"错误提示缺少「{warning}」"
+        if case == "quota" and not v.color("warning", "903900", "error"):
+            return "错误提示颜色或 --warning 变量不符"
+        return ""
 
-    def rejected(v, draft, old):
-        return (inputs(v, draft) and saved(v, old) and _has(v, "error", warning)
-                and (case != "quota" or v.color("warning", "903900", "error")))
+    def clean(v, values):
+        return not mismatch(v, values, values)
+
+    def rejection(v):
+        return mismatch(v, invalid, initial, error=True)
 
     def fill(values):
         before = flow.view
@@ -223,29 +260,39 @@ def _form(flow):
 
     flow.initial(lambda v, wide: clean(v, initial) and (case != "booking" or _before(v, "first", "second", wide)))
     flow.checks["输入越界值不提前提交"] = fill(invalid) and saved(flow.view, initial)
-    flow.step("保存失败保留草稿并显示错误", "save", lambda v: rejected(v, invalid, initial))
-    flow.resize(lambda v, wide: rejected(v, invalid, initial)
+    flow.step("保存失败保留草稿并显示错误", "save", lambda v: not rejection(v), diagnose=rejection)
+    flow.resize(lambda v, wide: not rejection(v)
                 and (case != "booking" or _before(v, "first", "second", wide)))
-    flow.step("还原清除草稿与提示", "reset", lambda v: clean(v, initial))
+    flow.step("还原清除草稿与提示", "reset", lambda v: clean(v, initial),
+              diagnose=lambda v: mismatch(v, initial, initial))
     edited = fill(valid) and saved(flow.view, initial)
     flow.step("回车保存合法值并清除提示", "save", lambda v: edited and clean(v, valid), "Enter")
     edited = fill(again) and saved(flow.view, valid)
-    flow.step("另一种无效输入不能覆盖新结果", "save", lambda v: edited and rejected(v, again, valid))
-    flow.step("回车还原到最近保存的值", "reset", lambda v: clean(v, valid), "Enter")
+    def second_rejection(v):
+        return mismatch(v, again, valid, error=True) if edited else "未确认前置草稿或上次保存结果"
+
+    flow.step("另一种无效输入不能覆盖新结果", "save", lambda v: not second_rejection(v),
+              diagnose=second_rejection)
+    flow.step("回车还原到最近保存的值", "reset", lambda v: clean(v, valid), "Enter",
+              diagnose=lambda v: mismatch(v, valid, valid))
 
 
 def _cart(flow):
     limit = r"限购\s*[:：]?\s*3\s*件"
+    # A leading series label and zero-padded ordinal must directly introduce the product.
+    # Never discard a bare number, an amount after the title, or a price with a slash.
+    series = (r"(?i)^\s*(?![^/\n]{0,48}(?:价|元|折|件|price|sale|cost|cny|rmb|usd))"
+              r"[a-z\u3400-\u9fff][a-z\u3400-\u9fff ·-]{0,47}/\s*0[0-9]{1,3}(?=\s*山间步道纪念徽章)")
 
     def quantity(v, n):
-        return (_amount(v, "count", n, "件", context=limit, notes=flow.notes)
+        return (_amount(v, "count", n, "件", limit, notes=flow.notes)
                 and _amount(v, "total", 13*n, "元", notes=flow.notes)
                 and v["plus"].fits and v["minus"].fits
                 and v["minus"].disabled == (n == 1) and v["plus"].disabled == (n == 3))
 
     def layout(v, wide):
         return (_has(v, "product", "山间步道纪念徽章")
-                and _amount(v, "product", 13, "元", context=limit, notes=flow.notes)
+                and _amount(v, "product", 13, "元", series, limit, notes=flow.notes)
                 and _before(v, "product", "controls", wide))
 
     flow.initial(lambda v, wide: layout(v, wide) and quantity(v, 1))
