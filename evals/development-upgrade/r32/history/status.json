@@ -1,0 +1,38 @@
+{
+  "model": "gpt-6.3-astra",
+  "version": "codex-cli 0.178.0",
+  "revision": "1de92ab53f249e09a4b9bc3bdde2530edbfa3574",
+  "seed": "07076d96f07c3fea",
+  "plan": "e26cf455e75bfd639fe4dca072a26e99c6165ed704d9c214cac1d3246caec61f",
+  "provider": "openai",
+  "auth": "chatgpt",
+  "effort": "low",
+  "timeout_seconds": 180,
+  "https_requested": true,
+  "planned": 20,
+  "unissued": 17,
+  "unknown": null,
+  "paused": "",
+  "incomplete": [
+    [
+      "pilot",
+      "plus-money2"
+    ],
+    [
+      "pilot",
+      "new-review2"
+    ],
+    [
+      "pilot",
+      "plus-review3"
+    ],
+    [
+      "pilot",
+      "eng21"
+    ],
+    [
+      "impact",
+      "new-review2"
+    ]
+  ]
+}
