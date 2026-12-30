@@ -217,3 +217,13 @@ jobs:
           python3 -B make_mac34.py "$tmp/R34-Mac.zip"
           unzip -q "$tmp/R34-Mac.zip" -d "$tmp"
           "$tmp/R34-Mac/smoke.command"
+
+      - name: Verify R35 controlled whitespace comparisons, linked misses and isolated Mac run
+        working-directory: evals/development-upgrade/r35
+        run: |
+          python3 -B -m unittest discover -p 'test_*.py'
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 -B make_mac35.py "$tmp/R35-Mac.zip"
+          unzip -q "$tmp/R35-Mac.zip" -d "$tmp"
+          "$tmp/R35-Mac/smoke.command"
