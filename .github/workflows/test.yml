@@ -237,3 +237,13 @@ jobs:
           python3 -B make_mac36.py "$tmp/R36-Mac.zip"
           unzip -q "$tmp/R36-Mac.zip" -d "$tmp"
           "$tmp/R36-Mac/smoke.command"
+
+      - name: Verify R37 matched repairs, hidden regressions and isolated Mac run
+        working-directory: evals/development-upgrade/r37
+        run: |
+          python3 -B -m unittest discover -p 'test_*.py'
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 -B make_mac37.py "$tmp/R37-Mac.zip"
+          unzip -q "$tmp/R37-Mac.zip" -d "$tmp"
+          "$tmp/R37-Mac/smoke.command"
