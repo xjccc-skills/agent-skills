@@ -1,17 +1,15 @@
 # Coupled values
 
-Trace the original calculation through storage and readback. Record
-source, unit and bounds per field. Separate totals from signed changes,
-remaining from original limits, unlimited from finite and missing from
-zero. Preserve large values and IDs. Parse decimal text exactly and
-round at the required step.
+Trace units and bounds through storage and readback. Separate totals
+from signed changes, remaining from original limits, missing from zero.
+Preserve large values, IDs and exact decimals. Round only as required.
+Before writes, check bounds and conserved totals. Test both sides,
+equality, zero changes, reversals, unlimited values and rejection without effects.
 
-Compute proposed fields before committing. Check bounds and conserved
-totals after adjustment. Distinguish a valid zero change from rejection.
-Verify unchanged records and no effects on rejection.
-
-In bounded expressions count repeated terms, operators and loads.
-Simplify guards within the allowed syntax. Retest equality and signs.
-
-Try either side of each limit, zero, unlimited, large values, empty
-allocations, partial reversals, one invalid field and a valid control.
+Check each final expression for allowed syntax, length and AST size.
+If allowed, use project checks or
+[measure ASCII Python](../scripts/constraint_check.py)
+with `--characters` and `--nodes`. Without tools, count the root,
+operators, loads and all repeated subtrees by hand. Leave headroom.
+Simplify duplicate terms, recount and retest signs, rounding and bounds.
+Withhold readiness for unverified or exceeded limits.

@@ -1,16 +1,15 @@
 # Regressions
 
-Hold inputs and dependencies fixed. Reset state for the original, each edit
-alone, interacting edits and the full diff. Never infer missing baseline
-behavior from the spec. Independently recompute each path from its
-actual inputs. Trace intermediate values, early exits and effects in order.
-Check that rejection preserves protected state.
+Hold dependencies fixed. Reset inputs and state for the original, each
+edit, interacting edits and the full diff. Record expectations separately.
+Trace each implementation in order through branches, intermediate
+values, early exits and effects to the actual return. Keep even wrong
+outputs. Verify protected state on rejection.
 
-Compare observable outcomes to the contract. For each variant, count only
-new failures as regressions. Track fixes and prior defects separately.
-Compare required and reported findings both ways per variant. Count
-missing and extra cases separately, including joint changes.
-
-Try adjacent inputs. Check types, exceptions, ties and shared mutable
-elements. Find the smallest harmful combination and edits masking it.
-Separate observations, predictions and gaps.
+Compare each variant to the contract. Only a prior pass can regress.
+Separate old defects and fixes. Try adjacent cases, types, ties, exceptions
+and edits that mask errors. Recompute current outputs independently from
+raw inputs. Match each reported value and supporting example to the
+same case and variant. Check omissions and extras separately, including
+joint changes. Distinguish observations from predictions. Withhold
+readiness for missing or conflicting evidence.

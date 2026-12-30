@@ -201,6 +201,13 @@ class Materials(TestCase):
         cfg = dict(self.stage("main", "main"), reader="tool")
         book = m.Book(cfg)
         old = m.prior.Book(cfg)
+        # R29 C read these pages from the working tree. Use their archived bytes after R31.
+        manifest = (m.BASE / "manifest.json").read_bytes()
+        self.assertEqual(m.digest(manifest), m.BASE_HASH)
+        for key in ("limits", "regression"):
+            raw = (m.BASE / m.base.FROZEN[key].name).read_bytes()
+            self.assertEqual(m.digest(raw), decode(manifest.decode())[key])
+            old.guides["C", key] = raw.decode().strip()
         for task in cfg["tasks"]:
             for mode in ("fixed", "demand"):
                 for arm, past in (("W", "C"), ("V", "V"), ("B", "B")):
