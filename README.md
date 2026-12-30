@@ -19,6 +19,10 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R36 三轮稳定性与首证复核](evals/development-upgrade/r36/README.md)
+
+[R35 Mac 实测和六份错卷诊断](evals/development-upgrade/r36/history/README.md)
+
 [R35 连续空白段与显式转义对照](evals/development-upgrade/r35/README.md)
 
 [R34 Mac 实测和三份错卷诊断](evals/development-upgrade/r35/history/README.md)
