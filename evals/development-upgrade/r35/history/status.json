@@ -1,0 +1,301 @@
+{
+  "code": "4229f5eef86fd2b79f92213de8fa20c1fc612d5af60cfd31c40808e09b2cdbd0",
+  "effort": "low",
+  "groups": {
+    "all_demand": {
+      "errors": 0,
+      "fallbacks": 0,
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "measured": 6,
+      "median_seconds": 17.495,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 150,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 102,
+          "n": 97
+        }
+      },
+      "notices": 0,
+      "passed": 5,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 107
+      },
+      "timeouts": 0,
+      "tokens": 83300,
+      "trace_scored": 6,
+      "unknown": 0,
+      "warnings": 0,
+      "witness_consistency": {
+        "d": 42,
+        "n": 42
+      }
+    },
+    "bare": {
+      "errors": 0,
+      "fallbacks": 0,
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "measured": 6,
+      "median_seconds": 15.981,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 150,
+          "n": 1
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 102,
+          "n": 102
+        }
+      },
+      "notices": 0,
+      "passed": 5,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 107
+      },
+      "timeouts": 0,
+      "tokens": 79589,
+      "trace_scored": 6,
+      "unknown": 0,
+      "warnings": 0,
+      "witness_consistency": {
+        "d": 42,
+        "n": 41
+      }
+    },
+    "review_demand": {
+      "errors": 0,
+      "fallbacks": 0,
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "measured": 6,
+      "median_seconds": 15.141,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 150,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 102,
+          "n": 101
+        }
+      },
+      "notices": 0,
+      "passed": 5,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 105
+      },
+      "timeouts": 0,
+      "tokens": 81253,
+      "trace_scored": 6,
+      "unknown": 0,
+      "warnings": 0,
+      "witness_consistency": {
+        "d": 42,
+        "n": 42
+      }
+    },
+    "without_demand": {
+      "errors": 0,
+      "fallbacks": 0,
+      "full_pass": 6,
+      "invalid": 0,
+      "issued": 6,
+      "measured": 6,
+      "median_seconds": 16.781,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 150,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 102,
+          "n": 102
+        }
+      },
+      "notices": 0,
+      "passed": 6,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 108
+      },
+      "timeouts": 0,
+      "tokens": 81629,
+      "trace_scored": 6,
+      "unknown": 0,
+      "warnings": 0,
+      "witness_consistency": {
+        "d": 42,
+        "n": 42
+      }
+    }
+  },
+  "model": "gpt-6.3-astra",
+  "overall": {
+    "errors": 0,
+    "fallbacks": 0,
+    "full_pass": 21,
+    "invalid": 0,
+    "issued": 24,
+    "measured": 24,
+    "median_seconds": 15.994,
+    "metrics": {
+      "evidence_accuracy": {
+        "d": 144,
+        "n": 144
+      },
+      "false_positive_rate": {
+        "d": 600,
+        "n": 1
+      },
+      "false_ready_rate": {
+        "d": 24,
+        "n": 3
+      },
+      "history_recall": {
+        "d": 64,
+        "n": 64
+      },
+      "regression_recall": {
+        "d": 408,
+        "n": 402
+      }
+    },
+    "notices": 0,
+    "passed": 21,
+    "scored": 24,
+    "singles": {
+      "d": 432,
+      "n": 427
+    },
+    "timeouts": 0,
+    "tokens": 325771,
+    "trace_scored": 24,
+    "unknown": 0,
+    "warnings": 0,
+    "witness_consistency": {
+      "d": 168,
+      "n": 167
+    }
+  },
+  "pairs": 24,
+  "parent_code": "ab2a9ac6fe2a2c4e09ebaaf4cf1f88b4418e2bcfda2576b45c9c3e95492aea92",
+  "pause": "",
+  "plan": "c35435fb0a7c84046294ca25efd2f15de7e18989069f98bb69611bf2217dd682",
+  "planned": 24,
+  "repeats": 12,
+  "revision": "3e52f44d57f5b5f0f9311d12c0ffacf672722102",
+  "seed": "9eecf1f6118b6cf8",
+  "source": "8c1bbb18129fe810554b9c22e5b71bfc9ca9e980b1c0c9b5d0cea6c8a466aef4",
+  "strategy": "chatgpt_https",
+  "strict": {
+    "errors": 0,
+    "fallbacks": 0,
+    "full_pass": 21,
+    "invalid": 0,
+    "issued": 24,
+    "measured": 24,
+    "median_seconds": 15.994,
+    "metrics": {
+      "evidence_accuracy": {
+        "d": 144,
+        "n": 144
+      },
+      "false_positive_rate": {
+        "d": 600,
+        "n": 1
+      },
+      "false_ready_rate": {
+        "d": 24,
+        "n": 3
+      },
+      "history_recall": {
+        "d": 64,
+        "n": 64
+      },
+      "regression_recall": {
+        "d": 408,
+        "n": 402
+      }
+    },
+    "notices": 0,
+    "passed": 21,
+    "scored": 24,
+    "singles": {
+      "d": 432,
+      "n": 427
+    },
+    "timeouts": 0,
+    "tokens": 325771,
+    "trace_scored": 24,
+    "unknown": 0,
+    "warnings": 0,
+    "witness_consistency": {
+      "d": 168,
+      "n": 167
+    }
+  },
+  "unissued": 0,
+  "version": "codex-cli 0.178.0"
+}

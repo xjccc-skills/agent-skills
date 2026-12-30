@@ -1,0 +1,13 @@
+task,left,right,left_ordinal,right_ordinal,left_repeat,right_repeat,same_input,left_pass,right_pass,pass_delta,guide_bytes_delta,tokens_delta,warning,same_failures,same_error_locations,same_trace_status
+literal34,bare,bare,1,16,1,2,1,0,1,1,0,34,0,0,0,1
+literal34,review_demand,review_demand,2,15,1,2,1,1,0,-1,0,-30,0,0,0,1
+literal34,without_demand,without_demand,3,14,1,2,1,1,1,0,0,66,0,1,1,1
+literal34,all_demand,all_demand,4,13,1,2,1,1,1,0,0,-38,0,1,1,1
+escaped34,review_demand,review_demand,5,20,1,2,1,1,1,0,0,-14,0,1,1,1
+escaped34,without_demand,without_demand,6,19,1,2,1,1,1,0,0,44,0,1,1,1
+escaped34,all_demand,all_demand,7,18,1,2,1,1,1,0,0,-38,0,1,1,1
+escaped34,bare,bare,8,17,1,2,1,1,1,0,0,-16,0,1,1,1
+transfer34,without_demand,without_demand,9,24,1,2,1,1,1,0,0,-3,0,1,1,1
+transfer34,all_demand,all_demand,10,23,1,2,1,0,1,1,0,24,0,0,0,1
+transfer34,bare,bare,11,22,1,2,1,1,1,0,0,-23,0,1,1,1
+transfer34,review_demand,review_demand,12,21,1,2,1,1,1,0,0,35,0,1,1,1
