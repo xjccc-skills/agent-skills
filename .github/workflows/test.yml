@@ -174,3 +174,10 @@ jobs:
       - name: Verify R29 preflight, blind comparisons, contributions and archived evidence offline
         working-directory: evals/development-upgrade/r29
         run: python3 -B -m unittest discover -p 'test_*.py'
+
+      - name: Verify R30 official-host isolation, scoring, recovery and routing offline
+        working-directory: evals/development-upgrade/r30
+        run: |
+          python3 -B r30.py routes
+          python3 -B r30.py budget --offline --profile all
+          python3 -B -m unittest discover -p 'test_*.py'

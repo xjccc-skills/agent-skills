@@ -19,6 +19,10 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R30 官方 GPT 盲测与自动评分](evals/development-upgrade/r30/README.md)
+Use the signed-in Codex catalog and start with 24 first attempts per model. Local weights are optional.
+[R29 实测与审查](evals/development-upgrade/r30/history/README.md)
+
 [R29 本地全模型盲测与自动评分](evals/development-upgrade/r29/README.md)
 compares public prompts, frozen R27 and R28 guides, and the working tree.
 Run `python3 -B evals/development-upgrade/r29/r29.py budget --offline --profile all`
