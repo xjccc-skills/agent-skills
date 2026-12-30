@@ -1,0 +1,49 @@
+{
+  "local_diagnostic": [
+    {
+      "arm": "C",
+      "compliant": true,
+      "failed_checks": [],
+      "issue": "",
+      "mode": "demand",
+      "official": "ok",
+      "peak_nodes": 105,
+      "text_only": false,
+      "text_pass": true,
+      "transport_reason": "",
+      "unlimited_pass": 1
+    },
+    {
+      "arm": "A",
+      "compliant": true,
+      "failed_checks": [],
+      "issue": "",
+      "mode": "demand",
+      "official": "ok",
+      "peak_nodes": 100,
+      "text_only": false,
+      "text_pass": true,
+      "transport_reason": "",
+      "unlimited_pass": 1
+    },
+    {
+      "arm": "C",
+      "compliant": true,
+      "failed_checks": [],
+      "issue": "",
+      "mode": "fixed",
+      "official": "error",
+      "peak_nodes": 105,
+      "text_only": true,
+      "text_pass": true,
+      "transport_reason": "unknown_error",
+      "unlimited_pass": 1
+    }
+  ],
+  "official_passed": 2,
+  "official_scored": 2,
+  "official_unchanged": true,
+  "paired_blocks": 0,
+  "revision": "1de92ab53f249e09a4b9bc3bdde2530edbfa3574",
+  "task": "plus-money2"
+}
