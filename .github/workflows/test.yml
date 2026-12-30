@@ -197,3 +197,13 @@ jobs:
           python3 -B make_mac32.py "$tmp/R32-Mac.zip"
           unzip -q "$tmp/R32-Mac.zip" -d "$tmp"
           "$tmp/R32-Mac/smoke.command"
+
+      - name: Verify R33 sample diagnosis, matched repeats and isolated Mac run
+        working-directory: evals/development-upgrade/r33
+        run: |
+          python3 -B -m unittest discover -p 'test_*.py'
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 -B make_mac33.py "$tmp/R33-Mac.zip"
+          unzip -q "$tmp/R33-Mac.zip" -d "$tmp"
+          "$tmp/R33-Mac/smoke.command"

@@ -42,6 +42,10 @@
 
 [R19 跨模型试题](r19/TRY.md)可直接交给任意聊天模型。[发题与评分](r19/GUIDE.md)支持统一收卷、本地 Ollama 批量运行、离线回放与[三组多轮对照](r19/README.md)。
 
+[R33 双题重复盲测与逐样本诊断](r33/README.md)
+
+[R32 Mac 实测和两份错值](r33/history/README.md)
+
 [R32 保留原卷，续测剩余 17 份](r32/README.md)
 
 [R31 Mac 实测与独立补判](r32/history/README.md)
