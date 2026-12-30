@@ -42,6 +42,10 @@
 
 [R19 跨模型试题](r19/TRY.md)可直接交给任意聊天模型。[发题与评分](r19/GUIDE.md)支持统一收卷、本地 Ollama 批量运行、离线回放与[三组多轮对照](r19/README.md)。
 
+[R31 预检、20 份逐题复测和 Mac 一键包](r31/README.md)
+
+[R30 实测与异常诊断](r31/history/README.md)
+
 [R30 官方 GPT 盲测与自动评分](r30/README.md)
 默认使用官方 Codex 目录，每型号先试跑 24 份首答，本地模型按需选用。
 [R29 实测与审查](r30/history/README.md)

@@ -19,6 +19,10 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R31 预检、20 份逐题复测和 Mac 一键包](evals/development-upgrade/r31/README.md)
+
+[R30 实测与异常诊断](evals/development-upgrade/r31/history/README.md)
+
 [R30 官方 GPT 盲测与自动评分](evals/development-upgrade/r30/README.md)
 Use the signed-in Codex catalog and start with 24 first attempts per model. Local weights are optional.
 [R29 实测与审查](evals/development-upgrade/r30/history/README.md)
