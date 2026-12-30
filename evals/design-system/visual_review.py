@@ -21,7 +21,7 @@ FIELDS = ("id", "case", "图版", *DIMENSIONS, "依据")
 
 
 def _fields(suite):
-    if suite in D7_SUITES:
+    if suite.removesuffix("-recheck") in D7_SUITES:
         return ("id", "case", "图版", *visual_d7.DIMENSIONS, "依据")
     return FIELDS
 
@@ -100,7 +100,7 @@ def _source_plan(batch, rows):
     if not isinstance(trials, list) or len(trials) != len(rows):
         raise ValueError("原始批次计划卷数与评分表不符")
     if (("scorer" not in plan and suite in ("D2", "D3"))
-            or (plan.get("scorer") in ("D4.1", "D5.1", "D6.1") and suite in FROZEN_SUITES)):
+            or (plan.get("scorer") in ("D4.1", "D5.1", "D6.1", "D7.1") and suite in FROZEN_SUITES)):
         from bench import check_frozen
         check_frozen(plan)
     elif plan.get("scorer") != SCORER or suite == "D2":
@@ -318,12 +318,12 @@ def reveal(out: Path) -> dict:
     rows = list(_scores(out))
     evidence, eligible, models = _verified(out, rows)
     fields = _fields(evidence["suite"])
-    rubric = visual_d7.RUBRIC if evidence["suite"] in D7_SUITES else RUBRIC
+    suite = evidence["suite"].removesuffix("-recheck")
+    rubric = visual_d7.RUBRIC if suite in D7_SUITES else RUBRIC
     ratings = _ratings(out, _editions(evidence, eligible), fields)
     result = {"models": {}, "source_suite": evidence["suite"], "scorer": evidence["scorer"]}
     page = [HEAD, "<main><h1>视觉盲评</h1>", f"<p>{escape(rubric)}</p>",
             "<p>各维度均分满分 2 分。仅汇总同型号、同题、同轮三份均有评分的组合，单独展示视觉分。</p>"]
-    suite = evidence["suite"].removesuffix("-recheck")
     result["paper_suite"] = suite
     edition = evidence["scorer"] or "旧图版未绑定试卷版本，已核对冻结计划"
     page.append(f'<p>{evidence["suite"]} · {edition} · {ARM_GUIDES.get(suite, ARM_GUIDES[SUITE])}</p>')

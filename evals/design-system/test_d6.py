@@ -104,16 +104,16 @@ class Offline(unittest.TestCase):
         self.assertEqual(before, {p: p.read_bytes() for p in self.source.rglob("*") if p.is_file()})
         result = read(self.out / "plan.json")
         self.assertEqual((result["suite"], result["source_scorer"], result["scorer"]),
-                         ("D5-recheck", "D5.1", "D7.1"))
+                         ("D5-recheck", "D5.1", trial.SCORER))
         self.assertEqual(result["trials"], plan["trials"])
         changes = read(self.out / "summary.json")["changes"]
         self.assertEqual(changes["source_scorer"], "D5.1")
         self.assertTrue(all(arm["unchanged"] == 2 for arm in changes["arms"].values()))
-        self.assertIn("D5.1 → D7.1", (self.out / "report.html").read_text(encoding="utf-8"))
+        self.assertIn(f"D5.1 → {trial.SCORER}", (self.out / "report.html").read_text(encoding="utf-8"))
         with (self.out / "changes.csv").open(encoding="utf-8", newline="") as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual({r["id"] for r in rows}, {r["id"] for r in plan["trials"]})
-        self.assertTrue(all(r["D5.1"] == r["D7.1"] == "10" and r["delta"] == "0" for r in rows))
+        self.assertTrue(all(r["D5.1"] == r[trial.SCORER] == "10" and r["delta"] == "0" for r in rows))
         self.assertEqual(len(list((self.out / "shots").glob("*.png"))), 12)
         with self.assertRaises(ValueError):
             bench.main(args)

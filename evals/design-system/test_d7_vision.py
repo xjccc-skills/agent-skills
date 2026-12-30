@@ -68,7 +68,7 @@ class VisualD7(unittest.TestCase):
             self.assertEqual(summary["review"]["contradiction"][0]["dimension"], "内容自洽")
             page = (out / "judge-report.html").read_text()
             self.assertIn("单项贡献", page)
-            self.assertIn("矛盾依据", page)
+            self.assertIn("待核原文", page)
             self.assertIn("&lt;script&gt;", page)
             self.assertNotIn("<script>", page)
             self.assertIn("操作结果未知", page)
@@ -77,6 +77,28 @@ class VisualD7(unittest.TestCase):
             self.assertEqual(call.args[3:5], (visual_d7.PROMPT, self.fx.images))
             for text in ("Author", "私有诊断", "A 组", self.fx.rows[0]["id"]):
                 self.assertNotIn(text, call.args[3])
+
+    def test_nonempty_notes_are_review_candidates_even_when_the_judge_denies_a_conflict(self):
+        self.fx.publish("D7")
+        self.fx.request.return_value = test_judge.OK
+        self.assertEqual(judge.main(self.fx.args + ["--rubric", "baseline", "--out", str(self.baseline)]), 0)
+        notes = ["未见明确矛盾", "无法确认"]
+        self.fx.request.side_effect = [response([1, 2, 2, 2, 2], note) for note in notes] + [response()]
+        self.assertEqual(judge.main(self.fx.args + ["--out", str(self.extended)]), 0)
+        self.fx.request.reset_mock()
+        review = self.out / "review"
+        self.assertEqual(judge.main(["review", str(self.fx.batch), "--judges", str(self.extended),
+                                     "--out", str(review)]), 0)
+        self.assertEqual(judge.main(self.compare), 0)
+        self.fx.request.assert_not_called()
+        summary = read(review / "judge-summary.json")
+        self.assertEqual(summary["ratings"], read(self.extended / "judge-summary.json")["ratings"])
+        self.assertCountEqual([row["evidence"]["critic"] for row in summary["review"]["contradiction"]], notes)
+        data = read(self.diff / "rubric-comparison.json")
+        self.assertEqual(sum(row["flagged_pages"] for row in data["arms"].values()), 2)
+        for path in (review / "judge-report.html", self.diff / "rubric-comparison.html"):
+            self.assertIn("包括否认矛盾或无法判断的说明", path.read_text())
+        self.assertNotIn("矛盾说明", (self.baseline / "judge-report.html").read_text())
 
     def test_old_sources_cannot_be_silently_graded_with_the_new_rubric(self):
         self.fx.publish("D6")
@@ -268,3 +290,35 @@ class VisualD7(unittest.TestCase):
         self.assertIsNone(data["cost"]["tokens"]["total"])
         self.fx.request.assert_not_called()
         self.fx.catalog.assert_not_called()
+
+    def test_archived_d7_panels_keep_cost_and_receipt_validation(self):
+        self.fx.frozen_plan("D7", "D7.1")
+        with patch("compare_report.SCORER", "D7.1"):
+            write_report(self.fx.batch, self.fx.rows, paper_suite="D7")
+        visual_review.prepare(self.fx.batch, self.fx.rows)
+        current = judge._plan
+        sources = read(judge.HERE / "d7-reference.json")["judge_sources"]
+
+        def previous(*args):
+            return dict(current(*args), scorer="D7.1", sources=sources)
+
+        with patch("judge._plan", side_effect=previous):
+            for name, out, vote in (("baseline", self.baseline, test_judge.OK),
+                                    ("extended", self.extended, response(input_tokens=10, output_tokens=5))):
+                self.fx.request.return_value = vote
+                self.assertEqual(judge.main(self.fx.args + ["--rubric", name, "--out", str(out)]), 0)
+        self.fx.request.reset_mock()
+        self.fx.catalog.reset_mock()
+        receipt = next((self.extended / "receipts").glob("*.json"))
+        summary = self.extended / "judge-summary.json"
+        for path, field in ((receipt, "usage"), (receipt, "outcome"), (summary, "cost")):
+            original = read(path)
+            path.write_text(json.dumps({k: v for k, v in original.items() if k != field}))
+            with self.assertRaises(ValueError):
+                judge.main(self.compare)
+            path.write_text(json.dumps(original))
+        self.assertEqual(judge.main(self.compare), 0)
+        result = read(self.diff / "rubric-comparison.json")
+        self.assertEqual(result["cost"]["extended"]["tokens"]["total"], 45)
+        self.fx.catalog.assert_not_called()
+        self.fx.request.assert_not_called()

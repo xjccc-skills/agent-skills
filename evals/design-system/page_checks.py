@@ -78,6 +78,7 @@ class _Element:
     task: str = ""
     font: float = 0
     adjacent: str = ""
+    empty_message: bool = False
 
     @property
     def text(self):
@@ -184,9 +185,26 @@ async () => {
         }
         return parts.join(' ');
     }
-    function unitAt(el, side) {
+    function sibling(el, side, skipComments) {
         let next = el[side];
-        while (next && next.nodeType === Node.TEXT_NODE && !next.data.trim()) next = next[side];
+        while (next && ((next.nodeType === Node.TEXT_NODE && !next.data.trim()) ||
+            (skipComments && next.nodeType === Node.COMMENT_NODE))) next = next[side];
+        return next;
+    }
+    function splitNumber(el) {
+        const before = sibling(el, 'previousSibling', true);
+        if (!before || (before instanceof HTMLElement ? !visible(before) : !shown(before))) return false;
+        const prefix = before instanceof HTMLElement ? visibleText(before) : before.textContent;
+        if (!/[\d.．−－﹣-]\s*$/.test(prefix)) return false;
+        const range = document.createRange();
+        range.selectNodeContents(before);
+        const a = range.getBoundingClientRect(), b = el.getBoundingClientRect();
+        return a.top < b.bottom && a.bottom > b.top && Math.abs(b.left - a.right) <= 24;
+    }
+    function unitAt(el, side) {
+        const pending = el.dataset.testid === 'total' && side === 'nextSibling' &&
+            el.closest('[data-testid=panel]') && document.querySelector('[data-testid=compact]');
+        const next = sibling(el, side, pending);
         if (!next) return '';
         if (next.nodeType === Node.TEXT_NODE) {
             if (!shown(next)) return '';
@@ -194,8 +212,12 @@ async () => {
             next.matches('[data-testid],[role],a,button,input,select,textarea') || next.childElementCount) {
             return '';
         }
-        const unit = next.nodeType === Node.TEXT_NODE ? next.data.trim() : visibleText(next).trim();
-        if (!/^[人件元度处趟]$/.test(unit)) return '';
+        let unit = next.nodeType === Node.TEXT_NODE ? next.data.trim() : visibleText(next).trim();
+        if (pending && /^项(?:(?:待办|待处理|未处理|待完成|未完成|剩余)(?:事项|任务)?)?$/.test(unit.replace(/\s/g, ''))) {
+            // A split sign or digit must not turn -2 or 12 into an isolated 2.
+            if (splitNumber(el)) return '';
+            unit = '项';
+        } else if (!/^[人件元度处趟]$/.test(unit)) return '';
         const range = document.createRange();
         range.selectNodeContents(next);
         const a = el.getBoundingClientRect(), b = range.getBoundingClientRect();
@@ -235,6 +257,24 @@ async () => {
             }
         }
         return true;
+    }
+    // An empty list may occupy no space. Look only for a standalone message in its panel.
+    function separateEmptyState(list) {
+        const panel = list.closest('[data-testid=panel]');
+        if (!panel || list.textContent.trim()) return false;
+        const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+        for (let node; node = walker.nextNode();) {
+            const parent = node.parentElement;
+            if (node.data.trim() !== '暂无自选' || !shown(node)) continue;
+            const other = parent.closest('a,button,textarea,select,summary,aside,nav,[role=button],[role=note]');
+            if (other && other !== panel && panel.contains(other)) continue;
+            if (parent !== panel && visibleText(parent).trim() !== '暂无自选') continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const box = range.getBoundingClientRect();
+            if (box.width && box.height && withinBounds(box, parent)) return true;
+        }
+        return false;
     }
     function colors(el) {
         const s = getComputedStyle(el);
@@ -288,6 +328,10 @@ async () => {
         };
     }
     for (const id of Object.keys(elements)) if (counts[id] > 1) delete elements[id];
+    if (counts.picks === 1 && elements.panel?.fits &&
+        separateEmptyState(document.querySelector('[data-testid=picks]'))) {
+        elements.picks = {raw:'', fits:true, empty_message:true};
+    }
     const root = document.documentElement;
     const tokens = {};
     for (const name of ['accent','paper','action','focus','ink','warning']) {

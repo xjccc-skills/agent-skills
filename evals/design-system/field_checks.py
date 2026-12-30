@@ -55,15 +55,24 @@ def _scrapbook(flow):
     flow.step("从预览返回原页继续编辑", "back", lambda v: editing(v, 2, "晚潮"))
 
 
+def _pending_count(total, count):
+    if not total.fits or total.adjacent not in ("", "项"):
+        return False
+    text = total.text + total.adjacent
+    return re.fullmatch(rf"\D*(?<![.．−－﹣-]){count}项(?![项目])\D*", text) is not None
+
+
 def _floatlist(flow):
     def listing(v, compact, priority, rows, count, undo=False):
         names = {1: ("整理报销材料", "09:00"), 2: ("更新下周家长会演示材料", "16:00")}
         return (v["compact"].on is compact and v["priority"].on is priority
                 and v.rows("todo") == [f"todo-{i}" for i in rows]
                 and all(_has(v, f"todo-{i}", *names[i]) for i in rows)
-                and v["total"].fits and re.fullmatch(rf"\D*(?<![.．−－﹣-]){count}项\D*", v["total"].text) is not None
+                and _pending_count(v["total"], count)
                 and v["finish"].fits and (v["undo"].fits if undo else "undo" not in v.elements))
 
+    if not all(_pending_count(view["total"], 2) for view in (flow.view, flow.wide)):
+        browser._note(flow.notes, "直开未确认未完成总数为 2 且单位「项」可见，请核对 total 及相邻单位")
     _start(flow, lambda v: listing(v, False, False, [1, 2], 2), "finish")
     flow.step("紧凑模式仅显示最近待办但仍有两项", "compact", lambda v: listing(v, True, False, [1], 2), "Space")
     flow.step("重要优先切换首项", "priority", lambda v: listing(v, True, True, [2], 2))
@@ -72,6 +81,17 @@ def _floatlist(flow):
     flow.step("撤销恢复重要项", "undo", lambda v: listing(v, True, True, [2], 2))
     flow.step("展开按重要程度列出两项", "compact", lambda v: listing(v, False, True, [2, 1], 2))
     flow.step("关闭重要优先回到时间顺序", "priority", lambda v: listing(v, False, False, [1, 2], 2), "Space")
+
+
+def _picks_match(view, expected):
+    picks, panel = view["picks"], view["panel"].text
+    if not picks.fits:
+        return False
+    teams = re.findall("海港|青山|林湾", panel)
+    if expected:
+        return "暂无自选" not in panel and re.findall("海港|青山|林湾", picks.text) == teams == expected
+    return (not teams and panel.count("暂无自选") == 1
+            and (picks.text == "暂无自选" or picks.empty_message))
 
 
 def _matchday(flow):
@@ -86,15 +106,9 @@ def _matchday(flow):
 
     def board(v, filtered, selected):
         rows = [2, 3] if filtered else [1, 2, 3]
-        picks = v["picks"]
-        if selected:
-            valid_picks = ("暂无自选" not in picks.text
-                           and re.findall("海港|青山|林湾", picks.text) == [names[i] for i in selected])
-        else:
-            valid_picks = picks.text == "暂无自选"
         return (v["filter"].on is filtered and v.rows("club") == [f"club-{i}" for i in rows]
                 and v.rows("pick") == [f"pick-{i}" for i in rows] and all(row(v, i, selected) for i in rows)
-                and picks.fits and valid_picks
+                and _picks_match(v, [names[i] for i in selected])
                 and v["clear"].fits and v["clear"].disabled == (not selected))
 
     _start(flow, lambda v: board(v, False, []), "pick-1", "pick-2", "pick-3")

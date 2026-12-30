@@ -15,6 +15,7 @@ import zlib
 import bench
 import judge
 from compare_report import write_report
+import trial
 from page_checks import VIEWPORTS
 from test_visual_review import fixture_plan
 import visual_review
@@ -250,11 +251,11 @@ class Judging(unittest.TestCase):
         with ZipFile(target / "judge-results.zip") as archive:
             page = archive.read("judge-report.html").decode()
             self.assertIn("交互评分器 D5.1", page)
-            self.assertIn("视觉报告评分器 D7.1", page)
+            self.assertIn(f"视觉报告评分器 {trial.SCORER}", page)
             self.assertIn("离线复核 · 沿用 D5.1 评审回执", page)
             report = json.loads(archive.read("judge-summary.json"))
             self.assertTrue(report["config"]["offline_review"])
-            self.assertEqual(report["scorer"], "D7.1")
+            self.assertEqual(report["scorer"], trial.SCORER)
             self.assertEqual(report["ratings"], json.loads(before[self.out / "judge-summary.json"])["ratings"])
             self.assertEqual(set(archive.namelist()), {"judge-report.html", "judge-summary.json"}
                              | {s for r in self.rows for s in r["screenshots"]})

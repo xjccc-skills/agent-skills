@@ -344,7 +344,7 @@ def screenshots(row):
 
 
 def blind_page(rows, suite=SUITE):
-    rubric = visual_d7.RUBRIC if suite in D7_SUITES else RUBRIC
+    rubric = visual_d7.RUBRIC if suite.removesuffix("-recheck") in D7_SUITES else RUBRIC
     page = [HEAD, "<main><h1>匿名截图</h1>", f"<p>{escape(rubric + SHEET_INSTRUCTIONS)}</p>"]
     by_id = sorted(rows, key=itemgetter("case", "id"))
     for case, items in groupby(by_id, key=itemgetter("case")):

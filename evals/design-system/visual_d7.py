@@ -19,6 +19,8 @@ PROMPT = (
     "各段文字单行、不超过 500 字。看不到两张图时只返回空对象 {}。"
 )
 LABELS = {"baseline": "基准量表", "extended": "扩展量表"}
+REVIEW_NOTE = ("共同评委填写了矛盾说明的页面列入待核，包括否认矛盾或无法判断的说明。"
+               "请结合原图核实，待核数量不能用作缺陷数。")
 
 
 def select(source, requested=None):
@@ -85,9 +87,9 @@ def compare(groups, baseline, extended, suite):
             for arm, key in sorted(group.items()):
                 before, after = (fmean(sum(panel[j][key]["scores"]) for j in common)
                                  for panel in (baseline, extended))
-                conflicts = sum(bool(extended[j][key]["contradiction"]) for j in common)
+                note_count = sum(bool(extended[j][key]["contradiction"]) for j in common)
                 arms[arm] = dict(id=key, baseline=before, extended=after,
-                                 delta=after - before, contradictions=conflicts)
+                                 delta=after - before, contradictions=note_count)
             triples.append(dict(model=model, case=case, repeat=repeat, common=len(common), arms=arms))
     arms = {}
     for arm in "ABC":
@@ -118,7 +120,7 @@ def comparison_page(summary):
             '同一评委在两次独立评审中均评齐三卷才纳入。组内评委等权，各组等权。</p>',
             '<p>分差反映更换量表后的评分变化，不能据此断言界面质量提高。</p>',
             '<div class="tables"><section><h2>各组视觉均分</h2>',
-            '<p>分差为扩展减基准。至少一位共同评委指出可见矛盾的页面计入待核。</p>',
+            f'<p>分差为扩展减基准。{REVIEW_NOTE}</p>',
             '<table><thead><tr><th>组别</th><th>基准</th><th>扩展</th><th>分差</th><th>待核页</th></tr></thead><tbody>']
     for arm, data in summary["arms"].items():
         page.append(f'<tr><th scope="row">{arm} 组</th><td>{number(data["baseline"])}</td>'
@@ -140,6 +142,6 @@ def comparison_page(summary):
                     f'第 {g["repeat"]} 轮 · {g["common"]} 位共同评委</summary><div style="padding:0 1rem .5rem">')
         for arm, row in g["arms"].items():
             page.append(f'<p>{arm} · <code>{row["id"]}</code> · 基准 {number(row["baseline"])} '
-                        f'· 扩展 {number(row["extended"])} · 矛盾待核 {row["contradictions"]} 票</p>')
+                        f'· 扩展 {number(row["extended"])} · 说明待核 {row["contradictions"]} 票</p>')
         page.append('</div></details>')
     return "".join(page) + "</main></body></html>\n"

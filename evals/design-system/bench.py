@@ -27,7 +27,8 @@ HOSTS = ("codex", "ollama", "command")
 CHANNELS = ("chrome", "chromium")
 ORDERS = ("ABC", "BCA", "CAB", "ACB", "CBA", "BAC")
 DEMO = "demo-fixtures"
-ARCHIVES = {"D4.1": "d4-reference.json", "D5.1": "d5-reference.json", "D6.1": "d6-reference.json"}
+ARCHIVES = {"D4.1": "d4-reference.json", "D5.1": "d5-reference.json", "D6.1": "d6-reference.json",
+            "D7.1": "d7-reference.json"}
 REFERENCES = {"D2": "d2-reference.json", "D3": "d3-reference.json"}
 FILES = ("trial.py", "bench.py", "model_hosts.py", "page_checks.py", "render_page.py",
          "compare_report.py", "visual_review.py", "dispatch_guard.py",
@@ -209,7 +210,7 @@ def read_plan(out, *, recheck=False):
     plan = visual_review._read_object(out, "plan.json")
     suite = plan.get("suite") if isinstance(plan, dict) else None
     if not isinstance(suite, str) or suite not in (FROZEN_SUITES if recheck else PAPER_SUITES):
-        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2 至 D6 系列原卷")
+        raise ValueError("批次版本不匹配。旧批次请用原提交续跑，recheck 仅复查冻结的 D2 至 D7 系列原卷")
     if recheck:
         check_frozen(plan)
     elif plan != build_plan(plan["config"], plan["seed"], suite=suite):
@@ -315,6 +316,21 @@ def read_record(out, row):
     return record, data
 
 
+def _usage(record):
+    inputs, outputs = (record["usage"].get(k) for k in ("input_tokens", "output_tokens"))
+    return dict(input_tokens=inputs, output_tokens=outputs, seconds=record["seconds"],
+                tokens=inputs + outputs if inputs is not None and outputs is not None else None)
+
+
+def _check_usage(saved, record):
+    if saved["dispatch"] not in ("answered", "error"):
+        return
+    if any(saved[name] != ("" if v is None else str(v)) for name, v in _usage(record).items()):
+        raise ValueError(f"{saved['id']} 原答回执用量与原评分不符")
+    if (record["status"] == "error") != (saved["dispatch"] == "error"):
+        raise ValueError(f"{saved['id']} 原答回执状态与原评分不符")
+
+
 def grade(out, row, config, source):
     key = row["id"]
     result = dict(row, status="missing", dispatch="answered", seconds=None, tokens=None,
@@ -326,11 +342,7 @@ def grade(out, row, config, source):
     if completed is None:
         return dict(result, dispatch="pending", reason="已签发但未收齐回执和原答")
     record, data = completed
-    counts = [record["usage"].get(k) for k in ("input_tokens", "output_tokens")]
-    result["input_tokens"], result["output_tokens"] = counts
-    if None not in counts:
-        result["tokens"] = sum(counts)
-    result["seconds"] = record["seconds"]
+    result.update(_usage(record))
     if record["status"] == "error":
         return dict(result, dispatch="error", reason="模型请求失败 · " + record["error"])
     raw = data.decode()
@@ -389,16 +401,19 @@ def score(out, plan, *, source=None, graded=None, paused=(), jobs=1, previous=No
 
 
 def recheck_batch(source, out, *, jobs=1, dry_run=False, expect_answers=None, expect_coverage=None):
-    if source.is_relative_to(ROOT) or out.is_relative_to(source) or out.exists():
+    if source.is_relative_to(ROOT) or out.is_relative_to(ROOT) or out.is_relative_to(source) or out.exists():
         raise ValueError("保留原目录，请选择仓库和原批次以外的新目录")
     plan = read_plan(source, recheck=True)
     config = plan["config"]
+    receipts = {}
     available = completed = 0
     for row in plan["trials"]:
         result = read_record(source, row)
         if result is not None:
             completed += 1
             record, data = result
+            if plan.get("scorer") == "D7.1":
+                receipts[row["id"]] = record
             if record["status"] == "ok" and document(data.decode()):
                 available += 1
     if not completed:
@@ -411,9 +426,13 @@ def recheck_batch(source, out, *, jobs=1, dry_run=False, expect_answers=None, ex
     previous = None
     if plan.get("scorer") in ARCHIVES:
         from recheck_delta import original_scores
-        if (source / "dispatch.json").exists():
+        if plan["scorer"] == "D7.1" or (source / "dispatch.json").exists():
+            visual_review._path(source, "dispatch.json")
             dispatch_guard.check_progress(source, "summary.json")
         previous = original_scores(source, plan)
+        if previous is not None:
+            for key, record in receipts.items():
+                _check_usage(previous[key], record)
     print(f"{plan['suite']} 原卷 · {len(config['models'])} 款 · 可重绘 {available}/{len(plan['trials'])} · "
           f"{config['browser']} {config['browser_version']} · 生成与评委请求均为 0")
     if dry_run:
@@ -457,7 +476,7 @@ def main(argv=None):
     run = modes.add_parser("run", allow_abbrev=False, help="start a batch, may consume quota")
     resume = modes.add_parser("resume", allow_abbrev=False, help="send unissued trials only, may consume quota")
     recheck = modes.add_parser("recheck", allow_abbrev=False,
-                               help="check frozen D2 through D6 answers offline in a new directory")
+                               help="check frozen D2 through D7 answers offline in a new directory")
     recheck.add_argument("--jobs", type=int, default=1, help="parallel offline renderers (default 1)")
     recheck.add_argument("--dry-run", action="store_true", help="verify saved inputs without browser or inference")
     count = recheck.add_mutually_exclusive_group()

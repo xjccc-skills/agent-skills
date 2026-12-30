@@ -10,6 +10,18 @@ from render_page import document
 
 
 class ProductCases(unittest.TestCase):
+    def test_total_requires_one_unsigned_count_and_one_visible_unit(self):
+        for raw, adjacent, fits, ok in (
+            ("待完成 2 项", "", True, True), ("2", "项", True, True), ("待完成 2", "项", True, True),
+            ("2", "", True, False), ("2", "件", True, False), ("2 项", "项", True, False),
+            ("2", "项", False, False), ("2 件", "项", True, False), ("1", "项", True, False),
+            ("12", "项", True, False), ("2.2", "项", True, False), ("－2", "项", True, False),
+            ("完成 1，剩 2", "项", True, False), ("-2 项", "", True, False), ("2 项目管理", "", True, False),
+        ):
+            with self.subTest(raw=raw, adjacent=adjacent, fits=fits):
+                total = browser._Element(raw=raw, adjacent=adjacent, fits=fits)
+                self.assertIs(field_checks._pending_count(total, 2), ok)
+
     def test_six_distinct_briefs_without_examples_or_answer_keys(self):
         ids = cases.TITLES.keys()
         self.assertEqual(set(ids), {"scrapbook", "floatlist", "matchday", "receipt", "director", "poster"})

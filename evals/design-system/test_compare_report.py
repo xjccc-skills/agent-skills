@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from compare_report import write_report
+import trial
 
 
 class ComparisonReport(unittest.TestCase):
@@ -114,10 +115,10 @@ class ComparisonReport(unittest.TestCase):
             row.update(dispatch="pending", tokens=None, seconds=None)
         write_report(self.out, self.rows, paused=["<暂停>"])
         data = json.loads((self.out / "summary.json").read_bytes())
-        self.assertEqual(data["scorer"], "D7.1")
+        self.assertEqual(data["scorer"], trial.SCORER)
         self.assertEqual(data["paused"], ["<暂停>"])
         page = (self.out / "report.html").read_text()
-        self.assertIn("评分器 D7.1", page)
+        self.assertIn(f"评分器 {trial.SCORER}", page)
         self.assertIn("&lt;暂停&gt;", page)
         self.assertNotIn("暂停", (self.out / "blind.html").read_text())
         arm = data["overall"]["arms"]["A"]

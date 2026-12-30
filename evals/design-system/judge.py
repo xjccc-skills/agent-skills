@@ -243,7 +243,7 @@ def _receipt_vote(saved, plan):
     outcome = saved.get("outcome")
     if "error" in vote and (not vote["error"].strip() or vote["error"].strip() in (UNISSUED, NO_RECEIPT)):
         raise ValueError("已签发的评分回执不能使用缺失占位")
-    if plan["scorer"] == SCORER:
+    if plan["scorer"] in ("D7.1", SCORER):
         if (outcome not in ("rated", "invalid", "missing")
                 or (outcome == "rated") != ("scores" in vote)):
             raise ValueError("评分回执状态与评分不符")
@@ -456,6 +456,8 @@ def _review_plan(saved, original, evidence, eligible, groups, points):
             raise ValueError("旧版派发计划无法复原，D5.1 未保存未入选评委的同权重别名")
     elif saved.get("scorer") == "D6.1" and evidence["scorer"] in (None, "D4.1", "D5.1", "D6.1"):
         expected.update(scorer="D6.1", sources=_read_object(HERE, "d6-reference.json")["judge_sources"])
+    elif saved.get("scorer") == "D7.1" and evidence["scorer"] in (None, "D4.1", "D5.1", "D6.1", "D7.1"):
+        expected.update(scorer="D7.1", sources=_read_object(HERE, "d7-reference.json")["judge_sources"])
     if saved != expected or not any(jobs.values()):
         raise ValueError("评委、派发计划、图版、评分或原评审版本不匹配")
 
@@ -482,7 +484,7 @@ def _check_saved_ratings(source, results, usage, scorer):
                 raise ValueError(f"{key} 评分回执与原评审汇总不符")
             previous_usage[judge, key] = usage[judge, key]
     # If interrupted after a resumed dispatch, only the earlier claims were published.
-    if scorer == SCORER and summary.get("cost") != _cost(previous_usage):
+    if scorer in ("D7.1", SCORER) and summary.get("cost") != _cost(previous_usage):
         raise ValueError("评分回执用量与原评审汇总不符")
 
 

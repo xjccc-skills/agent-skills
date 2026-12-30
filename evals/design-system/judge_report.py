@@ -13,7 +13,7 @@ SOURCES = {**{suite: f"{suite} 原始截图" for suite in ("D2", *PAPER_SUITES)}
 
 OPPOSING = {"C-B": "opposing", "A-B": "opposing_a_b", "C-A": "opposing_c_a"}
 FLAGS = {"low_coverage": "共同评委不足 2 位",
-         "contradiction": "画面内容矛盾待核",
+         "contradiction": "矛盾说明待核",
          **{flag: f"{pair} · 评委偏好相反" for pair, flag in OPPOSING.items()},
          "visual_gap": "视觉至少 9 分且交互低于 6 分",
          "interaction_gap": "交互至少 9 分且视觉低于 6 分",
@@ -65,7 +65,7 @@ def _sample(arm, key, panel, matched, means, points, dimensions):
             info.append(f'<p><strong>{escape(judge)} · {sum(row["scores"])} 分{label}</strong>'
                         f'<br>{marks}<br>{escape(row["note"])}</p>')
             if row.get("contradiction"):
-                info.append(f'<p class="notes">矛盾依据 · {escape(row["contradiction"])}</p>')
+                info.append(f'<p class="notes">待核原文 · {escape(row["contradiction"])}</p>')
     images = screenshots({"id": key, "screenshots": visual._images(key)})
     return f'<article id="paper-{key}"><div>{"".join(info)}</div>{images}</article>'
 
@@ -96,9 +96,9 @@ def _flag_group(review, slot, group, panel, matched, points):
         mean = fmean(scores)
         page = dict(context, arm=arm, id=key, visual=mean, interaction=points.get(key))
         if "contradiction" in review:
-            conflicts = {j: panel[j][key]["contradiction"] for j in matched if panel[j][key]["contradiction"]}
-            if conflicts:
-                review["contradiction"].append(dict(page, dimension=visual_d7.DIMENSIONS[0], evidence=conflicts))
+            notes = {j: panel[j][key]["contradiction"] for j in matched if panel[j][key]["contradiction"]}
+            if notes:
+                review["contradiction"].append(dict(page, dimension=visual_d7.DIMENSIONS[0], evidence=notes))
         if max(scores) - min(scores) >= 2:
             review["judge_spread"].append(dict(page, highest=max(scores), lowest=min(scores)))
         if key in points:
@@ -111,6 +111,8 @@ def _flag_group(review, slot, group, panel, matched, points):
 def _queue(review, anchors):
     html = ['<h2>建议复核</h2><p>提示不改分，一页可命中多项。仅用评齐三卷的共同评委。'
             '偏好相反表示有评委偏好左侧，也有人偏好右侧。方向相反指同一对照的视觉均差与交互分差一正一负，平局不计。</p>']
+    if "contradiction" in review:
+        html.append(f"<p>{visual_d7.REVIEW_NOTE}</p>")
     for key, entries in review.items():
         title = FLAGS[key]
         unit = "份" if key in ("visual_gap", "interaction_gap", "judge_spread", "contradiction") else "组"
