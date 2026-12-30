@@ -19,6 +19,10 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+[R34 尾空格对照、单开输出与自动脱敏](evals/development-upgrade/r34/README.md)
+
+[R33 Mac 实测与四处误报](evals/development-upgrade/r34/history/README.md)
+
 [R33 双题重复盲测与逐样本诊断](evals/development-upgrade/r33/README.md)
 
 [R32 Mac 实测和两份错值](evals/development-upgrade/r33/history/README.md)
