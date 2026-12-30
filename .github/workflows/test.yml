@@ -187,3 +187,13 @@ jobs:
         run: |
           python3 -B r31.py smoke --revision "$(git rev-parse HEAD)"
           python3 -B -m unittest discover -p 'test_*.py'
+
+      - name: Verify R32 sealed R31 import, 17 remaining trials and offline replay
+        working-directory: evals/development-upgrade/r32
+        run: |
+          python3 -B -m unittest discover -p 'test_*.py'
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 -B make_mac32.py "$tmp/R32-Mac.zip"
+          unzip -q "$tmp/R32-Mac.zip" -d "$tmp"
+          "$tmp/R32-Mac/smoke.command"
