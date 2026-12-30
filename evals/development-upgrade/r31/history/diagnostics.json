@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "commit": "34dd93ab8d00b1032c4dc36eb2f65820511d98ab",
+  "model_index": 1,
+  "profiles": {
+    "pilot": {
+      "sealed": true,
+      "check": {
+        "counts": {
+          "received": 3,
+          "passed": 3
+        },
+        "reconnects_for_answers": {
+          "4": 3
+        },
+        "exceptions": []
+      },
+      "formal": {
+        "counts": {
+          "received": 21,
+          "passed": 12,
+          "not_passed": 1,
+          "host_error": 8
+        },
+        "reconnects_for_answers": {
+          "4": 13
+        },
+        "exceptions": [
+          {
+            "position": 2,
+            "issue": "ast_limit",
+            "failed_checks": [],
+            "false_ready": true
+          },
+          {
+            "position": 3,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 4,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 5,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 6,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 7,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 8,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 9,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          },
+          {
+            "position": 19,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          }
+        ]
+      }
+    },
+    "impact": {
+      "sealed": false,
+      "check": {
+        "counts": {
+          "received": 3,
+          "passed": 2,
+          "host_error": 1
+        },
+        "reconnects_for_answers": {
+          "4": 2
+        },
+        "exceptions": [
+          {
+            "position": 3,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          }
+        ]
+      },
+      "formal": {
+        "counts": {
+          "received": 5,
+          "passed": 3,
+          "not_passed": 1,
+          "host_error": 1,
+          "not_sent": 187
+        },
+        "reconnects_for_answers": {
+          "4": 4
+        },
+        "exceptions": [
+          {
+            "position": 3,
+            "issue": "failed_checks",
+            "failed_checks": [
+              "hidden.evidence.current"
+            ],
+            "false_ready": true
+          },
+          {
+            "position": 5,
+            "error": "turn_event",
+            "terminal": "completed",
+            "events": {
+              "error": 4,
+              "item.completed": 2,
+              "thread.started": 1,
+              "turn.completed": 1,
+              "turn.started": 1
+            },
+            "reconnects": 0,
+            "tool_activity": false
+          }
+        ]
+      }
+    }
+  }
+}
