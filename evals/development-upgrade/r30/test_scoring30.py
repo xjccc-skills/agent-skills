@@ -61,6 +61,16 @@ class ToolTrials(TestCase):
             self.assertEqual(calls.call_count, len(steps))
             return data
 
+    def test_unexpected_edit_key_in_page_answers_is_a_replayable_failure(self):
+        self.plan, self.book, self.papers = matrix("probe", ["read1", "read2"])
+        for task in ("read1", "read2"):
+            self.row = next(r for r in self.plan["trials"] if r["arm"] == "N" and r["task"] == task)
+            result = self.attempt(local(text=encode(dict(ready=True, answer={"edits": {}}))))
+            self.assertEqual((result["status"], result["complete"]), ("ok", 0))
+            for phase in ("first_", ""):
+                for metric in ("scope_missing", "scope_extra", "scope_redundant"):
+                    self.assertIsNone(result[phase + metric])
+
     def test_model_protocol_failures_stay_in_pair_and_keep_usage(self):
         for message, reason in ((local([]), "empty_selection"), (local(["x"]), "outside_menu"),
                                 (local(["state", "state"]), "duplicate_page"),

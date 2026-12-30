@@ -11,6 +11,7 @@ import numeric24
 import project26
 import tasks28
 from paper import decode
+from routing28 import PROBES
 
 
 # grading27.feedback appends a local issue. Keep only public input constraints.
@@ -60,7 +61,7 @@ def annotate(data, prefix, reply):
     if data[issue] == "fields_or_expression" and task.startswith(("next-simple", "next-repo", "next-proof")):
         data[issue] = "fields"
     values = dict(scope_missing=None, scope_extra=None, scope_redundant=None, unlimited_pass=None)
-    if data[prefix + "status"] == "ok":
+    if task not in PROBES and data[prefix + "status"] == "ok":
         answer = decode(reply.raw)["answer"]
         if "edits" in answer:
             old, expected = _contract(task)
