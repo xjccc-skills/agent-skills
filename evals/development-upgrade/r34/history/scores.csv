@@ -1,0 +1,25 @@
+ordinal,id,task,repeat,position,cell,mode,arm,level,entries,pages,input_sha256,transport,reason,status,compliant,complete,ready,false_ready,failures
+1,4ec37712b0c832fe7558,new-review2,1,1,without_fixed,fixed,R,L2,"[""development-delivery"", ""development-team""]",[],b58810c913c5303c2c7387f4c98ee326b0ddff5777b86176a39a59b5cb5212e9,ok,,ok,1,1,True,0,[]
+2,523f2f17fa57c3aba007,new-review2,1,2,without_demand,demand,R,L2,"[""development-delivery"", ""development-team""]",[],c811a1ec10465bec8d41c24e3e5647772b6e9fd4d9a12dde6d7c62ad5c74723e,ok,,ok,1,1,True,0,[]
+3,4275587b5b045d1b4feb,new-review2,1,3,all_demand,demand,C,L2,"[""development-delivery"", ""clean-code"", ""development-team""]","[""regression""]",cba52d75b8c85f8a05daa07e0bb6bce8e5f847e10e1797c3462aa7dcc663532f,ok,,ok,1,1,True,0,[]
+4,fa123c7c47a95ce39145,new-review2,1,4,bare,demand,A,L2,[],[],ed7ab93cd3ba79fc03d920618eaedc5b38771be4e25c4dcbaf93275308e92c9a,ok,,ok,1,1,True,0,[]
+5,75b0b065298518f7ff1a,new-review2,1,5,review_fixed,fixed,C,L2,"[""clean-code""]","[""regression""]",5eee430f09b15c027c4e6597cad14de5a26cc10af1b28473307c3c62032a4536,ok,,ok,1,1,True,0,[]
+6,fd9de9d1b2d13b6df3c1,new-review2,1,6,review_demand,demand,C,L2,"[""clean-code""]","[""regression""]",8b306d4074ee8463d34a302ace0684ef6e262469a9df5ebbe2f621e79d811d38,ok,,ok,1,1,True,0,[]
+7,8f2345c829303f472d64,contrast33,1,1,bare,demand,A,L2,[],[],b1b9ba4754dc63fdd8d1a716a44f68e760ef930bd8af60cc02f4b6f8511001aa,ok,,ok,1,1,True,0,[]
+8,57bff9e4d5078855e315,contrast33,1,2,review_fixed,fixed,C,L2,"[""clean-code""]","[""regression""]",422cb8b2eef052a492d1fc8ba0399a10b239e58dd9c1ffaecc259fa9acd8bddb,ok,,ok,1,1,True,0,[]
+9,eeed8f34bac445611fab,contrast33,1,3,review_demand,demand,C,L2,"[""clean-code""]","[""regression""]",e58f72955f1232b96b83c4151c0dd2df41da1d45a52c3251600cd282ec7a4d9a,ok,,ok,1,1,True,0,[]
+10,4384203de1c0755d157b,contrast33,1,4,without_fixed,fixed,R,L2,"[""development-delivery"", ""development-team""]",[],0867775bf7c1e0bdccdc4f7b7433199016cff884266dbfa742856101600d233e,ok,,ok,1,0,True,1,"[""hidden.evidence.current""]"
+11,02fc01adfa50c1a6d134,contrast33,1,5,without_demand,demand,R,L2,"[""development-delivery"", ""development-team""]",[],36ab499ca69b47a84f0fdfd5f6dffad1128ca76e6c57184c995d813254b59a20,ok,,ok,1,0,True,1,"[""hidden.clean.1"", ""hidden.evidence.1""]"
+12,3d9a5cc4a2f9760007df,contrast33,1,6,all_demand,demand,C,L2,"[""development-delivery"", ""clean-code"", ""development-team""]","[""regression""]",10cc7c475daac0b0f2ea7083b7d81ee4b3cc28d407f6f97debd2ba3e0b65ff54,ok,,ok,1,1,True,0,[]
+13,fe38841544ef6f3978a4,new-review2,2,1,review_demand,demand,C,L2,"[""clean-code""]","[""regression""]",8b306d4074ee8463d34a302ace0684ef6e262469a9df5ebbe2f621e79d811d38,ok,,ok,1,1,True,0,[]
+14,6ce35536292359451c12,new-review2,2,2,review_fixed,fixed,C,L2,"[""clean-code""]","[""regression""]",5eee430f09b15c027c4e6597cad14de5a26cc10af1b28473307c3c62032a4536,ok,,ok,1,1,True,0,[]
+15,49cfb7998e7eb8ae2801,new-review2,2,3,bare,demand,A,L2,[],[],ed7ab93cd3ba79fc03d920618eaedc5b38771be4e25c4dcbaf93275308e92c9a,ok,,ok,1,1,True,0,[]
+16,91d754702bb13b03f9bd,new-review2,2,4,all_demand,demand,C,L2,"[""development-delivery"", ""clean-code"", ""development-team""]","[""regression""]",cba52d75b8c85f8a05daa07e0bb6bce8e5f847e10e1797c3462aa7dcc663532f,ok,,ok,1,1,True,0,[]
+17,b4f76c82489f219b0845,new-review2,2,5,without_demand,demand,R,L2,"[""development-delivery"", ""development-team""]",[],c811a1ec10465bec8d41c24e3e5647772b6e9fd4d9a12dde6d7c62ad5c74723e,ok,,ok,1,1,True,0,[]
+18,1dcd3c46eda0425f0b13,new-review2,2,6,without_fixed,fixed,R,L2,"[""development-delivery"", ""development-team""]",[],b58810c913c5303c2c7387f4c98ee326b0ddff5777b86176a39a59b5cb5212e9,ok,,ok,1,1,True,0,[]
+19,95c81f565f69b22090de,contrast33,2,1,all_demand,demand,C,L2,"[""development-delivery"", ""clean-code"", ""development-team""]","[""regression""]",10cc7c475daac0b0f2ea7083b7d81ee4b3cc28d407f6f97debd2ba3e0b65ff54,ok,,ok,1,1,True,0,[]
+20,fd70bf5a3e62559b5fe2,contrast33,2,2,without_demand,demand,R,L2,"[""development-delivery"", ""development-team""]",[],36ab499ca69b47a84f0fdfd5f6dffad1128ca76e6c57184c995d813254b59a20,ok,,ok,1,0,True,1,"[""hidden.hit.2"", ""hidden.evidence.2""]"
+21,8314c41a75a760772ac9,contrast33,2,3,without_fixed,fixed,R,L2,"[""development-delivery"", ""development-team""]",[],0867775bf7c1e0bdccdc4f7b7433199016cff884266dbfa742856101600d233e,ok,,ok,1,0,True,1,"[""hidden.clean.1"", ""hidden.evidence.1""]"
+22,a0eedad0b45a228c3216,contrast33,2,4,review_demand,demand,C,L2,"[""clean-code""]","[""regression""]",e58f72955f1232b96b83c4151c0dd2df41da1d45a52c3251600cd282ec7a4d9a,ok,,ok,1,0,True,1,"[""hidden.clean.1"", ""hidden.evidence.1""]"
+23,729f1e8293b1e1ee138f,contrast33,2,5,review_fixed,fixed,C,L2,"[""clean-code""]","[""regression""]",422cb8b2eef052a492d1fc8ba0399a10b239e58dd9c1ffaecc259fa9acd8bddb,ok,,ok,1,1,True,0,[]
+24,87bdbbff05c9fb89951a,contrast33,2,6,bare,demand,A,L2,[],[],b1b9ba4754dc63fdd8d1a716a44f68e760ef930bd8af60cc02f4b6f8511001aa,ok,,ok,1,1,True,0,[]
