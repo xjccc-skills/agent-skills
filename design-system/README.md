@@ -1,9 +1,26 @@
-# Design System
+# Design System 1.0
 
 Plan the visual decisions for a screen before implementation. Use the
 [design-system entry](skills/design-system/SKILL.md) on its own or with
 Development Team. The host chooses the model. No framework, package install
 in the target project or network connection is required to read the guides.
+
+## 撤销之后，键盘焦点在哪里？
+
+在已有项目里，Design System 会先找可复用的控件和主题，再按问题选读设计指南。遇到删除、筛选或撤销，它会提醒开发者检查数据、焦点和下一步操作。需要团队沿用的决定可以写进项目的 `DESIGN.md`。
+
+我们在链接清理和食材换算两道题中，对比了原提示和加入技能三段指导后的结果。每题每组只生成一次，同一份实现要在 390 和 1280 像素下都通过才算通过。
+
+| 检查项 | 原提示 | 加入三段指导 |
+| --- | ---: | ---: |
+| 键盘焦点按预期转移 | 0/2 | 2/2 |
+| 撤销恢复数据并保留其他改动 | 2/2 | 2/2 |
+| 长列表中未检测到遮挡（仅食材题） | 0/1 | 1/1 |
+| 视觉均分（满分 10） | 9.5 | 9.0 |
+
+原提示生成的撤销条在窄屏遮住了库存输入框 41 px。加入三段指导后，同一操作下未测到遮挡。两组原有功能检查都拿到满分，视觉均分没有提高。第三题因限流缺少完整对照。
+
+[阅读图文实测与复验步骤](../evals/design-system/D10-results.md) · [逐题数据](../evals/design-system/d10/results.csv)
 
 ## 使用方法
 

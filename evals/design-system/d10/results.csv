@@ -1,0 +1,10 @@
+case,arm,status,functional,recovery,focus,clear,first,bottom390,bottom1280,astra,sol,input_tokens,cached_input_tokens,output_tokens
+link,O,rated,10,True,False,,True,693,427,10,8,147260,81248,1940
+link,F,rated,10,True,True,,True,693,427,9,8,146961,70645,2202
+link,S,rated,10,True,True,,True,693,427,10,8,187628,96616,2474
+proofread,F,429,,,,,,,,,,,,
+proofread,S,429,,,,,,,,,,,,
+proofread,O,rated,10,True,False,,False,904,613,9,9,110684,50405,1184
+ingredients,S,rated,10,True,True,True,False,1088,648,10,10,195573,85303,2356
+ingredients,O,rated,10,True,False,False,False,1088,648,10,10,195984,102224,2348
+ingredients,F,rated,10,True,True,True,False,1088,648,10,9,172653,97352,2294

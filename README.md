@@ -20,6 +20,33 @@ Development Delivery includes the shorter `deliver` entry. Use
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
 
+## Design System 1.0
+
+[Design System](design-system/) helps an agent reuse project components, choose
+guidance for the screen at hand and check what happens after a user acts.
+It works on its own in Codex and Claude Code.
+
+In a browser trial, we compared two prompts on a link cleaner and an ingredient
+calculator. One added three excerpts from the skill to the original request.
+The same model ran each prompt once per task. A check counted as a pass only
+when it passed at both 390 and 1280 px.
+
+| Check | Original prompt | With design guidance |
+| :---- | --------------: | -------------------: |
+| Keyboard focus reached the next action or field | 0/2 | 2/2 |
+| Undo restored data and preserved other edits | 2/2 | 2/2 |
+| Undo bar left the long form unobstructed | 0/1 | 1/1 |
+
+The recipe form generated from the original prompt scored 10/10 in a visual
+review of a short list.
+With seven ingredients, its undo bar covered 41 px of an input on the narrow
+screen. We found no overlap in the same test with the excerpts. Across both
+tasks, mean visual scores were 9.5/10 for the original prompt and 9.0/10
+with the excerpts.
+See the [illustrated case study (中文)](evals/design-system/D10-results.md)
+and [per-task data](evals/design-system/d10/results.csv). A third task lacked
+complete results and is excluded from the comparison.
+
 ## Global development policy
 
 For every implementation, bug fix, or refactor, run Development Delivery and
