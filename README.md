@@ -22,6 +22,15 @@ and invocation details.
 
 ## Development skills
 
+[三组都答对了 23 份，为什么还要改开发 Skills？](evals/development-upgrade/r45/README.md) · [72 份逐卷数据](evals/development-upgrade/r45/trials.csv)
+
+On 12 tasks repeated twice, all three setups passed 23 of 24 trials.
+The optimized guides used 13.36% fewer tokens than the full main entries
+and 8.03% more than the same tasks without skills.
+
+<details>
+<summary>Earlier development experiments</summary>
+
 [R37 同首稿工程修复与隐藏测试](evals/development-upgrade/r37/README.md)
 
 [R36 Mac 实测和四份异常答卷诊断](evals/development-upgrade/r37/history/README.md)
@@ -92,6 +101,8 @@ with both preselected and model-selected material using `--suite retest --both`.
 See the [R22 试跑复核](evals/development-upgrade/r23/R22-REVIEW.md)
 and [R21 实测与离线复核](evals/development-upgrade/r21/results/REPORT.md)
 for historical evidence.
+
+</details>
 
 ## Design System 1.0
 
