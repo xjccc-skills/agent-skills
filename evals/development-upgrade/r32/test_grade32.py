@@ -8,6 +8,7 @@ import grade32
 import journal31
 from paper import encode
 from records23 import load
+from replay31 import archived_guides
 from test_runner28 import answer
 from test_transport31 import fallback, stream
 import transport31
@@ -20,6 +21,7 @@ def receipt(projection, text):
 
 class GradeTests(unittest.TestCase):
     @classmethod
+    @archived_guides()
     def setUpClass(cls):
         meta = load(HERE / "history/status.json")
         cls.projections = load(HERE / "history/events.json")

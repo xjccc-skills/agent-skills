@@ -12,6 +12,7 @@ import campaign33
 import campaign34
 import evidence34
 from paper import encode
+from replay31 import archived_guides
 import r34
 import report34
 from test_evidence34 import run
@@ -52,6 +53,7 @@ def control(trial, event, delta, probe):
 
 class R34History(TestCase):
     @classmethod
+    @archived_guides()
     def setUpClass(cls):
         cls.doc = read("README.md")
         cls.meta = json.loads(read("status.json"))

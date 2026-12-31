@@ -13,6 +13,7 @@ import campaign33
 import campaign35
 import evidence35
 from paper import encode
+from replay31 import archived_guides
 import r35
 import report35
 from test_evidence34 import run
@@ -72,6 +73,7 @@ def first_output(samples, mask, change):
 
 class R35History(TestCase):
     @classmethod
+    @archived_guides()
     def setUpClass(cls):
         cls.meta = json.loads(read("status.json"))
         cls.events = json.loads(read("events.json"))

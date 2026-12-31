@@ -1,8 +1,13 @@
 """Recreate the scored Work Mode inputs. The public tables contain no raw answers or CLI metrics."""
 import csv
+import sys
 from unittest import TestCase
 
 import campaign31 as c
+
+# The R32 continuation owns the frozen R31 inputs.
+sys.path.insert(0, str(c.HERE.parent / "r32"))
+from replay31 import archived_guides
 
 RESULTS = c.HERE / "results"
 
@@ -13,6 +18,7 @@ def read(name):
 
 
 class Observations(TestCase):
+    @archived_guides()
     def test_frozen_questions_and_first_answer_totals(self):
         rows = read("scores.csv")
         _, trials = c.build(rows[0]["model"], "codex-cli 0.172.0-alpha.2", "0" * 40,

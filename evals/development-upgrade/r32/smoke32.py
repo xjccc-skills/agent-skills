@@ -20,7 +20,7 @@ def fixture(base):
     status = load(HERE / "history" / "status.json")
     meta = {key: status[key] for key in ("model", "version", "revision", "seed", "plan")}
     meta["parent"] = None
-    plan, trials = c.build(meta["model"], meta["version"], meta["revision"], meta["seed"], c.BLOCKS)
+    plan, trials = origin32.original_plan(meta)
     if plan != meta["plan"]:
         raise ValueError("模拟计划不匹配")
     private = base / "private"

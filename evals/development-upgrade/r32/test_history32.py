@@ -10,6 +10,7 @@ from bootstrap32 import HERE
 import campaign31 as campaign
 import journal31
 import report31
+from replay31 import archived_guides
 import transport31
 
 HISTORY = HERE / "history"
@@ -51,6 +52,7 @@ class History(TestCase):
         for key in ("model", "version", "revision"):
             self.assertIn(self.meta[key], self.doc)
 
+    @archived_guides()
     def test_original_dispatch_prefix_and_remaining_blocks(self):
         meta = self.meta
         plan, trials = campaign.build(meta["model"], meta["version"], meta["revision"], meta["seed"], campaign.BLOCKS)

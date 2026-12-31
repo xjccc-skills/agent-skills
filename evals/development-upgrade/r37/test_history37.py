@@ -15,6 +15,7 @@ import campaign33
 import campaign36
 import evidence35
 from paper import encode
+from replay31 import archived_guides
 import r36
 import report36
 from test_history36 import control, first_output, read as read_r35
@@ -44,6 +45,7 @@ def compact(diff):
 
 class R36History(TestCase):
     @classmethod
+    @archived_guides()
     def setUpClass(cls):
         cls.meta = json.loads(read("status.json"))
         cls.events = json.loads(read("events.json"))

@@ -6,6 +6,7 @@ import campaign33 as c
 import evidence33
 import host33
 from paper import digest, encode
+from replay31 import archived_guides
 
 VERSION = "codex-cli 0.178.0"
 MODEL = "gpt-example"
@@ -42,7 +43,9 @@ class Design(unittest.TestCase):
             old = list(csv.DictReader(src))
         ordinals = dict(bare=4, review_fixed=5, review_demand=6, without_fixed=16,
                         without_demand=20, all_demand=18)
-        for t in self.trials:
+        with archived_guides():
+            _, trials = c.build(MODEL, VERSION, REV, SEED)
+        for t in trials:
             row = old[ordinals[t.row["cell"]]]
             self.assertEqual(t.row["guide_bytes"], int(row["first_guide_bytes"]))
             self.assertEqual(t.row["level"], "L2")

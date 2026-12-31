@@ -14,6 +14,7 @@ import journal31
 from paper import decode, encode
 from records23 import dispatch_lock
 from r36 import open_session
+from replay31 import archived_guides
 from smoke35 import Synthetic, VERSION
 from test_transport31 import fallback, stream
 from test_history36 import control, read as history
@@ -347,6 +348,7 @@ class Batch(unittest.TestCase):
             self.assertEqual(p["cached_delta"], p["input_delta"])
             self.assertEqual(int(p["elapsed_ns_delta"]), (b - a) * 1000000)
 
+    @archived_guides()
     def test_replay_two_r35_rounds_by_prompt_without_inventing_a_third(self):
         # Match the sixteen historical observations by their exact prompt and occurrence.
         archive = {(row["input_sha256"], int(row["repeat"])): row

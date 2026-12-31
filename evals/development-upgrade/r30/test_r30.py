@@ -201,10 +201,10 @@ class Materials(TestCase):
         cfg = dict(self.stage("main", "main"), reader="tool")
         book = m.Book(cfg)
         old = m.prior.Book(cfg)
-        # R29 C read these pages from the working tree. Use their archived bytes after R31.
+        # R29 C used the whole working tree package now archived as W.
         manifest = (m.BASE / "manifest.json").read_bytes()
         self.assertEqual(m.digest(manifest), m.BASE_HASH)
-        for key in ("limits", "regression"):
+        for key in m.base.PACKAGE:
             raw = (m.BASE / m.base.FROZEN[key].name).read_bytes()
             self.assertEqual(m.digest(raw), decode(manifest.decode())[key])
             old.guides["C", key] = raw.decode().strip()

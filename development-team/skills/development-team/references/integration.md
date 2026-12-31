@@ -13,6 +13,12 @@ If both ends pass, inspect the connection. Reopen others only for
 independent defects. Keep verified edits. Split omissions into smaller
 independent tasks.
 
+When resuming, check for an active writer and inspect the current diff
+before applying a late patch. If the contract changed, agree on a fresh
+example and repeat affected checks on the integrated version. Retain
+unaffected evidence. For an interrupted external action, reconcile the
+original operation with its owner before considering another attempt.
+
 For incidents share safe IDs, time and version. After rollback restage
 only on a matching baseline. Before acceptance retest the repair, both
 ends independently and the joined path.

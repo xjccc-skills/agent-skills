@@ -12,7 +12,9 @@ pass. Separate old defects, fixes and omissions.
 
 Check uses and output for mechanical edits. Report trigger, location,
 impact, smallest fix or test and gaps. Repair only if authorized.
-Recheck prior passes, integration and required reviews.
+For shared contracts, trace a real producer value through the consumer
+and check each side against an independent example. Recheck prior passes,
+integration and required reviews.
 
 ## Deeper checks
 

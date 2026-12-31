@@ -8,6 +8,7 @@ from bootstrap33 import HERE
 import campaign31
 import evidence24
 from paper import encode
+from replay31 import archived_guides
 import report31
 import report32
 
@@ -73,6 +74,7 @@ class History(TestCase):
         self.assertEqual([(r["ordinal"], r["original_status"], r["complete"])
                           for r in self.rows if r["transport"] == "warning"], [(3, "error", 1)])
 
+    @archived_guides()
     def test_plan_order_and_input_fingerprints(self):
         old = self.previous
         plan, trials = campaign31.build(old["model"], old["version"], old["revision"], old["seed"], campaign31.BLOCKS)

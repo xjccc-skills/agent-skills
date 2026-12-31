@@ -9,6 +9,7 @@ import grade32
 import grading27
 import journal31
 from paper import decode, encode
+from replay31 import archived_guides
 
 BASE = "1de92ab53f249e09a4b9bc3bdde2530edbfa3574"
 PREFIX = 4  # One passed gate and the original three first answers.
@@ -75,10 +76,15 @@ def _diagnostic(row, raw):
                 peak_nodes=nodes, unlimited_pass=row["unlimited_pass"], failed_checks=decode(row["first_failures"]))
 
 
+def original_plan(meta):
+    with archived_guides():
+        return c.build(meta["model"], meta["version"], meta["revision"], meta["seed"], c.BLOCKS)
+
+
 def inspect(base):
     meta, root, records = _sealed(base / "private")
     version = meta["version"]
-    plan, trials = c.build(meta["model"], version, BASE, meta["seed"], c.BLOCKS)
+    plan, trials = original_plan(meta)
     if plan != meta["plan"] or len(trials) != PREFIX + REMAINING:
         raise ValueError("原计划、题面或评分器与 R31 不符")
     rows, events, details = [], [], []

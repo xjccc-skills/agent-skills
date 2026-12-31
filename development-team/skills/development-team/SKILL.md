@@ -25,5 +25,7 @@ Share relevant paths and redacted evidence. Flag solo fallback.
 
 Trace [integration](references/integration.md) to the first mismatch.
 Verify artifacts, outputs and availability independently. Match receipts
-to local edits. At pauses record changes and gaps. Reconcile owners,
+to local edits. At pauses record the candidate, last verified result,
+pending effects and next owner. On resume compare the live state with
+that record before reusing checks or assigning writes. Reconcile owners,
 dependencies, scope, revision and uncertain effects before retrying.
