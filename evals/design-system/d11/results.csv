@@ -1,0 +1,17 @@
+case,group,status,functional,visual,astra,sol,tokens,input_tokens,cached_input_tokens,output_tokens,guides
+album,none,rated,8,8.5,9,8,14315,5139,0,9176,
+album,design-1.0,rated,8,9,9,9,20857,12275,1906,8582,references/apple-hig.md
+inbox,none,rated,10,8.5,9,8,20272,10274,1099,9998,
+inbox,design-1.0,rated,10,9.5,10,9,27440,19115,3892,8325,references/material-3.md
+tasks,none,rated,10,9.5,10,9,16076,10342,0,5734,
+tasks,design-1.0,rated,10,10,10,10,23602,18399,3934,5203,references/fluent-2.md
+stock,none,rated,10,9.5,10,9,15727,5163,0,10564,
+stock,design-1.0,rated,10,9.5,10,9,28588,18823,1930,9765,references/carbon.md
+itinerary,none,rated,10,8.5,9,8,19174,10518,1215,8656,
+itinerary,design-1.0,rated,10,8.5,9,8,30813,19714,12320,11099,references/responsive-layout.md
+receipt,none,rated,10,9.5,10,9,17864,11011,5295,6853,
+receipt,design-1.0,rated,10,10,10,10,27190,19130,4097,8060,references/responsive-layout.md
+director,none,rated,10,10,10,10,19859,10524,1222,9335,
+director,design-1.0,rated,10,10,10,10,32066,19840,1988,12226,references/fluent-2.md
+poster,none,rated,10,9.5,9,10,21144,10452,1186,10692,
+poster,design-1.0,rated,10,9.5,10,9,29925,19133,4062,10792,references/design-tokens.md references/responsive-layout.md

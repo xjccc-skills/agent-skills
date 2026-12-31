@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>行程编辑</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 24px; background: #f8f7f2; color: #233c37; font: 16px/1.5 system-ui }
+  main, nav, section, label { display: grid; gap: 12px; align-content: start }
+  @media (min-width: 760px) { main { grid-template-columns: 2fr 3fr; gap: 32px } }
+  input, button { min-width: 0; font: inherit; border-radius: 8px; padding: 10px; background: white;
+    border: 1px solid #758e85; color: inherit }
+  nav button { text-align: left }
+  nav button[aria-current=true] { border: 2px solid #145144; background: #e0eee6 }
+  nav button[aria-current=true]::before { content: "✓ " }
+  section button:first-of-type { background: #145144; color: white }
+  [role=alert] { color: #923f26 }
+  h2, p { margin: 0 }
+</style>
+<h1>沿江一日</h1>
+<main>
+  <nav aria-label="站点">
+    <button aria-current="true" data-testid="stop-1">滨海步道 · <span>灯塔</span></button>
+    <button aria-current="false" data-testid="stop-2">老城历史街区与沿江骑楼散步路线 · <span>西门</span></button>
+  </nav>
+  <section data-testid="editor">
+    <h2>编辑集合点</h2>
+    <label>集合点<input data-testid="place" value="灯塔"></label>
+    <p hidden data-testid="error" role="alert">请输入 1 到 8 个汉字</p>
+    <button data-testid="save">保存</button>
+    <button data-testid="undo" hidden>撤销</button>
+  </section>
+</main>
+<script>
+  const stops = [...document.querySelectorAll("nav button")];
+  const [save, undo] = document.querySelectorAll("section button");
+  const input = document.querySelector("input");
+  const error = document.querySelector("p");
+  let current = stops[0], previous;
+  const locationOf = stop => stop.querySelector("span");
+  for (const stop of stops) {
+    stop.onclick = () => {
+      current.ariaCurrent = "false";
+      current = stop;
+      current.ariaCurrent = "true";
+      input.value = locationOf(current).textContent;
+      error.hidden = undo.hidden = true;
+    };
+  }
+  save.onclick = () => {
+    error.hidden = /^\p{Script=Han}{1,8}$/u.test(input.value);
+    if (!error.hidden) return;
+    previous = locationOf(current).textContent;
+    locationOf(current).textContent = input.value;
+    undo.hidden = false;
+  };
+  undo.onclick = () => {
+    locationOf(current).textContent = input.value = previous;
+    undo.hidden = error.hidden = true;
+    input.focus();
+  };
+</script>
+</html>

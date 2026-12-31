@@ -1,0 +1,19 @@
+{
+  "name": "design-system",
+  "version": "1.0.0",
+  "description": "Plan UI changes with existing components, design tokens and responsive checks. Maintain project design decisions across clients.",
+  "author": {
+    "name": "xjccc"
+  },
+  "homepage": "https://github.com/xjccc-skills/agent-skills",
+  "repository": "https://github.com/xjccc-skills/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "design-system",
+    "ui-design",
+    "design-tokens",
+    "accessibility",
+    "responsive-layout"
+  ],
+  "skills": "./skills/"
+}

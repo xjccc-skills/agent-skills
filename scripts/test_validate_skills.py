@@ -26,6 +26,7 @@ class SkillValidationTests(unittest.TestCase):
                 self.write(self.skill_path(name, entry), self.entry(entry))
         self.write(".claude-plugin/marketplace.json", json.dumps({"plugins": claude_entries}))
         self.write(".agents/plugins/marketplace.json", json.dumps({"plugins": codex_entries}))
+        self.write("design-system/skills/design-system/agents/openai.yaml", "interface: {}\n")
         self.write("creative-director/skills/cinetic-native/agents/openai.yaml", "interface: {}\n")
         self.write("development-delivery/skills/deliver/agents/openai.yaml",
                    "policy:\n  allow_implicit_invocation: false\n")
@@ -64,6 +65,10 @@ class SkillValidationTests(unittest.TestCase):
         self.write("clean-code/skills/clean-code/references/a guide.md", "# Setup\n\nStart here.\n")
         self.write("clean-code/skills/clean-code/references/second.md", "Work safely.\n")
         self.check()
+
+    def test_design_system_requires_metadata(self):
+        (self.root / "design-system/skills/design-system/agents/openai.yaml").unlink()
+        self.assert_invalid("openai.yaml: missing")
 
     def test_required_entry_missing(self):
         (self.root / self.skill_path("development-team", "qa-verifier")).unlink()

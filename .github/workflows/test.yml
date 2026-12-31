@@ -26,6 +26,9 @@ jobs:
       - name: Test skill validation regressions
         run: python3 -m unittest discover -s scripts -p 'test_validate_skills.py'
 
+      - name: Verify design references, anonymous papers and paired scoring offline
+        run: python3 -B -m unittest discover -s evals/design-system -p 'test_*.py'
+
       - name: Validate native Cinetic pin and offline readiness utilities
         run: python3 -m unittest discover -s creative-director/examples -p 'test_native*.py'
 
@@ -247,3 +250,12 @@ jobs:
           python3 -B make_mac37.py "$tmp/R37-Mac.zip"
           unzip -q "$tmp/R37-Mac.zip" -d "$tmp"
           "$tmp/R37-Mac/smoke.command"
+
+      - name: Verify synthetic design pages and reports in sandboxed Chrome
+        timeout-minutes: 5
+        run: |
+          python3 -m venv "$RUNNER_TEMP/design-test"
+          source "$RUNNER_TEMP/design-test/bin/activate"
+          python3 -m pip install --quiet playwright==1.56.0
+          google-chrome --version
+          python3 -B -m unittest discover -s evals/design-system -p 'browser_*.py' -v

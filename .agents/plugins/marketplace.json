@@ -31,6 +31,12 @@
       "category": "Development"
     },
     {
+      "name": "design-system",
+      "source": { "source": "local", "path": "./design-system" },
+      "policy": { "installation": "AVAILABLE" },
+      "category": "Design"
+    },
+    {
       "name": "creative-director",
       "source": {
         "source": "local",

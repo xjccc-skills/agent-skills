@@ -10,6 +10,7 @@
 | [**development-delivery**](development-delivery/) | Define acceptance criteria, implement scoped changes, review the result, and verify the final version before delivery. |
 | [**clean-code**](clean-code/) | Review regressions, shared contracts and maintenance costs. Refactor in small, verified steps. |
 | [**development-team**](development-team/) | Use seven independent roles or let the coordinator select roles based on the affected project targets. |
+| [**design-system**](design-system/) | Plan screens, reuse project components and tokens, and maintain design decisions for web, mobile and desktop. |
 | [**creative-director**](creative-director/) | Use [cinetic-native](creative-director/skills/cinetic-native/SKILL.md) for concepts, timed storyboards, production and review with [Leonxlnx’s Cinetic](creative-director/THIRD_PARTY_NOTICES.md). |
 
 Development Delivery includes the shorter `deliver` entry. Use
@@ -18,6 +19,8 @@ Development Delivery includes the shorter `deliver` entry. Use
 `development-delivery:development-delivery` entry remains available. See the
 [Development Delivery guide](development-delivery/) for standalone installation
 and invocation details.
+
+## Development skills
 
 [R37 同首稿工程修复与隐藏测试](evals/development-upgrade/r37/README.md)
 
@@ -90,6 +93,37 @@ See the [R22 试跑复核](evals/development-upgrade/r23/R22-REVIEW.md)
 and [R21 实测与离线复核](evals/development-upgrade/r21/results/REPORT.md)
 for historical evidence.
 
+## Design System 1.0
+
+[Design System](design-system/) helps an agent reuse project components, choose
+guidance for the screen at hand and check what happens after a user acts.
+It works on its own in Codex and Claude Code.
+
+We gave the same model eight interface briefs, once without skills and once
+with the full Design System 1.0 entry and on-demand access to its guides.
+Two reviewers scored anonymous desktop and narrow screenshots. The skill
+scored higher on four briefs and tied on four.
+
+| D11 · eight paired prototypes | No skills | Design System 1.0 |
+| :--- | ---: | ---: |
+| Mean visual score | 9.19/10 | 9.50/10 |
+| Interaction checks passed | 78/80 | 78/80 |
+| Author tokens | 144,431 | 220,481 |
+
+**Can you see how much rope is missing?** Both stocktake pages scored 9.5/10.
+At 375 × 700, the third row fits on the right. On the left, its quantity
+falls below the fold. We measured row positions after scoring.
+
+| No skills | Design System 1.0 |
+| :---: | :---: |
+| ![Stocktake · No skills](evals/design-system/d11/stock-plain-narrow-start.png) | ![Stocktake · Design System 1.0](evals/design-system/d11/stock-skill-narrow-start.png) |
+
+[Eight illustrated comparisons (中文)](evals/design-system/D11-results.md) ·
+[Per-task data](evals/design-system/d11/results.csv) ·
+[Offline viewer](evals/design-system/d11/index.html) (open locally with the image folder intact).
+Each brief ran once per group. The extra 52.7% in author tokens and the small
+visual gain are observations from this run.
+
 ## Global development policy
 
 For every implementation, bug fix, or refactor, run Development Delivery and
@@ -120,6 +154,7 @@ cover the candidate versions.
 /plugin install development-delivery@xjccc-skills
 /plugin install clean-code@xjccc-skills
 /plugin install development-team@xjccc-skills
+/plugin install design-system@xjccc-skills
 /plugin install creative-director@xjccc-skills
 ```
 
@@ -131,6 +166,8 @@ codex plugin marketplace add xjccc-skills/agent-skills
 
 Install the plugins you need from the catalog. For example, run
 `codex plugin add development-team@xjccc-skills` for the team roles.
+For interface design, run `codex plugin add design-system@xjccc-skills`.
+See the [design guide and examples](design-system/README.md).
 For film projects, run `codex plugin add creative-director@xjccc-skills`
 when the catalog includes this version. For a local checkout, see the
 [installation and usage guide](creative-director/README.md#install-and-invoke)
@@ -141,6 +178,22 @@ See [migration from earlier versions](creative-director/README.md#migration).
 The [development guide](development-team/) covers individual development skills.
 
 ## Repository maintenance
+
+Use the [D7 quick start](evals/design-system/D7.md) for independent comparisons
+of the short entry, conditional guidance and two self-checks. The default D7
+set contains twenty regression tasks and four product briefs. Two further
+briefs are held out for a separate run. See the [D6 findings](evals/design-system/D6-results.md)
+for the baseline and the [D6 quick start](evals/design-system/D6.md) for its earlier configuration.
+Existing commands without a suite still run the five D3 tasks.
+See the [D5 findings](evals/design-system/D5-results.md) before rescoring
+saved answers offline. Rebuild a visual report from saved ratings with
+`judge.py review`. The [design trials](evals/design-system/README.md)
+produce paired scores and browser screenshots. Use the offline demo to
+test the workflow, then score visual quality independently on anonymized images.
+Use [judge.py](evals/design-system/judge.py) to get a separate visual
+report from image-capable models. Preview generation and judging counts with `--dry-run`.
+Only `bench.py run`, `bench.py resume` and `judge.py run` without a dry run
+request inference. Codex image judging requires explicit remote opt-in.
 
 For changes to the native adapter, run the [Cinetic evaluation cases](evals/cinetic-native/)
 in fresh sessions. Keep reviewer notes and reference answers outside the plugin.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>仓库盘点</title>
+<style>
+  :root { --ink: #20242a; --warning: #903900 }
+  body { margin: 12px; color: var(--ink) }
+  table { margin: 12px 0; width: 100%; border-collapse: collapse }
+  td, th { padding: 6px; border-bottom: solid 1px #aaa; text-align: right }
+  :is(td, th):first-child { text-align: left }
+  .short td:last-child { color: var(--warning) }
+  @media (width < 600px) {
+    th, td { padding: 4px; font-size: 14px }
+    th:first-child { width: 32% }
+  }
+</style>
+<h1>库存（件）</h1>
+<label><input type="checkbox" data-testid="filter">仅缺货</label>
+<label>搜索 <input type="search" data-testid="query" size="10"></label>
+<table>
+  <thead><tr><th>品名</th><th>库存</th><th>最低量</th><th>缺口</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr data-testid="item-1" class="short"><td>米色防水牛皮纸包装袋（加厚特大号）</td><td>8</td><td>12</td><td>4</td><td>缺货</td></tr>
+    <tr data-testid="item-2"><td>封箱胶</td><td>40</td><td>40</td><td>0</td><td>正常</td></tr>
+    <tr data-testid="item-3" class="short"><td>棉绳</td><td>0</td><td>3</td><td>3</td><td>缺货</td></tr>
+    <tr data-testid="item-4"><td>标签纸</td><td>1020</td><td>120</td><td>0</td><td>正常</td></tr>
+  </tbody>
+</table>
+<p data-testid="empty" hidden>暂无符合条件的物品</p>
+<output data-testid="total">总缺口 7 件</output>
+<script>
+  const filter = document.querySelector('input');
+  const query = document.querySelector('[type=search]');
+  function update() {
+    const rows = [...document.querySelectorAll('tbody tr')];
+    for (const row of rows) {
+      row.hidden = filter.checked && !row.classList.contains('short') || !row.cells[0].textContent.includes(query.value);
+    }
+    const visible = rows.filter(row => !row.hidden);
+    document.querySelector('p').hidden = visible.length > 0;
+    const gap = visible.reduce((sum, row) => sum + Number(row.cells[3].textContent), 0);
+    document.querySelector('output').value = '总缺口 ' + gap + ' 件';
+  }
+  filter.onchange = query.oninput = update;
+</script>
+</html>

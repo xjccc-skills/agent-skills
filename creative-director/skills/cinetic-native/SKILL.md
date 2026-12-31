@@ -5,19 +5,15 @@ description: Use Cinetic for creative direction, timed storyboards, film product
 
 # Native Cinetic
 
-Use [Leonxlnx's Cinetic](../../THIRD_PARTY_NOTICES.md) for the requested stage only. Respect the brief, timing, source IDs, exclusions and permissions. Keep the upstream files read-only.
+Follow the brief over creative defaults. Respect timing, source IDs and exclusions in every layer and preview. Flag impossible counts before planning. Keep [upstream](../../THIRD_PARTY_NOTICES.md) read-only. Never install dependencies or fetch assets automatically. Obtain authorization before downloads, transfers or charges.
 
-- **Studio v3** — Read the [original skill](../../vendor/cinetic-studio/SKILL.md) and the relevant upstream references, including [effects](../../vendor/cinetic-studio/references/effects.md) before planning a new film.
-- **Remotion v2** — First [verify the user-supplied local kit](references/runtime.md), then read its original SKILL.md.
+- **Studio v3 (default).** Follow the [original skill](../../vendor/cinetic-studio/SKILL.md). Read [effects](../../vendor/cinetic-studio/references/effects.md) before planning a new film. Consult other relevant sections as decisions arise.
+- **Remotion v2 (explicit request only).** [Verify the local kit](references/runtime.md) before reading its original skill.
 
-Use the [editorial guide](references/creative-review.md) when choosing or assessing a treatment. Let the brief override example formats and creative defaults.
+**New work.** Look across all eligible material before choosing a direction. Even with full coverage, vary emphasis and screen time as the brief allows. Let relationships in the material guide the staging. Study references for the requested qualities only. Reuse requires permission. Keep comparisons internal unless requested.
 
-- **Concept or plan** — Stop at the requested proposal. For a timed storyboard, map source IDs to shots, check total duration including overlaps, and flag unverified framing, text or sound cues. Do not render.
-- **Review only** — Keep the cut unchanged. Tie each finding to an observed time or frame, explain its impact and propose a fix. Separate evidence from the plan, stills, playback and listening. Identify gaps.
-- **Production or revision** — Follow the production steps below for the requested scope.
+**Concept or plan only.** Do not render. For timed boards, map source IDs to shots, check total duration including overlaps and flag unverified framing, text or sound.
 
-## Production
+**Review only.** Leave the cut unchanged. Use the [review guide](references/creative-review.md).
 
-Before production, run the [offline preflight](references/runtime.md). Require a pass, verify the full dependency set and exercise the chosen renderer in isolation with synthetic inputs. If blocked, name the failing check. Switching workflows requires user choice. Never install dependencies or fetch assets automatically. Use licensed inputs and obtain authorization before downloads, external transfers or charges.
-
-Work in a separate editable project. Render an editable moving proof of the most uncertain passage in context. Review the actual edit and any sound, then recheck affected passages after revisions. Preserve the last verified cut. Decode the final export and check coverage and the brief. Deliver the requested movie and rebuild sources. Credit the tools and media in the handoff, retaining the [upstream license](../../vendor/cinetic-studio/LICENSE.txt) with redistributed Studio code. State what you could verify about motion and sound.
+**Produce or revise.** Before production, pass the [offline checks](references/runtime.md), including full dependencies and an isolated synthetic render. Name any failing check. Switch workflows only by user choice. Use licensed media in a separate editable project. Follow the [review guide](references/creative-review.md) for proof, revisions and delivery.

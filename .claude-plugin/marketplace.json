@@ -60,6 +60,27 @@
       "category": "Development"
     },
     {
+      "name": "design-system",
+      "version": "1.0.0",
+      "description": "Plan UI changes with existing components, design tokens and responsive checks. Maintain project design decisions across clients.",
+      "author": {
+        "name": "xjccc"
+      },
+      "homepage": "https://github.com/xjccc-skills/agent-skills",
+      "repository": "https://github.com/xjccc-skills/agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "design-system",
+        "ui-design",
+        "design-tokens",
+        "accessibility",
+        "responsive-layout"
+      ],
+      "source": "./design-system",
+      "displayName": "Design System",
+      "category": "Design"
+    },
+    {
       "name": "creative-director",
       "version": "2.0.0",
       "description": "Use cinetic-native to plan, storyboard, produce and review films with Leonxlnx’s Cinetic.",

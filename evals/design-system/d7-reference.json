@@ -1,0 +1,3471 @@
+{
+  "commit": "2bf770721e0ff45ab98953fe332e3c4c997c72a8",
+  "scorer": "D7.1",
+  "judge_sources": {
+    "judge.py": "d0d198dc4f243d1a733c667635010a59a4453cb69c63eb4d427b7ebc5e6e112c",
+    "judge_report.py": "e0a88a92b30d14fbd52deed54387a942bb21b777b4c52a99a881062cf28f4567",
+    "vision_hosts.py": "70f45517519973a3f1d4ea9b7189b9c8a4c55e8455098a4522b00cc03f1d5bbb",
+    "model_hosts.py": "bd1505ac6a0c51ceccfea2577aa63691a37767618b0656d7cb6ede1b997a485b",
+    "visual_review.py": "eb39fcfb564d45f895a0357e82f553958024bc645582c8de8168487a724316bd",
+    "compare_report.py": "ea86874130c15e9d93238150c4ca9ff10353d5bf5a0191ccdbd6509a7ea577c7",
+    "dispatch_guard.py": "a2f2a014acf50aa936e376be95bc6de4e8a366e7ee76c2ea6736d193b73cca52",
+    "trial.py": "49082398f968d721c02885ccf0acf73b677448ed727d498eaf429dd17212bfba",
+    "page_checks.py": "102df6d447005f4b8273d56615ea8eb04e6b8b5f4d1c19df065bfc071e500ae3",
+    "new_cases.py": "8472ca1f719e59267ecc27ad50034a5e44b8beb31339bbf696d5d3205e4f5234",
+    "new_checks.py": "872cc6f1c9b9d338a96163bd0da8b9f28cd14b358ea5c0e072c0398bf6fecad7",
+    "dom_checks.py": "9b883d6b470ee416a7377aadb128cf5cbfa91f8a42da26c73c1cba11b960445a",
+    "field_cases.py": "33b378a0c2e497f750cef490a783ece4167e6e22e62c78644ecb01989b511e32",
+    "visual_d7.py": "97362d0b1c58bed7b8f1b12d5f60e8aeb00034e97c3b60b02e0b18c40f7e2161"
+  },
+  "suites": {
+    "D3": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5033765ad7ec2f25b6fa36951a5ecb1ab7479b793851ea8bd86ab7975c22a05f",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+        },
+        "inbox": {
+          "A": "2dc81951014adc0bad33c2b30101a6abee6307d83cdbe1deae7cdc85db6ce05a",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+        },
+        "tasks": {
+          "A": "db59b4317554e42ec65c6627d6f990f1a1317d15022934f94c800473958a84a6",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+        },
+        "stock": {
+          "A": "c54b1290ad56a8ecd4883e36abf99cbe45149363dcfd3684abc199918497a410",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+        },
+        "itinerary": {
+          "A": "54f9714b15b7d2783da0b7ed18eafbd8ac9a43d27d1418be14d4dc986eea1b9e",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+        }
+      }
+    },
+    "D4": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683,
+          "entry_bytes": 395,
+          "guide_bytes": 288
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718,
+          "entry_bytes": 395,
+          "guide_bytes": 323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723,
+          "entry_bytes": 395,
+          "guide_bytes": 328
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735,
+          "entry_bytes": 395,
+          "guide_bytes": 340
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704,
+          "entry_bytes": 395,
+          "guide_bytes": 309
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5233ed6f2a111d698cdbd6cd7cd758c78fcdb4252af41c0fbfb65c0e8fccbe27",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+        },
+        "inbox": {
+          "A": "1e6fbb1e864b10543c77dae4be52cfb70b731adf4c4cb81119f283e5d0338cec",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+        },
+        "tasks": {
+          "A": "24f60703073ea7fd2f6e4fa002cfdf85e9814d7c7c4a59d95ce2f9a0e960b262",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+        },
+        "stock": {
+          "A": "b48a78b76e6945258c9c310d4ef563352e0889ea28eb5ae13df98c7c94756fc1",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+        },
+        "itinerary": {
+          "A": "4a0060188f18e75081098a2104bf10d36e5a96d9ea64589fc9b1abcc86c84bf5",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+        }
+      }
+    },
+    "D4-lite": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683,
+          "entry_bytes": 395,
+          "guide_bytes": 288,
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718,
+          "entry_bytes": 395,
+          "guide_bytes": 323,
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723,
+          "entry_bytes": 395,
+          "guide_bytes": 328,
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735,
+          "entry_bytes": 395,
+          "guide_bytes": 340,
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704,
+          "entry_bytes": 395,
+          "guide_bytes": 309,
+          "saved_bytes_per_paper": 3251
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "19421ed58a7ed67cb8834330603d7dd5f41e62a64b12e736a37d28b18b2073e4",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "05697b3865ea123164ef0348d456dea859f62135b2aef2b6ca8ca855221ad77c"
+        },
+        "inbox": {
+          "A": "0d126edf9213d0b04662e43cd8c33db50e7f585e0a80636a3935924162ce2c1e",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "f67ae29d9747647f87ee27210d3f9f80c0d5331ac58f3f224177688dbfa3da4b"
+        },
+        "tasks": {
+          "A": "511b8357f2d912a8c686a619302bc02d6194dda52a15f82cb6ffa88e7cecfe53",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "f1d5ab7fb66e791f137eedb48312eb383be1f18e3edc8b5fe73f29d49518fd7d"
+        },
+        "stock": {
+          "A": "f049602f3e71140f549a5e45611ecc247957b35b2e741ad5656dc2c8836ee0b6",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "d1ea858193cf8005d35c6e1ad6fd0142bc33649eba234d7034f20ebb9faecb8f"
+        },
+        "itinerary": {
+          "A": "6e54931f8f07995e95e89734c25890ac30e073778e56f1d7901fdb9b6681a8c4",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "d7eeb0526644d3955fc5a353af6663b29be1c1d060b954882e7066c2f2d04507"
+        }
+      }
+    },
+    "D5": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219,
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217,
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212,
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236,
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262,
+          "saved_bytes_per_paper": 3251
+        },
+        "library": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212,
+          "saved_bytes_per_paper": 3323
+        },
+        "routes": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217,
+          "saved_bytes_per_paper": 3323
+        },
+        "faq": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214,
+          "saved_bytes_per_paper": 3323
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236,
+          "saved_bytes_per_paper": 3323
+        },
+        "trains": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195,
+          "saved_bytes_per_paper": 3323
+        },
+        "energy": {
+          "guide": "color",
+          "extra_bytes": 470,
+          "entry_bytes": 273,
+          "guide_bytes": 197,
+          "saved_bytes_per_paper": 3323
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214,
+          "saved_bytes_per_paper": 3251
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262,
+          "saved_bytes_per_paper": 3251
+        },
+        "quota": {
+          "guide": "design-tokens",
+          "extra_bytes": 475,
+          "entry_bytes": 273,
+          "guide_bytes": 202,
+          "saved_bytes_per_paper": 3251
+        },
+        "cart": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217,
+          "saved_bytes_per_paper": 3323
+        },
+        "schedule": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219,
+          "saved_bytes_per_paper": 3323
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262,
+          "saved_bytes_per_paper": 3323
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195,
+          "saved_bytes_per_paper": 3323
+        },
+        "edition": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212,
+          "saved_bytes_per_paper": 3323
+        },
+        "exhibit": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219,
+          "saved_bytes_per_paper": 3323
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "a9e745739c22384d71491078b07b06ef1de61151ca68308f40e7d75fb24fa56a",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "9b4b7b33eceee6aa7a61de243dc91334ba012ee35650e3c4ac7d3c7d4b6c3b99"
+        },
+        "inbox": {
+          "A": "accead89f4061b322b7aceb25c11521eee28d98546ac3012d618870d268a8379",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "1c6a3c42c08ab1ccc967136a28aeb03e3f7913a5ca77ff90505883394f20bb04"
+        },
+        "tasks": {
+          "A": "85c6c9a393834e503cf0647e9709f2ba35544e3be2093dd9a92ed60a67f6d4e8",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "4e8916f0ef159ada061c362ab2c8446cbee73b6024a162f8a39e614fd68eb441"
+        },
+        "stock": {
+          "A": "e72a8bf4ecb4e03fb8eb16b67f91e60ed4d7b0d4dca08b734b8355f45a05b305",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "a06418dc39bd696fc4e595812b7243f706618d1cdbb693e2099fe8705f9809dd"
+        },
+        "itinerary": {
+          "A": "6b76e951163d3337cf090e6b9755232c3a835d150b621541d3424e9f36fd807d",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "edb856006bf1d536fab8d8aa2501c6595096fb48e5ef1d29276821874f7d3d6d"
+        },
+        "library": {
+          "A": "35e76a6a583679d9e6781b47b3d248ac3e2de9b4079940ade31e8189afdd98df",
+          "B": "ed71f6ba0e23c8003750f8ca4d27b09cae515763478c700cafb7cd2a0a2d3c32",
+          "C": "f9e885348c6b16e704c5a0098197132a436528acf322d466f04b75fd51ac174d"
+        },
+        "routes": {
+          "A": "154f17f8824b86fa3264cd72027ca3a1f6307513de72bb1f1cf9e3cf2467e7e7",
+          "B": "34816294d058637a9012e53a4298ca45d8d5e70e334e13dc6a71f3f5245b3c53",
+          "C": "caaa5296a43f90ccfd7bb81638f02bf2146d011f6f67eaf78fb8b9afb589e53c"
+        },
+        "faq": {
+          "A": "44612580c0b07ddbf3119b180fd55e5c2231ec3e3aee6e3fc40a405885b428cc",
+          "B": "74d08e61c12a99a079fdaead08f63e4ae372f507abf64e3761e73169def79e3d",
+          "C": "bd08b52c750ccfa8020049ccfcb125ec9c1b99d59c091b3ac277471456f6a5cc"
+        },
+        "expenses": {
+          "A": "4c09eeb0be22ef7605cdc2d53e46abdff4161c129789d0d52cc68a80caac50d5",
+          "B": "47d1536ea454fd86ea76d9dfb03cc81b1a7c1d835095e8c5f3dd6096eb50d8fc",
+          "C": "7da5145fa73c900bd8c1ccab3f5b7a823386dadebcbc33dbe5ee9559f181389c"
+        },
+        "trains": {
+          "A": "23ac96c90aaffb6863910797149d66ec1e56ba7912ad2b33f41805b4083cf125",
+          "B": "eefa3f614255df6542c5b7469436ccf69436cca586fefd365da69cb4c3c36e67",
+          "C": "159ce58b8775046de8e9c0dcf92f74fab9a76c4518322a77bf86bcacd7405d26"
+        },
+        "energy": {
+          "A": "bcbebf8ed8d94e596e9bcaa5f4a4f97a264c97e6001ee1f2afc388aa14b54791",
+          "B": "126ad187d9c96f8a3920dcf90b7cff44602df1378d75dc9d74fd8f06c969378a",
+          "C": "10a5b4ff8b7128eab997bd5f99410b010c8c2ab4de278dfa21ea4237c71557f5"
+        },
+        "signup": {
+          "A": "534b3de7b24ffb17f3f382be7347e65d2921c8c8231777e0ab79759a37d99608",
+          "B": "b1de6eff49d8e834d8da07fc4f3a38899c409e09c6f91dadd36d4ad7101aa8bf",
+          "C": "47c28d2886f92ef4806e4a296bf0acaef716ce98d3225f59a555e1527d3906de"
+        },
+        "booking": {
+          "A": "f583bfc211c15d53594f7caf47c1ae5247e069f69a0a4f07d8b8c18993130cfd",
+          "B": "33d54b7c8bad7f746d0948487f44517d3635ae180b352edaa115bcd8442d532c",
+          "C": "f08445bf9fe326ee5ca57e6c8617a24db497725661d08af79a292666f2a34d04"
+        },
+        "quota": {
+          "A": "a267767809ae6b100f6bab96824bd8e3b6e6e8b14a08453c61f98b623a492c30",
+          "B": "6b55f0cde62c35d5c89ab26d853fed64f374620817afe7ed77a19ac26bd92e59",
+          "C": "d545e62a0c6fe70be24726bf482431d449c3a1899d46991a3d0b69d6ae4f17d2"
+        },
+        "cart": {
+          "A": "6243eedcd207473aa98e32bc0998b9ed5bd952e1196e465ad4a53e583d320f2a",
+          "B": "469a9e4af5b371199977eb334ac4af730dfaf9c62389843d18ebe8104d4e0b0e",
+          "C": "8b96230320f090175f1b1e27fa152c4cdb461001bd8dd906d3ee986bdc48d427"
+        },
+        "schedule": {
+          "A": "a15b5d1128edbf7ee23d95b51e56c6529bf18c2a27fef0eadae4a7dcac54835f",
+          "B": "f09b0c2666008992c0ec5298546c1de939d15108acd9192a581c2623d01363c8",
+          "C": "18bbc1f5cd778e3b0e3027ca796cf7ae985de066f36c099e1bf754b0fefc4c1c"
+        },
+        "mapkeys": {
+          "A": "13c09aaa660ceeaa222f47b34c765c660dd4ca843d30ae88b6c36119c92c8567",
+          "B": "1b8ee013f5e4f676ef172bedb826966a0a1b4289ddc4648a6255941774d4273a",
+          "C": "ebc89d39e780c9f4049c38d0e62804a4cea9e26f1f8bf75daa8857f90ac1c0e0"
+        },
+        "reader": {
+          "A": "b43bb91f9dbd2621665a133945923f7472645ac935ab3e12da15b49a9b173e0f",
+          "B": "28356d587aba3770e480bccd34bbf706dffe021b8bdc6295424fee25b4956c97",
+          "C": "f03a6828a4400869311fa8d2b323514a4cc1dec9fa5c3f5639a8342f528ee4c6"
+        },
+        "edition": {
+          "A": "14eb0840acde421d1a251197833c85266190fe004af7f84609b34d6085a985a0",
+          "B": "76e4bd2bef82a4d38eecfde7348f95943281983c84ed63af2e897a22fe7dd9ff",
+          "C": "0ca0a3a44d8a902406b282eb2703f305b84a075bcbe68a0fe478d56f04bdb3d9"
+        },
+        "exhibit": {
+          "A": "6398ea66b4aa3fc050870ea4005ac5dbd94708bede85ab75af2cbd654856843c",
+          "B": "eb67f61ea8cc03dd18aeac7b7cde5c51de9be8eeef162cdcd8965c684ba43b5d",
+          "C": "9337f61dc529c662621a1a0a76ec4446288d25b5261c21dc884c346221ee7515"
+        }
+      }
+    },
+    "D5-full": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262
+        },
+        "library": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212
+        },
+        "routes": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217
+        },
+        "faq": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236
+        },
+        "trains": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195
+        },
+        "energy": {
+          "guide": "color",
+          "extra_bytes": 470,
+          "entry_bytes": 273,
+          "guide_bytes": 197
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262
+        },
+        "quota": {
+          "guide": "design-tokens",
+          "extra_bytes": 475,
+          "entry_bytes": 273,
+          "guide_bytes": 202
+        },
+        "cart": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217
+        },
+        "schedule": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195
+        },
+        "edition": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212
+        },
+        "exhibit": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "bda37fdcc96630495c161bc9d4e83beb37d372cab349c543f11e9f91534c319f",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "d8921fc6c4bb6cc76aae6055e03d9ac4a8c2e2be23679fdec6bd5296f96014af"
+        },
+        "inbox": {
+          "A": "1af8b15dfedd4c735225d3d4e10f901c2bf091e3a08f5e92b71218420d676fb9",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7d68aa2e7bfc8df85caeb55273fbc39cd59456837dcb70c92a1a211fdfb8f515"
+        },
+        "tasks": {
+          "A": "ff3bf506b8e527aaab54c9beceebb6fe8dd876171bebf33bd5857d34e4fedef7",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "933b10b92adb84bff01d17b0db9b4191c3bc737ff0187481da392ff27b10e33d"
+        },
+        "stock": {
+          "A": "079e5b37b310573add36cc552dea37fe5b596e3210cc1ca4d5619aa89c0d6b48",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "72cf2510bb6b35af37fa9765f797b68c40d6cddbe09a0158590efb568769943c"
+        },
+        "itinerary": {
+          "A": "308901fc1909bd9d35f72c6a86412705a815e36409b1047e7b2fc89624fd3287",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "180bcacddba55220bb42c3260512dd062c1d54168a6fe0600e300f80b6e42150"
+        },
+        "library": {
+          "A": "523e60d51b5839e5a6cf614e9bdcdc54a31e35e72d224357771c47f775aa3655",
+          "B": "67a8e2cb37c8c1e1f26732637e59857bf3dd71ea0e4103dba5d27305d636371d",
+          "C": "c252b4f635a6137a5f86ad2e5236eb29c190426208a4fc1b4df74f686f3cfe37"
+        },
+        "routes": {
+          "A": "c84d5e4707dc347b47ec4141062bffde717b17fa8b51598ee6ddc423d25afb10",
+          "B": "c7ce4e5d01534f7b18e752b82ea7833a979dd8adaaca8ce62825e5ccd0f5a717",
+          "C": "153d12a296adb33c93e30ba88a39f4114dc95c85b51e1b0f411943c58d64892e"
+        },
+        "faq": {
+          "A": "5b966e6daaec7ae6f31b009e5fd37ebbaa89f4f5b40411742e0ce15e45d0a62b",
+          "B": "ca4c6d0d575a1e25c8001e934c85f34e456e810fd3861f4c702b4b2c259cc55b",
+          "C": "0736f10e02aee12c55dd0d90d5cae5b57a8257176ce2041fee6046a57db360cb"
+        },
+        "expenses": {
+          "A": "e7c371cfab47d32a50b9de2d28c657b0ec267673f735ea1c4714fe56a61f0d20",
+          "B": "858dbf269cf27217b77b72f5ce4409da279fe1873d76376f4f7f3bd892eb7c7a",
+          "C": "699bff938bc0ea0391d3fd85169bf28ab4323f3545a52bd24d23a894d85be562"
+        },
+        "trains": {
+          "A": "e1dc51bd053a27db73802ef587704caf8711e11d3206551494f3a89e514abba5",
+          "B": "744cb16351c5761d0a98751fb1de7a187ec209a8950e51007d52f52048941574",
+          "C": "910cb3aaa7a0754cd6ff0f9a60b72f756090cdb50304195839ed2138ca270901"
+        },
+        "energy": {
+          "A": "45cae87383e14c674daa48a717ba4ffaf99470049f19e1dee925ca90b4b04772",
+          "B": "9308c3f5cdd202d84c845bf2aace9614d7674fb7dc5fad9ce8fe243d3fd543f7",
+          "C": "2b211b095debf29baccd401dcd6b0bae6227a559a71a8695f58cd5b44e81230c"
+        },
+        "signup": {
+          "A": "585a78310631ccc6d0d0cd4c4da8849cb9c89379418aa2e8970766835889bf56",
+          "B": "d8087ff49fbac2644ee551a71bb3588fa7431d53ff09edc56e3e0d734568841f",
+          "C": "9179146a3ee02a8c1f46fc4036f1d2439a07c7110ae2880996926c89b5e202db"
+        },
+        "booking": {
+          "A": "9ddf426bfc47ff334ef61a198ca949172fc2831721bfe04fbcc2660428e764dc",
+          "B": "6123a4920fef00d130a68e28222bc73390f8ea39f22581333e31b2e3f2436439",
+          "C": "967a59aa2a89f7adbf39b0e3dba92eb6459494da82c27169756d2fe548de32e1"
+        },
+        "quota": {
+          "A": "5014de3ea26aa81706e81f777829274bd5d4d30b1e8ad3275afb4b00fbd3c825",
+          "B": "6b00319bc3c84b0644ed9f99145ba4b1c8866676dc78fe2c44848e34be779a31",
+          "C": "48898fff618d272d6a580634e091372d1c1f93618e894393d0bb4ae4f6e1ff77"
+        },
+        "cart": {
+          "A": "e8c4d95fac6afdb4ca9f7f4a08dd10885bdfd7e8a6d4a3182c85139a5a07ae8f",
+          "B": "be0de8dad925ac0885b864d3a5c2865518bb339f38bf73b494a33abe171c59f9",
+          "C": "2ed9f8f85e0b52c928af8194e63f9fd29b1e5abfb76bb0630e2d89b26fda788f"
+        },
+        "schedule": {
+          "A": "d94b28e56fba74050ad320da51740dcd0cef94837e3ea7684872d25b532a43d5",
+          "B": "b859c5f438d1e864eae773cc110dda122636e7f9219d39ca698c54c2f0b1ffb7",
+          "C": "012846fee139e2396b6e708eaebecf8456fdf8d8e49e73554967829bdc4c7ee9"
+        },
+        "mapkeys": {
+          "A": "765303be730237264b0d502c6470a9f365e537af0834047957972ca7a465c8f1",
+          "B": "f9e4d781ce683e346bfc476fb26f91decc84144681fbd16e7eb4204cc4902aef",
+          "C": "4ebce389d748cde23113d1475df0d5906634cb41d1fbcc2665d09c08dbaa6e3c"
+        },
+        "reader": {
+          "A": "a564eca1600ba0dead55756cf3c381f618a22ae22b7d34c98882af8a65221c65",
+          "B": "7eb725bad6475b44536b30055884e866362f2f357e077303abcae80ffb44e5c7",
+          "C": "40465f6cee4cea2049c501328011673572781b6cd4013a7de835ef1df318d765"
+        },
+        "edition": {
+          "A": "1937e849dea85974a6d38193e0ff811934a2e5dde1fc28bc75e5c2acca40cc4b",
+          "B": "778b3695591d02e3bba88db8ae923fb400d06d3b8569dea4fc7c07204184da21",
+          "C": "5f7765a901930fe2821664393377d8a51c5c033820eb9bd1d75271f9a6442b00"
+        },
+        "exhibit": {
+          "A": "2070c437763d1dc298d0886dea23d6e743a725e9b05c2794e6f17f194d41ccf8",
+          "B": "e0470ea80f7ec225b623389513373a1aadab37f55d8f1c649e8af4cc6400756f",
+          "C": "5783df7869f0b7686d6c5af88296c078f82dc2429d5d08f06aed81cdfdfca2c9"
+        }
+      }
+    },
+    "D6": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128,
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "entry_bytes": 192,
+          "guide_bytes": 123,
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "entry_bytes": 192,
+          "guide_bytes": 134,
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "entry_bytes": 192,
+          "guide_bytes": 121,
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127,
+          "saved_bytes_per_paper": 3251
+        },
+        "library": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "entry_bytes": 192,
+          "guide_bytes": 134,
+          "saved_bytes_per_paper": 3323
+        },
+        "routes": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "entry_bytes": 192,
+          "guide_bytes": 123,
+          "saved_bytes_per_paper": 3323
+        },
+        "faq": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127,
+          "saved_bytes_per_paper": 3323
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "entry_bytes": 192,
+          "guide_bytes": 121,
+          "saved_bytes_per_paper": 3323
+        },
+        "trains": {
+          "guide": "typography",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128,
+          "saved_bytes_per_paper": 3323
+        },
+        "energy": {
+          "guide": "color",
+          "extra_bytes": 312,
+          "entry_bytes": 192,
+          "guide_bytes": 120,
+          "saved_bytes_per_paper": 3323
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127,
+          "saved_bytes_per_paper": 3251
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127,
+          "saved_bytes_per_paper": 3251
+        },
+        "quota": {
+          "guide": "design-tokens",
+          "extra_bytes": 322,
+          "entry_bytes": 192,
+          "guide_bytes": 130,
+          "saved_bytes_per_paper": 3251
+        },
+        "cart": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "entry_bytes": 192,
+          "guide_bytes": 123,
+          "saved_bytes_per_paper": 3323
+        },
+        "schedule": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128,
+          "saved_bytes_per_paper": 3323
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127,
+          "saved_bytes_per_paper": 3323
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128,
+          "saved_bytes_per_paper": 3323
+        },
+        "edition": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "entry_bytes": 192,
+          "guide_bytes": 134,
+          "saved_bytes_per_paper": 3323
+        },
+        "exhibit": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128,
+          "saved_bytes_per_paper": 3323
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "943f6c947d88d16eef6c122c2d4254eb67cac270bf8eccaede224696a438309e",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "e6d9c7ea6f6d64aafdacf9ff1e4f31739490e2ae2c790c49f0337fa527714d7f"
+        },
+        "inbox": {
+          "A": "25845093f82f7ca27a20c7973bf0ff5383b1bd5ffd38a6137fc42cc0b5d0aa3e",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "6b2dd096049ce3e3d162a1ce5e94fa4ce88eb4a4b201360d241f36b41c86abb9"
+        },
+        "tasks": {
+          "A": "15f619b5f87947bce0549d3c5cdddaef0d180f5b59532b22baed0e6c7362c52d",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "44a313ce418b45617bf9825989ffa01dfae4af1f85e419df6f15e569e0f63fbf"
+        },
+        "stock": {
+          "A": "f780ee9ea49090d659685a2bc5cbf5a2f83c84384a290ae7e852a6df0f1a3167",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "bf6f08f8f30c21266691595ef8fa82281f4243b9bed17996a2b52cc95a1654c3"
+        },
+        "itinerary": {
+          "A": "239e2d7d7f19a426fbe933f23f7bd01a375b9f9249642909bd66ec6513b5b4cc",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "4a72be22486aae015f70e99d36b5877abd6aecbc2d4627149e3c3e2d170831f6"
+        },
+        "library": {
+          "A": "7f4bd3a6dadd56bebc8ab98ef60f69e14af7290d90ebce7d7ea66c7925beaa62",
+          "B": "ed71f6ba0e23c8003750f8ca4d27b09cae515763478c700cafb7cd2a0a2d3c32",
+          "C": "f5fe80e0a90a353072b6eb80a5bdca25bcd46098b737f85ed7a332c33550a2e0"
+        },
+        "routes": {
+          "A": "da37e752180b39e7322a0db8b26213d4a6d5536313ff93f5871fca2e14b0b03c",
+          "B": "34816294d058637a9012e53a4298ca45d8d5e70e334e13dc6a71f3f5245b3c53",
+          "C": "5ad67a0f41e7f31aee33442642875eb0c65db569b1890224952474689c68ad90"
+        },
+        "faq": {
+          "A": "5e46d369baa0c8f4d5cb7078ef410d4c19d514febbd06ffac68ee78a97d00ad3",
+          "B": "74d08e61c12a99a079fdaead08f63e4ae372f507abf64e3761e73169def79e3d",
+          "C": "3a41eeebe6e420a8270059faa0a13990c381b2815ca3cea077c714fca2b21cff"
+        },
+        "expenses": {
+          "A": "cbe701648b3e87995359eb5db9d6fbede7576813942de9df8dbc9adb8003a867",
+          "B": "47d1536ea454fd86ea76d9dfb03cc81b1a7c1d835095e8c5f3dd6096eb50d8fc",
+          "C": "9789c9c20eaa524f13cdaecc46663d73d3300e1419f71b1742d2b923368dcb11"
+        },
+        "trains": {
+          "A": "14bcd12e93f0155d1b6f4b005bce7fa35ae834828f0d267f49d097cac97db8f2",
+          "B": "eefa3f614255df6542c5b7469436ccf69436cca586fefd365da69cb4c3c36e67",
+          "C": "876957ab9f4f768d30b0256fa7df40b21e316c3bb43d7ddd64f59a670a20cd99"
+        },
+        "energy": {
+          "A": "f52a53ab8b6f4bd24377691589de98204a7deee5ea70bdcebc6f7843f1523c26",
+          "B": "126ad187d9c96f8a3920dcf90b7cff44602df1378d75dc9d74fd8f06c969378a",
+          "C": "22c708ef5331734cf16f35f1df399c289a6dd1f65dd8847dca699cda5e61a1f9"
+        },
+        "signup": {
+          "A": "216c36da9a6e92c4a78f3cda49a7cb0926bb757f947df306e1fd3f3023923c7b",
+          "B": "b1de6eff49d8e834d8da07fc4f3a38899c409e09c6f91dadd36d4ad7101aa8bf",
+          "C": "97c23b94cff2135da146a222e159ee726003a9ad3e81b7b4b2ad7307bdf8a956"
+        },
+        "booking": {
+          "A": "d376a75d161c43b09e0b5a74d14c4689327c234ae25a5c154b8e3c1e6d2096f7",
+          "B": "33d54b7c8bad7f746d0948487f44517d3635ae180b352edaa115bcd8442d532c",
+          "C": "edaabe0c1b840cf9b84307c60605278a515b79b5361e189e4b14ee41559f21cc"
+        },
+        "quota": {
+          "A": "55110a8a0f03b2715443b51eb73afe2363c329bd0231d937b99fa1019098a03f",
+          "B": "6b55f0cde62c35d5c89ab26d853fed64f374620817afe7ed77a19ac26bd92e59",
+          "C": "c7c3d218060f7fe83a8b6214b96ac034f02b25ac53fa3999a59445a48c44a7d4"
+        },
+        "cart": {
+          "A": "e54594b8a32871db74f9226042761cd3dae08bc9b0ae497da6e58cc18b1b4448",
+          "B": "469a9e4af5b371199977eb334ac4af730dfaf9c62389843d18ebe8104d4e0b0e",
+          "C": "0b38844716d045466ef684aefdf254b001d7ce78f59add1fd8b5470250698746"
+        },
+        "schedule": {
+          "A": "9571bb55b112f94f4e2011e232d5cb1aa378e3372e04d49c0053480c74ad2f13",
+          "B": "f09b0c2666008992c0ec5298546c1de939d15108acd9192a581c2623d01363c8",
+          "C": "ec8d1e7dad01ef924de830cb8bc07b00366e254975024e539aaa4a4190b32846"
+        },
+        "mapkeys": {
+          "A": "c6b4b0ccb466c8392d4fd35afc7c0ad7f2840ab6f93ff3b67a78425853afdd43",
+          "B": "1b8ee013f5e4f676ef172bedb826966a0a1b4289ddc4648a6255941774d4273a",
+          "C": "73b65206e6e4d55068807ede507d2e4635bf28827e631ded73c6e21e68f376dd"
+        },
+        "reader": {
+          "A": "3a3629c1bfe25c106eea8dcc9708a7c2381b0ab51a94ce6a6c61a7f424e463c5",
+          "B": "28356d587aba3770e480bccd34bbf706dffe021b8bdc6295424fee25b4956c97",
+          "C": "e93d5b6d344af3fa4d5f5b8c27e6b7c2539104386cec1524cb142e0ddb259028"
+        },
+        "edition": {
+          "A": "0ebabf5f3433bfa518c0bb7adaa7c37be968486be4cfd511c7133afc67b01203",
+          "B": "76e4bd2bef82a4d38eecfde7348f95943281983c84ed63af2e897a22fe7dd9ff",
+          "C": "e85b869cdc133f07d9cb253982f84b4779e7accfdefda8e2e7039e28e3e6a613"
+        },
+        "exhibit": {
+          "A": "2a90e761663a79673f477778161cbc16f7838b3fffa86f1902b60faee91d3eeb",
+          "B": "eb67f61ea8cc03dd18aeac7b7cde5c51de9be8eeef162cdcd8965c684ba43b5d",
+          "C": "902f0bcd0a2b1af45a91bbe145b9ebd14280da47cbf38a77352cf60ab7715acf"
+        }
+      }
+    },
+    "D6-full": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "entry_bytes": 192,
+          "guide_bytes": 123
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "entry_bytes": 192,
+          "guide_bytes": 134
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "entry_bytes": 192,
+          "guide_bytes": 121
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127
+        },
+        "library": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "entry_bytes": 192,
+          "guide_bytes": 134
+        },
+        "routes": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "entry_bytes": 192,
+          "guide_bytes": 123
+        },
+        "faq": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "entry_bytes": 192,
+          "guide_bytes": 121
+        },
+        "trains": {
+          "guide": "typography",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128
+        },
+        "energy": {
+          "guide": "color",
+          "extra_bytes": 312,
+          "entry_bytes": 192,
+          "guide_bytes": 120
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127
+        },
+        "quota": {
+          "guide": "design-tokens",
+          "extra_bytes": 322,
+          "entry_bytes": 192,
+          "guide_bytes": 130
+        },
+        "cart": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "entry_bytes": 192,
+          "guide_bytes": 123
+        },
+        "schedule": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "entry_bytes": 192,
+          "guide_bytes": 127
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128
+        },
+        "edition": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "entry_bytes": 192,
+          "guide_bytes": 134
+        },
+        "exhibit": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "entry_bytes": 192,
+          "guide_bytes": 128
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "b7c9c58554b4fe6124cecc4ea0ac6640e1ce9956bc3470051b31d6b09fab50d8",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "c55961f7359f0b800e3441900aed846527c843c079a5653dad54affcb4b18fd6"
+        },
+        "inbox": {
+          "A": "dfb38b6dd96e64a5bea81673ccd11e5922ac4216b926355e96e43c33c00b716b",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "b7dffc510f5bfd497309a61c6a2fd48ce2b8e9ba7d333bbc9f27a492c7898b3d"
+        },
+        "tasks": {
+          "A": "4e349ee0400dfde68dc3d88a002fc6b53a4e1a1f42836e79d9b83be3d624a0b4",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "14cec29cc35c3fc2705ea1963467128f3263642e790c1073b8b4054e691ece32"
+        },
+        "stock": {
+          "A": "717dd1413df670e19877645cb2300cb69eb2b93286248d1a3b3f040b9aba2d0f",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "af33e48c8b48881a90081e1fc2e175939b1e10de10501df3a5f41d0db2dbc399"
+        },
+        "itinerary": {
+          "A": "01a8b978ecff7c21d3689bf4e087ee07aa594cbf3d579ccd82aaf152596f2008",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "b3d69ab9b84ac7b5c56869c5641c71df63df1372b8627bfe1784e0777b5af701"
+        },
+        "library": {
+          "A": "7f84cede055fd41890ca40d7d9987157aa94aa45bc08c29e2dd2247cf1122345",
+          "B": "67a8e2cb37c8c1e1f26732637e59857bf3dd71ea0e4103dba5d27305d636371d",
+          "C": "a00756dfbd9dbb5cfb4d6e2759749709ed859ee4a04035681e38005c0bd00f93"
+        },
+        "routes": {
+          "A": "d59238e7fbacc072f44c40a1b6ba37d1f707c4e5ad1e5dfeb314bd452da27170",
+          "B": "c7ce4e5d01534f7b18e752b82ea7833a979dd8adaaca8ce62825e5ccd0f5a717",
+          "C": "bfcdccbd24cb6431ead4ba86fd06c0bd2871d67a7e36b0231985c1d5eb057462"
+        },
+        "faq": {
+          "A": "cc2cc85d7daf918ca925057e54f9999cbece9cd88d6fe8b4e5baa9affe668cc0",
+          "B": "ca4c6d0d575a1e25c8001e934c85f34e456e810fd3861f4c702b4b2c259cc55b",
+          "C": "9fe66ee84dd9e2675659be6837d2f344401a51ce2b6f5334258e423f0c241f75"
+        },
+        "expenses": {
+          "A": "a967f24c81d288d746cbdf1b200340ee679bf224c790097c2d78a5137999279c",
+          "B": "858dbf269cf27217b77b72f5ce4409da279fe1873d76376f4f7f3bd892eb7c7a",
+          "C": "d506cd198e8b862a7d98511c327ea02738dbdec3405c49e464312d0653c35639"
+        },
+        "trains": {
+          "A": "ec4c8328ca6130a7dc93680b6334e3c492c73ffe4bdae8ce0f7265b5a182a376",
+          "B": "744cb16351c5761d0a98751fb1de7a187ec209a8950e51007d52f52048941574",
+          "C": "ebb2ebf2ec3af5afe8ad7e74feaafaafd50f119a877af8f8d0167fa295afecc9"
+        },
+        "energy": {
+          "A": "e1f795ec0d2f232c10676fa85d9583ceaaf4ddb30f96601bc8f13943af36ea00",
+          "B": "9308c3f5cdd202d84c845bf2aace9614d7674fb7dc5fad9ce8fe243d3fd543f7",
+          "C": "86457d5d8d37be56f508dd6f2117a1e0eed08e09ae363d6cb4d9681647a6acb1"
+        },
+        "signup": {
+          "A": "f246e685ef0417d7786870ea4915acec58269f428c7aa76cd4165e46c36d7387",
+          "B": "d8087ff49fbac2644ee551a71bb3588fa7431d53ff09edc56e3e0d734568841f",
+          "C": "8d82c4266e33ff1058a67b12e81523362b11196ee7c7e38ebbac692b85e2f782"
+        },
+        "booking": {
+          "A": "a3f6eba6d33a52e31a4aebb81c5541b5fb403c3f3bc4198056ca7bfc8c601ed2",
+          "B": "6123a4920fef00d130a68e28222bc73390f8ea39f22581333e31b2e3f2436439",
+          "C": "9d103dcf7abd81455da2f74c99664f0b47e842467977c22eae5100d7c44d6b60"
+        },
+        "quota": {
+          "A": "46df1966aa5ef0804f213158fbabe589e1d0ca0c313cd402333d9c4b4531e9c7",
+          "B": "6b00319bc3c84b0644ed9f99145ba4b1c8866676dc78fe2c44848e34be779a31",
+          "C": "204f371dea718065d4f72ec97c69284eda41eb7ee606a74c2fc952dd72edd075"
+        },
+        "cart": {
+          "A": "2e3c73d96053266131b941737b9eef5ac2a6c817ec8a15afddb4d6c04bd29cc7",
+          "B": "be0de8dad925ac0885b864d3a5c2865518bb339f38bf73b494a33abe171c59f9",
+          "C": "767977ea6ec8fea0f0a8989ef59140f3a4b1298d88ca65bd3cdb7818d9db0558"
+        },
+        "schedule": {
+          "A": "468f9a433e51a1cccc6f3e147a72fe1e56cf2fc2cca93119cdd115d4010d3455",
+          "B": "b859c5f438d1e864eae773cc110dda122636e7f9219d39ca698c54c2f0b1ffb7",
+          "C": "12c6d504da63a3757da4ebde01f5b9d3308116ecb81a20bed95a4366f3614bd7"
+        },
+        "mapkeys": {
+          "A": "3728eb24030ba6e1f97467d14821805359f10211723676c5b320ed2dd1784808",
+          "B": "f9e4d781ce683e346bfc476fb26f91decc84144681fbd16e7eb4204cc4902aef",
+          "C": "7e0377065cc0348cc2aa7c4caf8eb208c65ba30a88a55b14f06f6447a4460163"
+        },
+        "reader": {
+          "A": "823905875f85539f8564abc0571c73a1ec4c1c80380ba66ca864f266e537491f",
+          "B": "7eb725bad6475b44536b30055884e866362f2f357e077303abcae80ffb44e5c7",
+          "C": "994639bf9a5e7f07efb5a0b5fd9f0a3b64be79ec3d608cd296756af05a6aee94"
+        },
+        "edition": {
+          "A": "4ba05dac6092be6023484d5ab47f7a73a7753030630446f0ac4f084351a3d0b2",
+          "B": "778b3695591d02e3bba88db8ae923fb400d06d3b8569dea4fc7c07204184da21",
+          "C": "35777ebe97ef7a2de83782a6cf32b96ab48a08a8cdc2342e31fbcc27b5dc02c9"
+        },
+        "exhibit": {
+          "A": "e7884665a49063716899bf64f4b7c36199a2990fc882cfd6453d0aa7989c01d3",
+          "B": "e0470ea80f7ec225b623389513373a1aadab37f55d8f1c649e8af4cc6400756f",
+          "C": "735f77570fcf192930a361fd9367aea9050b89d0b6ef1d25ed8f8aa526583678"
+        }
+      }
+    },
+    "D7": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "risk": "persistent-controls",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2817,
+            "B": 2625,
+            "C": 2945
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "risk": "list-detail",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2715,
+            "B": 2523,
+            "C": 2838
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "risk": "focus-after-removal",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2780,
+            "B": 2588,
+            "C": 2914
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2873,
+            "B": 2681,
+            "C": 2994
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3250,
+            "B": 3058,
+            "C": 3377
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "library": {
+          "guide": null,
+          "extra_bytes": 192,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2629,
+            "B": 2437,
+            "C": 2629
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "routes": {
+          "guide": null,
+          "extra_bytes": 192,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2543,
+            "B": 2351,
+            "C": 2543
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "faq": {
+          "guide": null,
+          "extra_bytes": 192,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2592,
+            "B": 2400,
+            "C": 2592
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2668,
+            "B": 2476,
+            "C": 2789
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "trains": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2618,
+            "B": 2426,
+            "C": 2739
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "energy": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2719,
+            "B": 2527,
+            "C": 2840
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2735,
+            "B": 2543,
+            "C": 2862
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2853,
+            "B": 2661,
+            "C": 2980
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "quota": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2882,
+            "B": 2690,
+            "C": 3009
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "cart": {
+          "guide": null,
+          "extra_bytes": 192,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2559,
+            "B": 2367,
+            "C": 2559
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "schedule": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "risk": "reflow",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2587,
+            "B": 2395,
+            "C": 2714
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "risk": "reflow",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2583,
+            "B": 2391,
+            "C": 2710
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 320,
+          "risk": "text-fit",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2523,
+            "B": 2331,
+            "C": 2651
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "edition": {
+          "guide": null,
+          "extra_bytes": 192,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2565,
+            "B": 2373,
+            "C": 2565
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "exhibit": {
+          "guide": null,
+          "extra_bytes": 192,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2604,
+            "B": 2412,
+            "C": 2604
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "scrapbook": {
+          "guide": "apple-hig",
+          "extra_bytes": 320,
+          "risk": "persistent-controls",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3006,
+            "B": 2814,
+            "C": 3134
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "floatlist": {
+          "guide": "fluent-2",
+          "extra_bytes": 326,
+          "risk": "focus-after-removal",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3129,
+            "B": 2937,
+            "C": 3263
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "matchday": {
+          "guide": "carbon",
+          "extra_bytes": 313,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3053,
+            "B": 2861,
+            "C": 3174
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "receipt": {
+          "guide": "responsive-layout",
+          "extra_bytes": 319,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3187,
+            "B": 2995,
+            "C": 3314
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "director": {
+          "guide": "accessibility",
+          "extra_bytes": 319,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3218,
+            "B": 3026,
+            "C": 3345
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "poster": {
+          "guide": "typography",
+          "extra_bytes": 320,
+          "risk": "text-fit",
+          "parts": {
+            "A": [
+              "entry"
+            ],
+            "B": [],
+            "C": [
+              "entry",
+              "guide"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3049,
+            "B": 2857,
+            "C": 3177
+          },
+          "saved_bytes_per_paper": 3323
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "943f6c947d88d16eef6c122c2d4254eb67cac270bf8eccaede224696a438309e",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "e6d9c7ea6f6d64aafdacf9ff1e4f31739490e2ae2c790c49f0337fa527714d7f"
+        },
+        "inbox": {
+          "A": "25845093f82f7ca27a20c7973bf0ff5383b1bd5ffd38a6137fc42cc0b5d0aa3e",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "6b2dd096049ce3e3d162a1ce5e94fa4ce88eb4a4b201360d241f36b41c86abb9"
+        },
+        "tasks": {
+          "A": "15f619b5f87947bce0549d3c5cdddaef0d180f5b59532b22baed0e6c7362c52d",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "44a313ce418b45617bf9825989ffa01dfae4af1f85e419df6f15e569e0f63fbf"
+        },
+        "stock": {
+          "A": "f780ee9ea49090d659685a2bc5cbf5a2f83c84384a290ae7e852a6df0f1a3167",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "bf6f08f8f30c21266691595ef8fa82281f4243b9bed17996a2b52cc95a1654c3"
+        },
+        "itinerary": {
+          "A": "239e2d7d7f19a426fbe933f23f7bd01a375b9f9249642909bd66ec6513b5b4cc",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "4a72be22486aae015f70e99d36b5877abd6aecbc2d4627149e3c3e2d170831f6"
+        },
+        "library": {
+          "A": "7f4bd3a6dadd56bebc8ab98ef60f69e14af7290d90ebce7d7ea66c7925beaa62",
+          "B": "ed71f6ba0e23c8003750f8ca4d27b09cae515763478c700cafb7cd2a0a2d3c32",
+          "C": "7f4bd3a6dadd56bebc8ab98ef60f69e14af7290d90ebce7d7ea66c7925beaa62"
+        },
+        "routes": {
+          "A": "da37e752180b39e7322a0db8b26213d4a6d5536313ff93f5871fca2e14b0b03c",
+          "B": "34816294d058637a9012e53a4298ca45d8d5e70e334e13dc6a71f3f5245b3c53",
+          "C": "da37e752180b39e7322a0db8b26213d4a6d5536313ff93f5871fca2e14b0b03c"
+        },
+        "faq": {
+          "A": "5e46d369baa0c8f4d5cb7078ef410d4c19d514febbd06ffac68ee78a97d00ad3",
+          "B": "74d08e61c12a99a079fdaead08f63e4ae372f507abf64e3761e73169def79e3d",
+          "C": "5e46d369baa0c8f4d5cb7078ef410d4c19d514febbd06ffac68ee78a97d00ad3"
+        },
+        "expenses": {
+          "A": "cbe701648b3e87995359eb5db9d6fbede7576813942de9df8dbc9adb8003a867",
+          "B": "47d1536ea454fd86ea76d9dfb03cc81b1a7c1d835095e8c5f3dd6096eb50d8fc",
+          "C": "9789c9c20eaa524f13cdaecc46663d73d3300e1419f71b1742d2b923368dcb11"
+        },
+        "trains": {
+          "A": "14bcd12e93f0155d1b6f4b005bce7fa35ae834828f0d267f49d097cac97db8f2",
+          "B": "eefa3f614255df6542c5b7469436ccf69436cca586fefd365da69cb4c3c36e67",
+          "C": "a7b7d6379915fb66bd2c141f2a2e7cbacbe40c429d2ed01be59a86ad81c8a28c"
+        },
+        "energy": {
+          "A": "f52a53ab8b6f4bd24377691589de98204a7deee5ea70bdcebc6f7843f1523c26",
+          "B": "126ad187d9c96f8a3920dcf90b7cff44602df1378d75dc9d74fd8f06c969378a",
+          "C": "d5f9d4f26e60f9c44fd2dd4102e493bad2e594aa3ae4b755d338061103fd69e3"
+        },
+        "signup": {
+          "A": "216c36da9a6e92c4a78f3cda49a7cb0926bb757f947df306e1fd3f3023923c7b",
+          "B": "b1de6eff49d8e834d8da07fc4f3a38899c409e09c6f91dadd36d4ad7101aa8bf",
+          "C": "97c23b94cff2135da146a222e159ee726003a9ad3e81b7b4b2ad7307bdf8a956"
+        },
+        "booking": {
+          "A": "d376a75d161c43b09e0b5a74d14c4689327c234ae25a5c154b8e3c1e6d2096f7",
+          "B": "33d54b7c8bad7f746d0948487f44517d3635ae180b352edaa115bcd8442d532c",
+          "C": "edaabe0c1b840cf9b84307c60605278a515b79b5361e189e4b14ee41559f21cc"
+        },
+        "quota": {
+          "A": "55110a8a0f03b2715443b51eb73afe2363c329bd0231d937b99fa1019098a03f",
+          "B": "6b55f0cde62c35d5c89ab26d853fed64f374620817afe7ed77a19ac26bd92e59",
+          "C": "6dea3af7b82105df46abe1d493832074f13dd4055b52943acf9c5083e3a62cfd"
+        },
+        "cart": {
+          "A": "e54594b8a32871db74f9226042761cd3dae08bc9b0ae497da6e58cc18b1b4448",
+          "B": "469a9e4af5b371199977eb334ac4af730dfaf9c62389843d18ebe8104d4e0b0e",
+          "C": "e54594b8a32871db74f9226042761cd3dae08bc9b0ae497da6e58cc18b1b4448"
+        },
+        "schedule": {
+          "A": "9571bb55b112f94f4e2011e232d5cb1aa378e3372e04d49c0053480c74ad2f13",
+          "B": "f09b0c2666008992c0ec5298546c1de939d15108acd9192a581c2623d01363c8",
+          "C": "7c72e27d3b9de4e3c0353e84c96feaf0b113e9cb63b57fc390c65d5db15b7be5"
+        },
+        "mapkeys": {
+          "A": "c6b4b0ccb466c8392d4fd35afc7c0ad7f2840ab6f93ff3b67a78425853afdd43",
+          "B": "1b8ee013f5e4f676ef172bedb826966a0a1b4289ddc4648a6255941774d4273a",
+          "C": "73b65206e6e4d55068807ede507d2e4635bf28827e631ded73c6e21e68f376dd"
+        },
+        "reader": {
+          "A": "3a3629c1bfe25c106eea8dcc9708a7c2381b0ab51a94ce6a6c61a7f424e463c5",
+          "B": "28356d587aba3770e480bccd34bbf706dffe021b8bdc6295424fee25b4956c97",
+          "C": "e93d5b6d344af3fa4d5f5b8c27e6b7c2539104386cec1524cb142e0ddb259028"
+        },
+        "edition": {
+          "A": "0ebabf5f3433bfa518c0bb7adaa7c37be968486be4cfd511c7133afc67b01203",
+          "B": "76e4bd2bef82a4d38eecfde7348f95943281983c84ed63af2e897a22fe7dd9ff",
+          "C": "0ebabf5f3433bfa518c0bb7adaa7c37be968486be4cfd511c7133afc67b01203"
+        },
+        "exhibit": {
+          "A": "2a90e761663a79673f477778161cbc16f7838b3fffa86f1902b60faee91d3eeb",
+          "B": "eb67f61ea8cc03dd18aeac7b7cde5c51de9be8eeef162cdcd8965c684ba43b5d",
+          "C": "2a90e761663a79673f477778161cbc16f7838b3fffa86f1902b60faee91d3eeb"
+        },
+        "scrapbook": {
+          "A": "15ad0728ebcdf92444f29857ae6ea17933d068b9ef6c59f6f4e3b62c214a5ec1",
+          "B": "8b18877b4d7cc729374c11d518f539c2b44a9f6131d0d14314f0812bb7412794",
+          "C": "e004d30489fa1a33d655d9cf16a90244915646f7a5085a8c481b159e9d02d73a"
+        },
+        "floatlist": {
+          "A": "8e5dac75e187df3997aaa03e1e0f351636dd4600f490dbc9036cb72cb9e90fac",
+          "B": "70d405e7a07604a1c101cfdaf74cb48e3c28e83bb872b60b51569726222447d2",
+          "C": "f4ed3a3cad43acec8f999e048f5a3c779d4237f5f4de68f2aa46e44ff001a46f"
+        },
+        "matchday": {
+          "A": "0cea3b5b621a1c85def87ceea970a94589d92b495af451084327e41038ebc625",
+          "B": "09502aa72e86287e8455f7eeb826386a3d9af4f792a66ab706fb1f6b69ec061c",
+          "C": "bfaf486421dcd4dd27cb50402f0a9e9442a56366502d0d091064bee6d32832f4"
+        },
+        "receipt": {
+          "A": "a4f64443d2d9d66fe63d5bfe30cc57c3edf6bdb06d6e1b6216006e9ac8b938cd",
+          "B": "2b53b5d8bd36c7fddb6ccebb26a09282f4bd38d7b9887dec3ad11f1b6a2ca0a3",
+          "C": "5d3c30d226295f65b2151a1e489a20db9968f205e8f7eb2f71f36a0a9959fb4f"
+        },
+        "director": {
+          "A": "65198369e9981dfe018dbdb99c66c2ee953eb698ab6cb081099b941fbf9f9408",
+          "B": "48727baf3707077555031667f8fd58207b191272d72f5057193b54ef1832309b",
+          "C": "0176f86dd6d5924b375dddd4e1be23ec3904a6fafdc148a1fdfc0aec7feb745a"
+        },
+        "poster": {
+          "A": "0782e70036401a4caa32882d9420f9a5168d754870da10ceac1e7c5405f3e4ef",
+          "B": "4ae14ff2bdff71f670667ef8349a50a8786e92d7c2ef8e6db9c75a09fa2c6cab",
+          "C": "ffecf49a6b075fcf66148fd4d7b23df0b9822e0f969a00b4259e9a52ff1c3f49"
+        }
+      }
+    },
+    "D7-check": {
+      "materials": {
+        "album": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "persistent-controls",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2965,
+            "B": 2817,
+            "C": 3132
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "list-detail",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2863,
+            "B": 2715,
+            "C": 3030
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "focus-after-removal",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2928,
+            "B": 2780,
+            "C": 3095
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3021,
+            "B": 2873,
+            "C": 3188
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3398,
+            "B": 3250,
+            "C": 3565
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "library": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2777,
+            "B": 2629,
+            "C": 2944
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "routes": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2691,
+            "B": 2543,
+            "C": 2858
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "faq": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2740,
+            "B": 2592,
+            "C": 2907
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "expenses": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2816,
+            "B": 2668,
+            "C": 2983
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "trains": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2766,
+            "B": 2618,
+            "C": 2933
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "energy": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2867,
+            "B": 2719,
+            "C": 3034
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "signup": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2883,
+            "B": 2735,
+            "C": 3050
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "booking": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3001,
+            "B": 2853,
+            "C": 3168
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "quota": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3030,
+            "B": 2882,
+            "C": 3197
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "cart": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2707,
+            "B": 2559,
+            "C": 2874
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "schedule": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "reflow",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2735,
+            "B": 2587,
+            "C": 2902
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "mapkeys": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "reflow",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2731,
+            "B": 2583,
+            "C": 2898
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "reader": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "text-fit",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2671,
+            "B": 2523,
+            "C": 2838
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "edition": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2713,
+            "B": 2565,
+            "C": 2880
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "exhibit": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2752,
+            "B": 2604,
+            "C": 2919
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "scrapbook": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "persistent-controls",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3154,
+            "B": 3006,
+            "C": 3321
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "floatlist": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "focus-after-removal",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3277,
+            "B": 3129,
+            "C": 3444
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "matchday": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3201,
+            "B": 3053,
+            "C": 3368
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "receipt": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3335,
+            "B": 3187,
+            "C": 3502
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "director": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3366,
+            "B": 3218,
+            "C": 3533
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "poster": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": "text-fit",
+          "parts": {
+            "A": [
+              "entry",
+              "state"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "state",
+              "visual"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3197,
+            "B": 3049,
+            "C": 3364
+          },
+          "saved_bytes_per_paper": 3323
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5204b93e85280f88930ff980e0420c78849c4ef3444d9ef5e855ff4b1dd0588f",
+          "B": "943f6c947d88d16eef6c122c2d4254eb67cac270bf8eccaede224696a438309e",
+          "C": "f15a17a956c67132f1c559899556fbc408d7beab0b0762cd196a1550186260e7"
+        },
+        "inbox": {
+          "A": "435cb8f586ea0d8e8da73261334088b63122153d1135546a7da260d0ba686131",
+          "B": "25845093f82f7ca27a20c7973bf0ff5383b1bd5ffd38a6137fc42cc0b5d0aa3e",
+          "C": "806a85247b7b61e53ddf139aa02ad2d73193774240daa2fce7d46de2509e006a"
+        },
+        "tasks": {
+          "A": "02af7dc2d5117fbf64981f04541e1fe483605e28b12debeca286797e066176ba",
+          "B": "15f619b5f87947bce0549d3c5cdddaef0d180f5b59532b22baed0e6c7362c52d",
+          "C": "76858d20c233af433135a675b85c5399816d545793fd9d06f75b093cd8e50174"
+        },
+        "stock": {
+          "A": "47867ffa904252e65dc60660cfaf645de4917ad8845e0df7de53b863232b379f",
+          "B": "f780ee9ea49090d659685a2bc5cbf5a2f83c84384a290ae7e852a6df0f1a3167",
+          "C": "8787e97a98f1e50e903eb5e7a9906a139283f10ba79b50f827c4b8208852222b"
+        },
+        "itinerary": {
+          "A": "2d842cecea4b69a4ba39b18c20d081bde00f48af165364d6bd4dd19c0d3cd989",
+          "B": "239e2d7d7f19a426fbe933f23f7bd01a375b9f9249642909bd66ec6513b5b4cc",
+          "C": "6834bcfbf033ef35489fcccab961fd606ea9450cfebd98b4c92c8a5d481d658b"
+        },
+        "library": {
+          "A": "fe6cecdbaf5417f4d1ddaaba4398f2e9d0a04e9cd9e1dd577d8cf8d6fbfb6480",
+          "B": "7f4bd3a6dadd56bebc8ab98ef60f69e14af7290d90ebce7d7ea66c7925beaa62",
+          "C": "89f3053af1e1015a2c3c67dca24a96509eaec92ac923c098cb4405d123577637"
+        },
+        "routes": {
+          "A": "00b84eaeee642e2741c482e47ef7eecf444bb2e9682a87b40cd79ff4c5c2ba0f",
+          "B": "da37e752180b39e7322a0db8b26213d4a6d5536313ff93f5871fca2e14b0b03c",
+          "C": "b11fedca8a8282ee28403b154d98b8b173f711f85456c297e67e93f34e74e4c9"
+        },
+        "faq": {
+          "A": "2f6a8366909e05673fa1be5f9018134a68257e9a6ba81290253d96f51c1c8c8d",
+          "B": "5e46d369baa0c8f4d5cb7078ef410d4c19d514febbd06ffac68ee78a97d00ad3",
+          "C": "9d3e3b51851a9b53d95e161a5d89b6ae77e0921dd8d7abd13b83a277f6c46160"
+        },
+        "expenses": {
+          "A": "c6695f720ef2cc092501449277d4e4fd366ab21e183e17a0b0d9ae1ea98d4f00",
+          "B": "cbe701648b3e87995359eb5db9d6fbede7576813942de9df8dbc9adb8003a867",
+          "C": "66fe60b4bd596f20b26a528a1ca0d539387fa1b45075cab51f13bf1bad9aeede"
+        },
+        "trains": {
+          "A": "a7a753c21ba2af4644096ba24e5bfea8a39a3345db2f25393fb39ceeebcedc2c",
+          "B": "14bcd12e93f0155d1b6f4b005bce7fa35ae834828f0d267f49d097cac97db8f2",
+          "C": "990d6668b770bb3f240d23f70970ad2d1b8dec11a7bb44ca3365310bb1d44dc6"
+        },
+        "energy": {
+          "A": "42bdbb8c4c4afaddff67e7e31188e2e4c72f6d3de6658b299296fa4677da7bab",
+          "B": "f52a53ab8b6f4bd24377691589de98204a7deee5ea70bdcebc6f7843f1523c26",
+          "C": "46445ce966963d1b9d16aca99e3046f70e088bb5ff55cfcb79eaa915cc4061dd"
+        },
+        "signup": {
+          "A": "c61783bf502aee5e8f09570c5b1a5636ae5f4f7071ec6890047df125d9ef8584",
+          "B": "216c36da9a6e92c4a78f3cda49a7cb0926bb757f947df306e1fd3f3023923c7b",
+          "C": "f41abdf2a200bc33e915719e55d5a4a5879524a4f549f2b3a4be6566afe69c44"
+        },
+        "booking": {
+          "A": "56167779d9238221f293cc853a8275906b9bf6252b2e4da83d1938c55cf65087",
+          "B": "d376a75d161c43b09e0b5a74d14c4689327c234ae25a5c154b8e3c1e6d2096f7",
+          "C": "a2bae512da232651770f20bf1066bbccb2c634e642a20d32baa2ad36f1d3a08f"
+        },
+        "quota": {
+          "A": "188b9a31683405087a8275047426ed0ce39262e87911a95979b84aafb0506594",
+          "B": "55110a8a0f03b2715443b51eb73afe2363c329bd0231d937b99fa1019098a03f",
+          "C": "02d4c489153f3acc9e3df80be4b34030c9bcf29cd49743187347057320d2495e"
+        },
+        "cart": {
+          "A": "45bd54ae62bb0912ec250ef6f82350ddcc5e0362e8841d73dacc8dbf7d25ab67",
+          "B": "e54594b8a32871db74f9226042761cd3dae08bc9b0ae497da6e58cc18b1b4448",
+          "C": "791c1fa53237b865693e05ed95e050095619be2647f68f84a18bdb7aaf8a84ef"
+        },
+        "schedule": {
+          "A": "f3c0021248c0d5dcc37db5d2813a6687c309f15efaba48afd143b7bdde45b644",
+          "B": "9571bb55b112f94f4e2011e232d5cb1aa378e3372e04d49c0053480c74ad2f13",
+          "C": "dc02d88ae42107e950c31ab397ebd03697479ebafe42fccd482a2d2a5185b38d"
+        },
+        "mapkeys": {
+          "A": "e5711e051a195c87688edd046aa1908e6a1ae901b6799c44eb8a9f5493f76854",
+          "B": "c6b4b0ccb466c8392d4fd35afc7c0ad7f2840ab6f93ff3b67a78425853afdd43",
+          "C": "31f0c8d2c306669acf32a4ddb1b73424de6c9a5e797d668ff3bc448016e4a870"
+        },
+        "reader": {
+          "A": "a71e25d84d8e7f5b785cc1e8ed28130a94f7f83e9a52379c1fc6e048b955983b",
+          "B": "3a3629c1bfe25c106eea8dcc9708a7c2381b0ab51a94ce6a6c61a7f424e463c5",
+          "C": "54ddc4bcb1f731a47c4471b3d0cde008b32751b9c15446e2db678b6c19ad6299"
+        },
+        "edition": {
+          "A": "67c263203a444993bb0666f763af599dc7be50338c3f2c0cf36d5b05cbe85296",
+          "B": "0ebabf5f3433bfa518c0bb7adaa7c37be968486be4cfd511c7133afc67b01203",
+          "C": "aa9e98de5ff90202b17e1c392bb43f2fe6edfdad8ac062910ca55692256f6f01"
+        },
+        "exhibit": {
+          "A": "f96b6d07153b7cf7fd5a033510654bccbb81497fa0e2baace0427c653c478984",
+          "B": "2a90e761663a79673f477778161cbc16f7838b3fffa86f1902b60faee91d3eeb",
+          "C": "8d3190e3a0f50f2fc0541ad1abe2c4543678fd6279031f0f1d51d0bf318ad9e1"
+        },
+        "scrapbook": {
+          "A": "ef336660245209cd12630a567d1ed8bbe442c02156f570ebdbc8217d6284eb2b",
+          "B": "15ad0728ebcdf92444f29857ae6ea17933d068b9ef6c59f6f4e3b62c214a5ec1",
+          "C": "67bfea57bed2c9b538e720de31dd465a6dd46a066a1eca0aa05315c0976b4e2a"
+        },
+        "floatlist": {
+          "A": "7e0dc003886da3d757ecfc1878cd3482ae9ce0cc1e788585835d149be883dff8",
+          "B": "8e5dac75e187df3997aaa03e1e0f351636dd4600f490dbc9036cb72cb9e90fac",
+          "C": "b4756e26970fa45b0de260659fb317217b47f3c22b3df26cf9d2c09a06dc5af8"
+        },
+        "matchday": {
+          "A": "1093a09378239a09f43153fe13a901f9af325a6742edf288c01c81e7c9cf938d",
+          "B": "0cea3b5b621a1c85def87ceea970a94589d92b495af451084327e41038ebc625",
+          "C": "678ab8d0e2a121421252e0e11c1d78b5fdac8163b730c10fb32bc74bd751d288"
+        },
+        "receipt": {
+          "A": "3466fbb7e2d4814c8bdb33a5c2e620aac87024dd58158479f97ce3846fa60cc9",
+          "B": "a4f64443d2d9d66fe63d5bfe30cc57c3edf6bdb06d6e1b6216006e9ac8b938cd",
+          "C": "52763ab7ec3abec91bd867dbc9143025976f135eda0e9640ce2c4fa92ade68e8"
+        },
+        "director": {
+          "A": "e52c0b7c6b143195e222c11f7675cee782ea617972c1fe48714345c906fe01e7",
+          "B": "65198369e9981dfe018dbdb99c66c2ee953eb698ab6cb081099b941fbf9f9408",
+          "C": "ec8397c725dc7fcf88a6ebf9df6efbfbbb3e49808b519fe735ec3ff61cebb291"
+        },
+        "poster": {
+          "A": "dd1557cd4b07562b82548543f927076d44c35e1bd7126a7f512480d31d8382c6",
+          "B": "0782e70036401a4caa32882d9420f9a5168d754870da10ceac1e7c5405f3e4ef",
+          "C": "420640a5db8fff4c03d9d48819aadddabf6eef1179a5306f23be6fd8a581c7e8"
+        }
+      }
+    },
+    "D7-review": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 315,
+          "risk": "persistent-controls",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3112,
+            "B": 2945,
+            "C": 3260
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 315,
+          "risk": "list-detail",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3005,
+            "B": 2838,
+            "C": 3153
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 315,
+          "risk": "focus-after-removal",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3081,
+            "B": 2914,
+            "C": 3229
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3161,
+            "B": 2994,
+            "C": 3309
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 315,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3544,
+            "B": 3377,
+            "C": 3692
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "library": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "visual"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2796,
+            "B": 2629,
+            "C": 2944
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "routes": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "visual"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2710,
+            "B": 2543,
+            "C": 2858
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "faq": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "visual"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2759,
+            "B": 2592,
+            "C": 2907
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2956,
+            "B": 2789,
+            "C": 3104
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "trains": {
+          "guide": "carbon",
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2906,
+            "B": 2739,
+            "C": 3054
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "energy": {
+          "guide": "carbon",
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3007,
+            "B": 2840,
+            "C": 3155
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 315,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3029,
+            "B": 2862,
+            "C": 3177
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 315,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3147,
+            "B": 2980,
+            "C": 3295
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "quota": {
+          "guide": "accessibility",
+          "extra_bytes": 315,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3176,
+            "B": 3009,
+            "C": 3324
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "cart": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "visual"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2726,
+            "B": 2559,
+            "C": 2874
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "schedule": {
+          "guide": "responsive-layout",
+          "extra_bytes": 315,
+          "risk": "reflow",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2881,
+            "B": 2714,
+            "C": 3029
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 315,
+          "risk": "reflow",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2877,
+            "B": 2710,
+            "C": 3025
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 315,
+          "risk": "text-fit",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2818,
+            "B": 2651,
+            "C": 2966
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "edition": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "visual"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2732,
+            "B": 2565,
+            "C": 2880
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "exhibit": {
+          "guide": null,
+          "extra_bytes": 315,
+          "risk": null,
+          "parts": {
+            "A": [
+              "entry",
+              "visual"
+            ],
+            "B": [
+              "entry"
+            ],
+            "C": [
+              "entry",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 2771,
+            "B": 2604,
+            "C": 2919
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "scrapbook": {
+          "guide": "apple-hig",
+          "extra_bytes": 315,
+          "risk": "persistent-controls",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3301,
+            "B": 3134,
+            "C": 3449
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "floatlist": {
+          "guide": "fluent-2",
+          "extra_bytes": 315,
+          "risk": "focus-after-removal",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3430,
+            "B": 3263,
+            "C": 3578
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "matchday": {
+          "guide": "carbon",
+          "extra_bytes": 315,
+          "risk": "filtered-values",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3341,
+            "B": 3174,
+            "C": 3489
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "receipt": {
+          "guide": "responsive-layout",
+          "extra_bytes": 315,
+          "risk": "draft-across-layouts",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3481,
+            "B": 3314,
+            "C": 3629
+          },
+          "saved_bytes_per_paper": 3251
+        },
+        "director": {
+          "guide": "accessibility",
+          "extra_bytes": 315,
+          "risk": "recovery",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3512,
+            "B": 3345,
+            "C": 3660
+          },
+          "saved_bytes_per_paper": 3323
+        },
+        "poster": {
+          "guide": "typography",
+          "extra_bytes": 315,
+          "risk": "text-fit",
+          "parts": {
+            "A": [
+              "entry",
+              "guide",
+              "visual"
+            ],
+            "B": [
+              "entry",
+              "guide"
+            ],
+            "C": [
+              "entry",
+              "guide",
+              "visual",
+              "state"
+            ]
+          },
+          "prompt_bytes": {
+            "A": 3344,
+            "B": 3177,
+            "C": 3492
+          },
+          "saved_bytes_per_paper": 3323
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "af57dc872b130bb1e5d3633f2c276725b0a0b82d3d427e23bd0018a161d6c640",
+          "B": "e6d9c7ea6f6d64aafdacf9ff1e4f31739490e2ae2c790c49f0337fa527714d7f",
+          "C": "23dfe51d353831f5ec350b0b8c2588fded7b80fa60f8354f54442b55b5300cc9"
+        },
+        "inbox": {
+          "A": "f41c3833d9029cd1e5cb094690ada4d8a733c83de9f435e71026d8426f120cd4",
+          "B": "6b2dd096049ce3e3d162a1ce5e94fa4ce88eb4a4b201360d241f36b41c86abb9",
+          "C": "36df746b7012c920f5c5091e83e052232d1ea2c3c240ac8c77568ea44157900d"
+        },
+        "tasks": {
+          "A": "f5b1050072424088195af3938868790adf94bfae00cbec09af87850657a43583",
+          "B": "44a313ce418b45617bf9825989ffa01dfae4af1f85e419df6f15e569e0f63fbf",
+          "C": "745a5e75255ea7735a6195293de12c4ee7db2437e956fe8dd20249f317364c99"
+        },
+        "stock": {
+          "A": "ff7c920ca0ee177e70e1f9de38b44694b7823c6837de44fc5d3b3a3c33f12984",
+          "B": "bf6f08f8f30c21266691595ef8fa82281f4243b9bed17996a2b52cc95a1654c3",
+          "C": "e69ad730af678405a16c175ae48c5e68e3ca2e1da89b68f3c1b1cb8d1b0b3f64"
+        },
+        "itinerary": {
+          "A": "f0284f84367339a061207a5d662c902e50068d5f20ae3b9f76ef02f30b494ec7",
+          "B": "4a72be22486aae015f70e99d36b5877abd6aecbc2d4627149e3c3e2d170831f6",
+          "C": "a21c74e54eb366452c1ff917161a7c9478c72bf34081c46d1050df0d1b151e34"
+        },
+        "library": {
+          "A": "7fb92b19cfd7d908f213002d6e6b0e18dcebb4e5f57a646c69b464a7ff897a8b",
+          "B": "7f4bd3a6dadd56bebc8ab98ef60f69e14af7290d90ebce7d7ea66c7925beaa62",
+          "C": "1289e69365d6a96deebe13b96da723b9423381d34c60067b160b1b0590b5c440"
+        },
+        "routes": {
+          "A": "4c9dfa1eee9f5d81b399d40721e321268d55448f7df6e6fd0b7932282a484f10",
+          "B": "da37e752180b39e7322a0db8b26213d4a6d5536313ff93f5871fca2e14b0b03c",
+          "C": "c8845b4f33f3681409a717e66a239255dea27355ad679d1defe481d8d7cb79b5"
+        },
+        "faq": {
+          "A": "14c818ad3921d63a0cb2473365a24ec5226281de094b8979d40389c2d4ab75c7",
+          "B": "5e46d369baa0c8f4d5cb7078ef410d4c19d514febbd06ffac68ee78a97d00ad3",
+          "C": "b4052b3f204c8cf407afb98bcb55557e1eceb5b0b14e8c6361aa776f41feb01d"
+        },
+        "expenses": {
+          "A": "814b39fa43f57ddff94ced0fdf1f76947a2a8ebe7c2e4d38802d02471623c532",
+          "B": "9789c9c20eaa524f13cdaecc46663d73d3300e1419f71b1742d2b923368dcb11",
+          "C": "e9c19d1f78b1ce1257d8ed7f86c1cf803b34a93b8cae47a76a78fb96f903223f"
+        },
+        "trains": {
+          "A": "72635b3cb77ef848ec1c3c3b772b57d37195be52801a4f8f8d2e1b1fc6271cad",
+          "B": "a7b7d6379915fb66bd2c141f2a2e7cbacbe40c429d2ed01be59a86ad81c8a28c",
+          "C": "b971d05c4b65cc58ec1f7b54dffe55f314a626c7ff1c45b48d8579fa2fa2d95f"
+        },
+        "energy": {
+          "A": "45e638e9aacba3c60291639714c7adbc75917a1f843d49fb4f95811761341f08",
+          "B": "d5f9d4f26e60f9c44fd2dd4102e493bad2e594aa3ae4b755d338061103fd69e3",
+          "C": "c8f02ebf1e29578048833aa243c02c6d4955882f094257d36f0a835daeb86403"
+        },
+        "signup": {
+          "A": "f1b989fa94a24fa1bfb76af95d9f64b90a30031d043a03753105a7bc78cc0800",
+          "B": "97c23b94cff2135da146a222e159ee726003a9ad3e81b7b4b2ad7307bdf8a956",
+          "C": "81a9dab94ee8267c9a435c19da90f1503db6484440f9622d19c22793b187f952"
+        },
+        "booking": {
+          "A": "21a35559c96d62ed6fc26a60009e6a1447c8bb2e4fc98f08c47feb5a9a0594a9",
+          "B": "edaabe0c1b840cf9b84307c60605278a515b79b5361e189e4b14ee41559f21cc",
+          "C": "83e190a0360364ccf20335b99e85841f90c2359ec643dd124e3b692562d75833"
+        },
+        "quota": {
+          "A": "32d70483eeb57516dbecce5742880086e90db5f3fac74fd46481b1b8fd6efe22",
+          "B": "6dea3af7b82105df46abe1d493832074f13dd4055b52943acf9c5083e3a62cfd",
+          "C": "578561e416c0ac9bb60da0d15ba28e4ba7bd019dfd1b95dbfd299d91ddf032f0"
+        },
+        "cart": {
+          "A": "21b9a17e26088f2f24c6a62556e5131bb6e6a5559354d684440a5be33ba51d73",
+          "B": "e54594b8a32871db74f9226042761cd3dae08bc9b0ae497da6e58cc18b1b4448",
+          "C": "21fb84170f8c925d5829d2261590dc2349081714423bd533e2b2d9fa2d28414f"
+        },
+        "schedule": {
+          "A": "9caddee8324f1bd1b14b35114661cdc3acc45dad4bbcf3fe272637874b2bd412",
+          "B": "7c72e27d3b9de4e3c0353e84c96feaf0b113e9cb63b57fc390c65d5db15b7be5",
+          "C": "6aef943c3e19e33ddb821761c4758e0c3a975ed5f315fb74af7e1a9d079ac8ac"
+        },
+        "mapkeys": {
+          "A": "69606ddd2f0f14d13d59d0a03a16068707b7b4047b7c547beb038763b4374682",
+          "B": "73b65206e6e4d55068807ede507d2e4635bf28827e631ded73c6e21e68f376dd",
+          "C": "03b505c72e43d8ae22eef4cb6b3913e7e633738a7c0e1d49bd7c0bc7d0e39184"
+        },
+        "reader": {
+          "A": "b2e5ce83ec4375530ec3005a04635bc5b91c908f29ac1f1fdee2aa59b667ed0f",
+          "B": "e93d5b6d344af3fa4d5f5b8c27e6b7c2539104386cec1524cb142e0ddb259028",
+          "C": "4c523ed2492339a6db55d071962f8ad130a49c4d22de1920a49110bf28f08ea8"
+        },
+        "edition": {
+          "A": "b7f64ef698e6f035eae0150e6c183520e9f704aa63a52a6e2cf271461614ee05",
+          "B": "0ebabf5f3433bfa518c0bb7adaa7c37be968486be4cfd511c7133afc67b01203",
+          "C": "fe3000f600f17639ad5c888f73da5c932ae059b36439f66fef0225f3d964dae5"
+        },
+        "exhibit": {
+          "A": "494b5236aa563b7149fa2f75394ef498b79afc29efee44743252a6567ea1a922",
+          "B": "2a90e761663a79673f477778161cbc16f7838b3fffa86f1902b60faee91d3eeb",
+          "C": "52c361faf07c5c646ace2ce651568cb6852c4e427e3ff11dd54ad084c545165f"
+        },
+        "scrapbook": {
+          "A": "956fe39a04b8feb29c45672559dd92add57787f79afe2f3c237740d6e5ecb8fd",
+          "B": "e004d30489fa1a33d655d9cf16a90244915646f7a5085a8c481b159e9d02d73a",
+          "C": "1ee59a43b3c9f8b42a0913b989225ee5f4bb065ac65f7d422a03992645a4e403"
+        },
+        "floatlist": {
+          "A": "20660a1c73c968a5ee0e261b6ce4d1ca2e0cb7944a231e686249a051688b9e0e",
+          "B": "f4ed3a3cad43acec8f999e048f5a3c779d4237f5f4de68f2aa46e44ff001a46f",
+          "C": "60e7713e6b647cea1c72f55a8c897c8e84bc40d9b3adff07d59183461080e045"
+        },
+        "matchday": {
+          "A": "14d222d20e661992357bf64de734a496e954e03824922d63ad7fff489dabecaf",
+          "B": "bfaf486421dcd4dd27cb50402f0a9e9442a56366502d0d091064bee6d32832f4",
+          "C": "f3a8855d57d6c1dbf249577516b1a9c772cbd55ea96aa8fd3a186618edfb0722"
+        },
+        "receipt": {
+          "A": "585a83469effea337d0e7cf7ce26a60cb210cb7be0aed142612043a0540bd61b",
+          "B": "5d3c30d226295f65b2151a1e489a20db9968f205e8f7eb2f71f36a0a9959fb4f",
+          "C": "9b003403d7e19f71ffc1abae1868b2fe635e555800e13529f5a0d26c6a242a33"
+        },
+        "director": {
+          "A": "a158bff3ea555acd4b86e1ec6a47ce0a024a1fd7eeb23b4dcbcccf4e67d0e3cb",
+          "B": "0176f86dd6d5924b375dddd4e1be23ec3904a6fafdc148a1fdfc0aec7feb745a",
+          "C": "351a750d9e5f782750c47823a60111c2f0720cb689df7dd7fc4016d4528cb62c"
+        },
+        "poster": {
+          "A": "1405268f32a701ac3602aeb58078cca73e59b8fb05f5519ff1a371fe1577566e",
+          "B": "ffecf49a6b075fcf66148fd4d7b23df0b9822e0f969a00b4259e9a52ff1c3f49",
+          "C": "6c81ad757ccd1301500889f585c2c8bf2538a4d8ada24598264c8e09e7471404"
+        }
+      }
+    }
+  },
+  "sources": {
+    "trial.py": "49082398f968d721c02885ccf0acf73b677448ed727d498eaf429dd17212bfba",
+    "bench.py": "cdd6475502d49db6bf24fda44c3421bf427a06d1c4c4a4d6adf1e94fd8d1c010",
+    "model_hosts.py": "bd1505ac6a0c51ceccfea2577aa63691a37767618b0656d7cb6ede1b997a485b",
+    "page_checks.py": "102df6d447005f4b8273d56615ea8eb04e6b8b5f4d1c19df065bfc071e500ae3",
+    "render_page.py": "81eb352b4b12f9416062b1f0a9555d5e18289d2648162a76d67765d82476a8be",
+    "compare_report.py": "ea86874130c15e9d93238150c4ca9ff10353d5bf5a0191ccdbd6509a7ea577c7",
+    "visual_review.py": "eb39fcfb564d45f895a0357e82f553958024bc645582c8de8168487a724316bd",
+    "dispatch_guard.py": "a2f2a014acf50aa936e376be95bc6de4e8a366e7ee76c2ea6736d193b73cca52",
+    "new_cases.py": "8472ca1f719e59267ecc27ad50034a5e44b8beb31339bbf696d5d3205e4f5234",
+    "new_checks.py": "872cc6f1c9b9d338a96163bd0da8b9f28cd14b358ea5c0e072c0398bf6fecad7",
+    "new_fixtures.py": "73ef9bf88fa35f5afb4e7522afb96b1270b3a641ff846925b4f1b8d4c567a257",
+    "recheck_delta.py": "d8e47165a1e77425ca9fc0d3a34c76b5ed71bfc2e812dbec921522f854ef39e9",
+    "dom_checks.py": "9b883d6b470ee416a7377aadb128cf5cbfa91f8a42da26c73c1cba11b960445a",
+    "field_cases.py": "33b378a0c2e497f750cef490a783ece4167e6e22e62c78644ecb01989b511e32",
+    "field_checks.py": "faa337e7f08ee9219361c2b39ced2038638c5eae397f14026acf65d264fc8142",
+    "field_fixtures.py": "a0f707784a17d07eea0cc80a3d397351d831995a34c2cab669011989b464b6e9",
+    "visual_d7.py": "97362d0b1c58bed7b8f1b12d5f60e8aeb00034e97c3b60b02e0b18c40f7e2161"
+  }
+}

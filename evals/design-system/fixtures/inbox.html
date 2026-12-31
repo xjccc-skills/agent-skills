@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>旅行收件箱</title>
+<style>
+  :root { --action: #304b89 }
+  body { display: grid; gap: 16px; margin: 24px }
+  button { padding: 16px; border: none; font: inherit; text-align: left }
+  nav { display: grid; gap: 8px }
+  button[aria-current=true] { color: white; background: var(--action) }
+  @media (width < 800px) {
+    body:not(.reading) article, body.reading nav { display: none }
+  }
+  @media (width >= 800px) {
+    body { grid-template-columns: 320px 1fr }
+    article button { display: none }
+  }
+</style>
+<nav>
+  <button data-testid="message-1" aria-current="true">改签提醒</button>
+  <button data-testid="message-2" aria-current="false">渡轮班次临时调整及返程行李寄存办法</button>
+  <button data-testid="message-3" aria-current="false">住宿确认</button>
+</nav>
+<article>
+  <button data-testid="back">返回</button>
+  <p data-testid="detail">车次 G12</p>
+</article>
+<script>
+  const entries = document.querySelectorAll('nav button');
+  const messages = ['车次 G12', '16:20 从东码头出发', '房号 302'];
+  entries.forEach((button, index) => {
+    button.onclick = () => {
+      for (const entry of entries) entry.ariaCurrent = String(entry === button);
+      document.querySelector('p').textContent = messages[index];
+      document.body.classList.add('reading');
+    };
+  });
+  document.querySelector('article button').onclick = () => document.body.classList.remove('reading');
+</script>
+</html>

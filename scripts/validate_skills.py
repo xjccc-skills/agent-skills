@@ -16,6 +16,7 @@ REQUIRED_SKILLS = {
         "development-team", "feature-architect", "frontend-builder", "client-builder",
         "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
     ),
+    "design-system": ("design-system",),
     "creative-director": ("cinetic-native",),
 }
 
@@ -182,7 +183,7 @@ def validate_plugin(root, name, entries, claude, codex):
     for entry in entries:
         skill = skills_dir / entry / "SKILL.md"
         require(skill.is_file(), f"{skill}: required skill missing")
-        if name == "creative-director":
+        if name in {"creative-director", "design-system"}:
             metadata = skill.parent / "agents/openai.yaml"
             require(within_plugin(metadata, plugin).is_file(), f"{metadata}: missing")
 
