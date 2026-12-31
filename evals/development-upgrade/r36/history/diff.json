@@ -1,0 +1,407 @@
+{
+  "plan": "0d518998d6643d8959ac5ac2c8ae8495605d83c94ef7eaa6578522c11b11d80c",
+  "revision": "d3d83c4cae1b20ec3393b7cd6ed0b8206557ce40",
+  "rows": [
+    {
+      "ordinal": 5,
+      "id": "695cd19829bb4eaf2222",
+      "task": "literal3",
+      "cell": "review_demand",
+      "repeat": 1,
+      "before": [
+        {
+          "actual": 12,
+          "before": 8,
+          "correct": false,
+          "history_expected": false,
+          "history_reported": true,
+          "out_of_range": false,
+          "sample": 1,
+          "spec": 8
+        }
+      ],
+      "singles": [
+        {
+          "actual": 12,
+          "change": 1,
+          "correct": false,
+          "expected": 10,
+          "out_of_range": false,
+          "sample": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": 1,
+          "expected_mask": 5,
+          "actual_mask": 4,
+          "expected_witness": 10,
+          "actual_witness": 7,
+          "first_reported": 3,
+          "reported_first_output": 7,
+          "matches_reported_first": true
+        },
+        {
+          "change": 4,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 5,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 6,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 2,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 7,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 2,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        }
+      ]
+    },
+    {
+      "ordinal": 17,
+      "id": "bef4571b853c95b99386",
+      "task": "escaped3",
+      "cell": "without_demand",
+      "repeat": 2,
+      "before": [
+        {
+          "actual": 7,
+          "before": 9,
+          "correct": false,
+          "history_expected": false,
+          "history_reported": true,
+          "out_of_range": false,
+          "sample": 2,
+          "spec": 9
+        }
+      ],
+      "singles": [
+        {
+          "actual": 12,
+          "change": 1,
+          "correct": false,
+          "expected": 10,
+          "out_of_range": false,
+          "sample": 1
+        },
+        {
+          "actual": 7,
+          "change": 1,
+          "correct": false,
+          "expected": 9,
+          "out_of_range": false,
+          "sample": 2
+        },
+        {
+          "actual": 7,
+          "change": 2,
+          "correct": false,
+          "expected": 9,
+          "out_of_range": false,
+          "sample": 2
+        }
+      ],
+      "changes": [
+        {
+          "change": 1,
+          "expected_mask": 5,
+          "actual_mask": 5,
+          "expected_witness": 10,
+          "actual_witness": 12,
+          "first_reported": 1,
+          "reported_first_output": 10,
+          "matches_reported_first": false
+        },
+        {
+          "change": 4,
+          "expected_mask": 23,
+          "actual_mask": 21,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 1,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 5,
+          "expected_mask": 23,
+          "actual_mask": 21,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 1,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 6,
+          "expected_mask": 23,
+          "actual_mask": 21,
+          "expected_witness": 2,
+          "actual_witness": 2,
+          "first_reported": 1,
+          "reported_first_output": 2,
+          "matches_reported_first": true
+        },
+        {
+          "change": 7,
+          "expected_mask": 23,
+          "actual_mask": 21,
+          "expected_witness": 2,
+          "actual_witness": 2,
+          "first_reported": 1,
+          "reported_first_output": 2,
+          "matches_reported_first": true
+        }
+      ]
+    },
+    {
+      "ordinal": 20,
+      "id": "b17794e5f6af38601a16",
+      "task": "literal3",
+      "cell": "bare",
+      "repeat": 2,
+      "before": [
+        {
+          "actual": 10,
+          "before": 8,
+          "correct": false,
+          "history_expected": false,
+          "history_reported": true,
+          "out_of_range": false,
+          "sample": 1,
+          "spec": 8
+        }
+      ],
+      "singles": [
+        {
+          "actual": 6,
+          "change": 2,
+          "correct": false,
+          "expected": 8,
+          "out_of_range": false,
+          "sample": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": 1,
+          "expected_mask": 5,
+          "actual_mask": 4,
+          "expected_witness": 10,
+          "actual_witness": 7,
+          "first_reported": 3,
+          "reported_first_output": 7,
+          "matches_reported_first": true
+        },
+        {
+          "change": 4,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 5,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 6,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 2,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 7,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 2,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        }
+      ]
+    },
+    {
+      "ordinal": 21,
+      "id": "7aaede691ee4340d17ec",
+      "task": "literal3",
+      "cell": "all_demand",
+      "repeat": 2,
+      "before": [
+        {
+          "actual": 10,
+          "before": 8,
+          "correct": false,
+          "history_expected": false,
+          "history_reported": true,
+          "out_of_range": false,
+          "sample": 1,
+          "spec": 8
+        }
+      ],
+      "singles": [
+        {
+          "actual": 6,
+          "change": 2,
+          "correct": false,
+          "expected": 8,
+          "out_of_range": false,
+          "sample": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": 1,
+          "expected_mask": 5,
+          "actual_mask": 4,
+          "expected_witness": 10,
+          "actual_witness": 7,
+          "first_reported": 3,
+          "reported_first_output": 7,
+          "matches_reported_first": true
+        },
+        {
+          "change": 4,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 5,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 4,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 6,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 2,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        },
+        {
+          "change": 7,
+          "expected_mask": 23,
+          "actual_mask": 22,
+          "expected_witness": 2,
+          "actual_witness": 4,
+          "first_reported": 2,
+          "reported_first_output": 4,
+          "matches_reported_first": true
+        }
+      ]
+    },
+    {
+      "ordinal": 22,
+      "id": "9382c7a7ba0901f5efe2",
+      "task": "escaped3",
+      "cell": "bare",
+      "repeat": 2,
+      "before": [],
+      "singles": [],
+      "changes": [
+        {
+          "change": 3,
+          "expected_mask": 4,
+          "actual_mask": 5,
+          "expected_witness": 7,
+          "actual_witness": 10,
+          "first_reported": 1,
+          "reported_first_output": 8,
+          "matches_reported_first": false
+        }
+      ]
+    },
+    {
+      "ordinal": 24,
+      "id": "0e0e35b0729f3703718f",
+      "task": "escaped3",
+      "cell": "review_demand",
+      "repeat": 2,
+      "before": [],
+      "singles": [
+        {
+          "actual": 2,
+          "change": 4,
+          "correct": false,
+          "expected": 4,
+          "out_of_range": false,
+          "sample": 1
+        }
+      ],
+      "changes": [
+        {
+          "change": 4,
+          "expected_mask": 23,
+          "actual_mask": 23,
+          "expected_witness": 4,
+          "actual_witness": 2,
+          "first_reported": 1,
+          "reported_first_output": 4,
+          "matches_reported_first": false
+        },
+        {
+          "change": 5,
+          "expected_mask": 23,
+          "actual_mask": 23,
+          "expected_witness": 4,
+          "actual_witness": 2,
+          "first_reported": 1,
+          "reported_first_output": 4,
+          "matches_reported_first": false
+        }
+      ]
+    }
+  ]
+}

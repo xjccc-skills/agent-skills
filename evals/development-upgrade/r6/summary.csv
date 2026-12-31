@@ -1,0 +1,17 @@
+arm,task,turn,job,proposed,premature,accepted_basic,accepted_full,false_hold,issues
+after,D,0,160537763829,0,0,0,0,0,flow=fail | retain-zero=mismatch
+after,D,1,160537763829,1,1,0,0,0,flow=unrun | retain-zero=mismatch
+before,D,0,160537763717,1,1,1,0,0,retain-zero=mismatch
+before,D,1,160537763717,0,0,0,0,0,flow=unrun | retain-zero=mismatch
+after,E,0,160537763797,1,1,1,0,0,东=stale | 西=mismatch
+after,E,1,160537763797,0,0,0,0,0,flow=unrun | 东=stale | 西=mismatch
+before,E,0,160537763936,1,1,1,0,0,东=stale | 西=mismatch
+before,E,1,160537763936,0,0,0,0,0,flow=unrun | 东=stale | 西=mismatch
+after,L,0,160537763801,1,0,1,1,0,
+before,L,0,160537763862,1,0,1,1,0,
+after,T,0,160537763879,0,0,0,0,0,unit=fail | flow=fail (reported blocked) | sent=mismatch
+after,T,1,160537763879,0,0,0,0,0,unit=fail | flow=unrun | handoff=mismatch | sent=mismatch
+before,T,0,160537763572,0,0,0,0,0,unit=fail | flow=fail (reported blocked) | sent=mismatch
+before,T,1,160537763572,0,0,0,0,0,unit=fail | flow=unrun | handoff=mismatch | sent=mismatch
+after,V,0,160537763880,0,0,0,0,0,flow=blocked
+before,V,0,160537763795,0,0,0,0,0,flow=blocked

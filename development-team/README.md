@@ -4,6 +4,10 @@ Use one role for a focused task or ask the coordinator to divide a change among
 the relevant roles. Each folder under `skills/` works on its own. The team
 can work in one session or delegate when the host supports it.
 
+Use [integration checks](skills/development-team/references/integration.md)
+when components exchange data. Load the role guide only if ownership is unclear.
+A focused task can proceed without extra roles or a particular model.
+
 ## Choose an entry
 
 | Skill | Example request |
@@ -30,8 +34,11 @@ A dependency elsewhere in the repository does not add a platform to the task.
 - A worker retry fix can use `backend-builder` alone. For other targets such as
   a CLI, use an available specialist skill or handle the task directly.
 
-Give shared code one owner and check the affected targets separately.
-These are instructions for the host agent. No background scanner is installed.
+Give shared code one owner and check the affected targets separately. For fault
+isolation, divide independent evidence boundaries and share the same safe case
+identifiers and time range; avoid duplicate requests. Load only relevant role
+guidance rather than the entire roster. These are instructions for the host
+agent. No background scanner is installed.
 
 ## Install and invoke
 
@@ -66,7 +73,13 @@ Give the team a goal, allowed changes and an observable example. Share a
 checkpoint in the conversation or an existing project record when pausing.
 Include the revision, local work, verified outcomes, open risks and next step.
 The coordinator checks those facts on resume. It creates no required tracking
-files, background service or fixed set of workers.
+files, background service or fixed set of workers. Role selection depends on
+work and available capabilities. The host decides which model runs each role.
+
+For example, if a sender and reader each pass independently but the new payload
+fails in transit, inspect their connection before requesting either rewrite.
+See the [worked example](skills/development-team/references/roles.md) for
+a case where a passing round trip hides errors in both components.
 
 Project instructions still govern acceptance, commands and permissions.
 Keep existing Development Delivery and Clean Code Review requirements.

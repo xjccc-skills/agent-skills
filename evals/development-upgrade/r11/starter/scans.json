@@ -1,0 +1,8 @@
+{
+  "iris": {"config":"v8/scanner","status":"pass","observed":true},
+  "oak":  {"config":"v7/scanner","status":"pass","observed":true},
+  "reed": {"config":"v8/scanner","status":"fail","observed":false},
+  "ash":  {"config":"v8/preview","status":"pass","observed":true},
+  "lime": {"config":"v8/scanner","status":"pass","observed":false},
+  "elm":  {"config":"v8/scanner","status":"pass","observed":true}
+}

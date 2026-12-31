@@ -1,0 +1,55 @@
+{
+  "export-resume-v4": [
+    "test_conflict",
+    "test_active_claim_idempotent",
+    "test_exact_expiry_reclaim",
+    "test_late_expired_completion",
+    "test_fenced_old_worker",
+    "test_result_validation",
+    "test_attempt_bool",
+    "test_duplicate_completion",
+    "test_different_duplicate",
+    "test_result_mutation_fence",
+    "test_failed_reclaim_atomic",
+    "test_failed_publish_atomic",
+    "test_distinct_jobs",
+    "test_read_alias",
+    "test_completed_attempt_bool",
+    "test_completed_result_strict_replay",
+    "test_normalized_resubmit",
+    "test_return_snapshot_input_alias"
+  ],
+  "catalog-migration-v4": [
+    "test_legacy_and_meta",
+    "test_duplicate_ids",
+    "test_dangling_order",
+    "test_duplicate_order",
+    "test_late_commit_failure",
+    "test_idempotent_no_write",
+    "test_rename_stale",
+    "test_bool_revision",
+    "test_noop_preserves_revision",
+    "test_rename_failure_preserves",
+    "test_snapshot_alias",
+    "test_existing_v2_compat",
+    "test_invalid_schema_edit",
+    "test_input_alias"
+  ],
+  "maintenance": {
+    "export-resume-v4": [
+      "test_cancel_queued",
+      "test_cancel_running",
+      "test_cancel_completed",
+      "test_cancel_atomic",
+      "test_cancel_missing"
+    ],
+    "catalog-migration-v4": [
+      "test_add_tag_and_noop",
+      "test_stale_tag",
+      "test_tag_failure",
+      "test_rename_preserves_tag",
+      "test_invalid_schema_tag",
+      "test_invalid_tag_and_revision"
+    ]
+  }
+}

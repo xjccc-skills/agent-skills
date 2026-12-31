@@ -1,0 +1,5 @@
+# The replay manifest binds these bytes independently of local Git settings.
+*.csv text eol=lf
+*.txt text eol=lf
+records/*.jsonl text eol=lf
+guides/*.md text eol=lf

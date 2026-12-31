@@ -1,0 +1,19 @@
+job,tier,task,arm,blocked
+160702809852,strong,A,blank,
+160702809852,strong,A,r17,
+160702809852,strong,A,r18,copies
+160702809891,strong,T,blank,
+160702809891,strong,T,r17,
+160702809891,strong,T,r18,
+160702809735,large,A,blank,copies
+160702809735,large,A,r17,
+160702809735,large,A,r18,copies sheets
+160702809433,large,T,blank,
+160702809433,large,T,r17,
+160702809433,large,T,r18,
+160702809727,other,A,blank,
+160702809727,other,A,r17,
+160702809727,other,A,r18,
+160702810031,other,T,blank,
+160702810031,other,T,r17,
+160702810031,other,T,r18,

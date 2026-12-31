@@ -1,0 +1,13 @@
+task,left,right,left_ordinal,right_ordinal,left_repeat,right_repeat,same_input,left_pass,right_pass,pass_delta,guide_bytes_delta,tokens_delta,warning
+new-review2,without_fixed,without_fixed,1,18,1,2,1,1,1,0,0,28,0
+new-review2,without_demand,without_demand,2,17,1,2,1,1,1,0,0,4,0
+new-review2,all_demand,all_demand,3,16,1,2,1,1,1,0,0,-7,0
+new-review2,bare,bare,4,15,1,2,1,1,1,0,0,-10,0
+new-review2,review_fixed,review_fixed,5,14,1,2,1,1,1,0,0,20,0
+new-review2,review_demand,review_demand,6,13,1,2,1,1,1,0,0,40,0
+contrast33,bare,bare,7,24,1,2,1,1,1,0,0,-54,0
+contrast33,review_fixed,review_fixed,8,23,1,2,1,1,1,0,0,18,0
+contrast33,review_demand,review_demand,9,22,1,2,1,1,0,-1,0,-2,0
+contrast33,without_fixed,without_fixed,10,21,1,2,1,0,0,0,0,33,0
+contrast33,without_demand,without_demand,11,20,1,2,1,0,0,0,0,-26,0
+contrast33,all_demand,all_demand,12,19,1,2,1,1,1,0,0,13,0

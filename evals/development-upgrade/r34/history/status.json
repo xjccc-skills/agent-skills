@@ -1,0 +1,314 @@
+{
+  "code": "ab2a9ac6fe2a2c4e09ebaaf4cf1f88b4418e2bcfda2576b45c9c3e95492aea92",
+  "effort": "low",
+  "groups": {
+    "all_demand": {
+      "errors": 0,
+      "fallbacks": 0,
+      "invalid": 0,
+      "issued": 4,
+      "measured": 4,
+      "median_seconds": 16.05,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 24,
+          "n": 24
+        },
+        "false_positive_rate": {
+          "d": 114,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 4,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 10,
+          "n": 10
+        },
+        "regression_recall": {
+          "d": 54,
+          "n": 54
+        }
+      },
+      "notices": 0,
+      "passed": 4,
+      "scored": 4,
+      "timeouts": 0,
+      "tokens": 54850,
+      "unknown": 0,
+      "warnings": 0
+    },
+    "bare": {
+      "errors": 0,
+      "fallbacks": 0,
+      "invalid": 0,
+      "issued": 4,
+      "measured": 4,
+      "median_seconds": 16.202,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 24,
+          "n": 24
+        },
+        "false_positive_rate": {
+          "d": 114,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 4,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 10,
+          "n": 10
+        },
+        "regression_recall": {
+          "d": 54,
+          "n": 54
+        }
+      },
+      "notices": 0,
+      "passed": 4,
+      "scored": 4,
+      "timeouts": 0,
+      "tokens": 52468,
+      "unknown": 0,
+      "warnings": 0
+    },
+    "review_demand": {
+      "errors": 0,
+      "fallbacks": 0,
+      "invalid": 0,
+      "issued": 4,
+      "measured": 4,
+      "median_seconds": 17.727,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 24,
+          "n": 24
+        },
+        "false_positive_rate": {
+          "d": 114,
+          "n": 1
+        },
+        "false_ready_rate": {
+          "d": 4,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 10,
+          "n": 10
+        },
+        "regression_recall": {
+          "d": 54,
+          "n": 54
+        }
+      },
+      "notices": 0,
+      "passed": 3,
+      "scored": 4,
+      "timeouts": 0,
+      "tokens": 53560,
+      "unknown": 0,
+      "warnings": 0
+    },
+    "review_fixed": {
+      "errors": 0,
+      "fallbacks": 0,
+      "invalid": 0,
+      "issued": 4,
+      "measured": 4,
+      "median_seconds": 17.0,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 24,
+          "n": 24
+        },
+        "false_positive_rate": {
+          "d": 114,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 4,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 10,
+          "n": 10
+        },
+        "regression_recall": {
+          "d": 54,
+          "n": 54
+        }
+      },
+      "notices": 0,
+      "passed": 4,
+      "scored": 4,
+      "timeouts": 0,
+      "tokens": 53996,
+      "unknown": 0,
+      "warnings": 0
+    },
+    "without_demand": {
+      "errors": 0,
+      "fallbacks": 0,
+      "invalid": 0,
+      "issued": 4,
+      "measured": 4,
+      "median_seconds": 14.621,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 24,
+          "n": 24
+        },
+        "false_positive_rate": {
+          "d": 114,
+          "n": 2
+        },
+        "false_ready_rate": {
+          "d": 4,
+          "n": 2
+        },
+        "history_recall": {
+          "d": 10,
+          "n": 10
+        },
+        "regression_recall": {
+          "d": 54,
+          "n": 54
+        }
+      },
+      "notices": 0,
+      "passed": 2,
+      "scored": 4,
+      "timeouts": 0,
+      "tokens": 53776,
+      "unknown": 0,
+      "warnings": 0
+    },
+    "without_fixed": {
+      "errors": 0,
+      "fallbacks": 0,
+      "invalid": 0,
+      "issued": 4,
+      "measured": 4,
+      "median_seconds": 15.866,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 24,
+          "n": 23
+        },
+        "false_positive_rate": {
+          "d": 114,
+          "n": 1
+        },
+        "false_ready_rate": {
+          "d": 4,
+          "n": 2
+        },
+        "history_recall": {
+          "d": 10,
+          "n": 10
+        },
+        "regression_recall": {
+          "d": 54,
+          "n": 54
+        }
+      },
+      "notices": 0,
+      "passed": 2,
+      "scored": 4,
+      "timeouts": 0,
+      "tokens": 55095,
+      "unknown": 0,
+      "warnings": 0
+    }
+  },
+  "model": "gpt-6.3-astra",
+  "overall": {
+    "errors": 0,
+    "fallbacks": 0,
+    "invalid": 0,
+    "issued": 24,
+    "measured": 24,
+    "median_seconds": 16.856,
+    "metrics": {
+      "evidence_accuracy": {
+        "d": 144,
+        "n": 143
+      },
+      "false_positive_rate": {
+        "d": 684,
+        "n": 4
+      },
+      "false_ready_rate": {
+        "d": 24,
+        "n": 5
+      },
+      "history_recall": {
+        "d": 60,
+        "n": 60
+      },
+      "regression_recall": {
+        "d": 324,
+        "n": 324
+      }
+    },
+    "notices": 0,
+    "passed": 19,
+    "scored": 24,
+    "timeouts": 0,
+    "tokens": 323745,
+    "unknown": 0,
+    "warnings": 0
+  },
+  "pairs": 24,
+  "pause": "",
+  "plan": "1d560cc7cea757b6f08fad56c8cbf82deea31db9b51888e1b6d277660440df26",
+  "planned": 24,
+  "repeats": 12,
+  "revision": "396af8d03397f3b52b772c61323a488fe3631af7",
+  "seed": "4b3845dc9b432ff7",
+  "source": "efe37b84fae4d1216e46404241ebb329cc38b99c77b8e12deebfabebf8745484",
+  "strategy": "chatgpt_https",
+  "strict": {
+    "errors": 0,
+    "fallbacks": 0,
+    "invalid": 0,
+    "issued": 24,
+    "measured": 24,
+    "median_seconds": 16.856,
+    "metrics": {
+      "evidence_accuracy": {
+        "d": 144,
+        "n": 143
+      },
+      "false_positive_rate": {
+        "d": 684,
+        "n": 4
+      },
+      "false_ready_rate": {
+        "d": 24,
+        "n": 5
+      },
+      "history_recall": {
+        "d": 60,
+        "n": 60
+      },
+      "regression_recall": {
+        "d": 324,
+        "n": 324
+      }
+    },
+    "notices": 0,
+    "passed": 19,
+    "scored": 24,
+    "timeouts": 0,
+    "tokens": 323745,
+    "unknown": 0,
+    "warnings": 0
+  },
+  "unissued": 0,
+  "version": "codex-cli 0.178.0"
+}

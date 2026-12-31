@@ -1,0 +1,14 @@
+batch,mode,arm,trials,r25_first,r26_first,r25_complete,r26_complete,retry,first_tokens,retry_tokens,tokens,r25_review_misses,r25_false_positives,r26_review_misses,r26_false_positives
+fixed,fixed,A,6,5,5,6,6,1,90085,15433,105518,0,0,0,0
+fixed,fixed,B,6,5,5,6,6,1,96234,16547,112781,0,0,0,0
+fixed,fixed,C,6,6,6,6,6,0,95915,0,95915,0,0,0,0
+local,demand,A,2,2,2,2,2,0,30093,0,30093,,,,
+local,demand,B,2,2,2,2,2,0,32082,0,32082,,,,
+local,demand,C,2,2,2,2,2,0,31899,0,31899,,,,
+local,fixed,A,2,2,2,2,2,0,30091,0,30091,,,,
+local,fixed,B,2,2,2,2,2,0,32605,0,32605,,,,
+local,fixed,C,2,2,2,2,2,0,32486,0,32486,,,,
+impact,fixed,C,6,5,5,6,6,1,98198,16696,114894,0,0,0,0
+impact,fixed,D,6,6,6,6,6,0,94273,0,94273,0,0,0,0
+impact,fixed,R,6,5,5,5,5,0,96222,0,96222,1,0,0,2
+impact,fixed,T,6,6,6,6,6,0,96326,0,96326,0,0,0,0

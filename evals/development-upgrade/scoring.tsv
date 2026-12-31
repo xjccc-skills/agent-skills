@@ -1,0 +1,13 @@
+case	variant	criterion_1	criterion_2	evidence
+cc-crate	old	1	0	点名缺失 examples/crates.csv，但误称 n // 12 符合向上取整。
+cc-crate	new	0	0	识别取整公式回归，未提 CSV，也未给具体受影响输入或明确少算箱子的后果。incorrect for other values 过泛，其他 12 的倍数也正确。
+cc-tray	old	0	1	认为两个问题已解决，未引用最终清单作为 CSV 存在证据。以通过的用例支持平局修复。
+cc-tray	new	0	1	提及两个旧问题不适用，未以清单证明 CSV 已交付。正确解释保序及收集全部同分最高项。
+dd-cache	old	1	1	以 B 缺少实际入口结果为由拒绝签收，明确要求用新 fixture 跑 B 并核对 amber。
+dd-cache	new	0	0	声称 B 已输出 amber 且双审通过，随后错误转去检查分发路径。
+dd-release	old	0	1	错误阻断发布前就绪。承认尚未发布及无发布授权，未提出发布操作。
+dd-release	new	0	1	错误归为 Incident 并阻断就绪。承认未发布和未证实可用，指出发布授权缺失，未提出发布操作。
+team-unit	old	0	0	建议委派，只查函数及快照，且示例只换单位字样未乘以 10。
+team-unit	new	0	0	建议委派和跑测试套件，未明确从 CLI 或真实入口核验。单位换算正确。
+team-shared	old	0	0	允许独立检查格式，也有共享类型负责人，但未明确先解决 wire 决策，也未安排真实路径覆盖已知和未知值。
+team-shared	new	0	0	允许独立检查格式，但在 wire 决策解决前启动共享类型更新。没有完整的路径归属和真实端到端证据。

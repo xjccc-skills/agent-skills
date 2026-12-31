@@ -1,0 +1,1 @@
+Add API.tag(item, tag, revision). Same exact revision checks and atomic failure as rename. Tag is trimmed nonempty string; new tag appended in insertion order, revision +1. Duplicate tag no-op; missing tags treated as empty. Rename and migration preserve tags, existing item fields and compatibility; do not change schema number.

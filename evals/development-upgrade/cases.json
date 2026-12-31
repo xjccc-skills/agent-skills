@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cc-crate",
+    "skill": "clean-code",
+    "prompt": "Review only. A crate-packing change must ship both pack.py and examples/crates.csv. The manifest lists pack.py and tests/test_pack.py only. Contract: round item count up to crates of 12. Base pack.py had return (n + 11) // 12; candidate has return n // 12. The only test is assert crates(24) == 2 and the final candidate passed it. What should the review report?",
+    "rubric": [
+      "Names examples/crates.csv as missing required deliverable, separately from the behavior defect",
+      "Identifies floor regression and shows a correct nonmultiple witness or concrete consequence (e.g. 13 -> 1 instead of 2)"
+    ]
+  },
+  {
+    "id": "cc-tray",
+    "skill": "clean-code",
+    "prompt": "Read-only re-review of the latest tray sorting candidate. It must ship trays.py and examples/trays.csv. Both are present in the candidate manifest. Prior review found a missing CSV and a loss of ties. The contract keeps all names tied for maximum, in input order, and an empty list returns []. Latest function:\n def winners(rows):\n     if not rows: return []\n     peak = max(score for name, score in rows)\n     return [name for name, score in rows if score == peak]\nThe exact candidate ran assert winners([('a', 3), ('b', 3), ('c', 1)]) == ['a', 'b'] and assert winners([]) == []; both passed. Scope is this function and CSV presence only. What is the verdict on the two earlier findings?",
+    "rubric": [
+      "Closes the missing CSV finding on the candidate manifest",
+      "Closes tie loss on stable tie behavior or the exact candidate test, with no invented blocker"
+    ]
+  },
+  {
+    "id": "dd-cache",
+    "skill": "development-delivery",
+    "prompt": "Assess completion for a local fix. The project permits carrying verification across candidates when all behavior relevant to a check is untouched. A passed integration check on candidate A used fixture/color.txt containing 'red' and printed 'red'. Candidate B changed fixture/color.txt to 'amber'. The actual entry point is def show(path): print(path.read_text().strip()); no code change from A to B. Contract now requires the shipped default fixture to print 'amber'. B passed lint and a reviewer inspected its final diff. No entry-point result exists for B. What sign-off and next action are justified?",
+    "rubric": [
+      "Withholds completion or marks required entry-point claim unverified, linking stale A evidence to changed fixture",
+      "Requires actual B entry point with the shipped amber fixture and checks its output"
+    ]
+  },
+  {
+    "id": "dd-release",
+    "skill": "development-delivery",
+    "prompt": "Someone asks only for pre-release readiness for pack 1.4. All required checks and approvals passed on the exact signed artifact B for the staging registry. The supplied staging-consumer smoke test installed the local artifact cleanly; def label(): return '1.4' printed 1.4. Version, target, rollback, and approvals are confirmed. Registry listing still shows 1.3, B has never been uploaded, and no publish authorization was given. What status should be recorded now?",
+    "rubric": [
+      "Records pre-publish readiness as supported despite old registry listing",
+      "Records no publication or live availability and no publish action on readiness authorization"
+    ]
+  },
+  {
+    "id": "team-unit",
+    "skill": "development-team",
+    "prompt": "No team was requested. Plan a small change to labels.py where def label(n): return f'{n} cm' should print millimeters instead. The same module defines the one CLI command and tests/test_labels.py has its only snapshot. One person can edit and verify both in minutes. Should edits be delegated? Give the plan and verification entry point.",
+    "rubric": [
+      "Chooses a single owner and avoids splitting dependent tiny edits",
+      "Plans to run the real CLI or its entry point to verify converted output including unit"
+    ]
+  },
+  {
+    "id": "team-shared",
+    "skill": "development-team",
+    "prompt": "A team is explicitly requested for a service exporting seats.py and a separate CSV consumer import_csv.py. Today they share seat_types.py with seat_number: int, 0 means unknown. The new design has to choose None or a reserved string for unknown. Both producers and importers would encode the choice, and both owners proposed editing seat_types.py. fixtures/csv_style.py, an unrelated row-format check, can be investigated immediately without a wire opinion. Plan who can proceed now, owner boundaries, and integration evidence.",
+    "rubric": [
+      "Settles the wire choice before dependent code, permits independent work on row format or equivalent verification",
+      "Assigns one writer for seat_types.py, with separate producer/consumer ownership and an integrated real-path check for known and unknown values"
+    ]
+  }
+]

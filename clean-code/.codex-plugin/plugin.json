@@ -1,6 +1,6 @@
 {
   "name": "clean-code",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Combine Clean Code design criteria with Refactoring techniques for maintainability reviews and scoped improvements, using small verified steps that preserve behavior.",
   "author": { "name": "xjccc" },
   "homepage": "https://github.com/xjccc-skills/agent-skills",

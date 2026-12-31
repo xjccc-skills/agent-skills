@@ -1,0 +1,12 @@
+{
+  "blank": [],
+  "r18": [
+    "Separate missing, zero and negative inputs before applying defaults.\nCheck equality and combined conditions. Use exact integer arithmetic.",
+    "Implement every stated case in the original parameters and units.\nKeep passing behavior. On retry distinguish the active code from a\ndiscarded edit. Correct the observed cause without repeating that edit."
+  ],
+  "r19": [
+    "Compare inputs that differ in one condition. Check the exact threshold\nand its neighbor. Preserve zero separately from missing input.",
+    "Fix the observed rule in the original parameters. Return executable\nstatements. Different syntax with identical failed outputs needs new evidence.",
+    "Keep each file on its own contract. Reduce the next batch after a\nrejected or incomplete edit. Recheck the integrated caller."
+  ]
+}

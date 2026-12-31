@@ -1,6 +1,7 @@
 ---
 name: deliver
 description: Use only when the user explicitly requests the deliver shortcut for Development Delivery.
+disable-model-invocation: true
 ---
 
 # Deliver

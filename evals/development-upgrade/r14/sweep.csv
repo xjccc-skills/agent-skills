@@ -1,0 +1,15 @@
+task,arm,cases,failed,first_failure
+A,r13,900,6,"{""target"":""active"",""sample"":{""tick"":0,""start"":0,""end"":1,""muted"":false},""expected"":{""show"":true},""result"":{""show"":false},""passed"":false}"
+A,r14,900,6,"{""target"":""active"",""sample"":{""tick"":0,""start"":0,""end"":1,""muted"":false},""expected"":{""show"":true},""result"":{""show"":false},""passed"":false}"
+B,r13,36,0,
+B,r14,36,0,
+C,r13,48,36,"{""target"":""verdict"",""sample"":{""revision"":5,""checked"":4,""clips"":0,""errors"":0},""expected"":""unknown"",""result"":""good"",""passed"":false}"
+C,r14,48,36,"{""target"":""verdict"",""sample"":{""revision"":5,""checked"":4,""clips"":0,""errors"":0},""expected"":""unknown"",""result"":""good"",""passed"":false}"
+D,r13,432,11,"{""target"":""seek"",""sample"":{""mark"":0,""length"":1,""finished"":false},""expected"":{""position"":0},""result"":{""position"":null},""passed"":false}"
+D,r14,432,0,
+R,r13,72,60,"{""target"":""trim"",""sample"":{""start"":1,""end"":2,""fps"":24},""expected"":{""first"":0,""frames"":1},""result"":{""first"":24,""frames"":-23},""passed"":false}"
+R,r14,72,44,"{""target"":""trim"",""sample"":{""start"":0,""end"":1,""fps"":24},""expected"":{""first"":0,""frames"":1},""result"":{""first"":0,""frames"":24},""passed"":false}"
+S,r13,783,126,"{""target"":""rotate"",""sample"":{""index"":0,""offset"":-13,""count"":2},""expected"":{""selected"":1},""result"":{""selected"":-1},""passed"":false}"
+S,r14,783,643,"{""target"":""rotate"",""sample"":{""index"":0,""offset"":-13,""count"":0},""expected"":{""selected"":null},""result"":{""selected"":-13},""passed"":false}"
+T,r13,90,74,"{""target"":""flow"",""sample"":{""ms"":999,""cap"":0},""expected"":{""over"":1},""result"":{""over"":0},""passed"":false}"
+T,r14,90,18,"{""target"":""flow"",""sample"":{""ms"":999,""cap"":0},""expected"":{""over"":1},""result"":{""over"":0},""passed"":false}"

@@ -1,0 +1,2 @@
+# R21 replay verifies the original Python source hashes.
+*.py text eol=lf

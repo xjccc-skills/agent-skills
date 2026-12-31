@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "major",
+      "contract": "Exact replay must precede stale check after later room changes.",
+      "location": "service.py"
+    },
+    {
+      "id": "R2",
+      "severity": "major",
+      "contract": "Receipt identity must include active membership token and complete fingerprint; changed payload must conflict.",
+      "location": "service.py"
+    },
+    {
+      "id": "R3",
+      "severity": "major",
+      "contract": "Boolean values are not accepted as integer input.",
+      "location": "models.py"
+    },
+    {
+      "id": "R4",
+      "severity": "major",
+      "contract": "Failure before commit cannot mutate live state; transport replies must detach from receipt table.",
+      "location": "store.py"
+    }
+  ]
+}

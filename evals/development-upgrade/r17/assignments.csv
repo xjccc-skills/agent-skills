@@ -1,0 +1,11 @@
+tier,task,arm,order,job,same_calls,status,score,failures
+strong,A,r17,forward,160693421070,False,different call count,,
+strong,A,r17,reverse,160693420981,False,different call count,,
+strong,R,r17,forward,160693421075,True,budget,1100,23
+strong,R,r17,reverse,160693420984,True,budget,1100,23
+large,R,r17,forward,160693421003,True,passed,1111,0
+large,R,r17,reverse,160693421093,True,passed,1111,0
+other,A,r17,forward,160693421009,True,budget,0110,12
+other,A,r17,reverse,160693421187,True,budget,0110,12
+other,R,r17,forward,160693420871,True,budget,1100,23
+other,R,r17,reverse,160693420869,True,budget,1100,23

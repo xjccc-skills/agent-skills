@@ -1,0 +1,7 @@
+arm,mode,planned,issued,reused,first,complete,retries,first_tokens,retry_tokens,tokens
+A,fixed,6,6,0,4,6,2,90079,30571,120650
+A,demand,6,0,6,,,,,,
+B,fixed,6,6,0,4,6,2,95370,33291,128661
+B,demand,6,0,6,,,,,,
+C,fixed,6,6,0,5,6,1,95269,16469,111738
+C,demand,6,6,0,6,6,0,93512,0,93512

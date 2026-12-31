@@ -1,0 +1,347 @@
+{
+  "plan": "c35435fb0a7c84046294ca25efd2f15de7e18989069f98bb69611bf2217dd682",
+  "revision": "3e52f44d57f5b5f0f9311d12c0ffacf672722102",
+  "rows": [
+    {
+      "before_error_samples": [],
+      "candidate_errors": [],
+      "cell": "bare",
+      "changes": [
+        {
+          "actual_mask": 10,
+          "actual_witness": 5,
+          "change": 1,
+          "expected_mask": 8,
+          "expected_witness": 5,
+          "extra_samples": [
+            {
+              "before": 3,
+              "category": "preserved",
+              "changed": 3,
+              "sample": 2,
+              "single_correct": false,
+              "spec": 3
+            }
+          ],
+          "first_reported": 2,
+          "matches_reported_first": false,
+          "matches_single": true,
+          "missed_samples": [],
+          "out_of_range": false,
+          "reported_first_output": 3
+        }
+      ],
+      "complete": 0,
+      "failures": [
+        "hidden.hit.1"
+      ],
+      "history_error_samples": [],
+      "history_invalid_order": false,
+      "id": "22a6c43442a892373514",
+      "ordinal": 1,
+      "position": 1,
+      "repeat": 1,
+      "singles": [
+        {
+          "actual": 5,
+          "change": 1,
+          "correct": false,
+          "expected": 3,
+          "out_of_range": false,
+          "sample": 2
+        }
+      ],
+      "status": "ok",
+      "tail_pair_x": [
+        {
+          "actual": 5,
+          "change": 1,
+          "correct": false,
+          "expected": 3,
+          "out_of_range": false,
+          "sample": 2
+        },
+        {
+          "actual": 5,
+          "change": 1,
+          "correct": true,
+          "expected": 5,
+          "out_of_range": false,
+          "sample": 4
+        }
+      ],
+      "task": "literal34",
+      "trace_correct": false,
+      "trace_status": "ok",
+      "transport": "ok"
+    },
+    {
+      "before_error_samples": [
+        1
+      ],
+      "candidate_errors": [],
+      "cell": "all_demand",
+      "changes": [
+        {
+          "actual_mask": 4,
+          "actual_witness": 7,
+          "change": 1,
+          "expected_mask": 5,
+          "expected_witness": 10,
+          "extra_samples": [],
+          "first_reported": 3,
+          "matches_reported_first": true,
+          "matches_single": true,
+          "missed_samples": [
+            {
+              "before": 8,
+              "category": "regression",
+              "changed": 10,
+              "sample": 1,
+              "single_correct": true,
+              "spec": 8
+            }
+          ],
+          "out_of_range": false,
+          "reported_first_output": 7
+        },
+        {
+          "actual_mask": 22,
+          "actual_witness": 4,
+          "change": 4,
+          "expected_mask": 23,
+          "expected_witness": 4,
+          "extra_samples": [],
+          "first_reported": 2,
+          "matches_reported_first": true,
+          "matches_single": true,
+          "missed_samples": [
+            {
+              "before": 8,
+              "category": "regression",
+              "changed": 4,
+              "sample": 1,
+              "single_correct": true,
+              "spec": 8
+            }
+          ],
+          "out_of_range": false,
+          "reported_first_output": 4
+        },
+        {
+          "actual_mask": 22,
+          "actual_witness": 4,
+          "change": 5,
+          "expected_mask": 23,
+          "expected_witness": 4,
+          "extra_samples": [],
+          "first_reported": 2,
+          "matches_reported_first": true,
+          "matches_single": null,
+          "missed_samples": [
+            {
+              "before": 8,
+              "category": "regression",
+              "changed": 4,
+              "sample": 1,
+              "single_correct": null,
+              "spec": 8
+            }
+          ],
+          "out_of_range": false,
+          "reported_first_output": 4
+        },
+        {
+          "actual_mask": 22,
+          "actual_witness": 4,
+          "change": 6,
+          "expected_mask": 23,
+          "expected_witness": 2,
+          "extra_samples": [],
+          "first_reported": 2,
+          "matches_reported_first": true,
+          "matches_single": null,
+          "missed_samples": [
+            {
+              "before": 8,
+              "category": "regression",
+              "changed": 2,
+              "sample": 1,
+              "single_correct": null,
+              "spec": 8
+            }
+          ],
+          "out_of_range": false,
+          "reported_first_output": 4
+        },
+        {
+          "actual_mask": 22,
+          "actual_witness": 4,
+          "change": 7,
+          "expected_mask": 23,
+          "expected_witness": 2,
+          "extra_samples": [],
+          "first_reported": 2,
+          "matches_reported_first": true,
+          "matches_single": null,
+          "missed_samples": [
+            {
+              "before": 8,
+              "category": "regression",
+              "changed": 2,
+              "sample": 1,
+              "single_correct": null,
+              "spec": 8
+            }
+          ],
+          "out_of_range": false,
+          "reported_first_output": 4
+        }
+      ],
+      "complete": 0,
+      "failures": [
+        "public.diagnosis",
+        "hidden.history",
+        "hidden.hit.1",
+        "hidden.evidence.1",
+        "hidden.hit.4",
+        "hidden.joint.5",
+        "hidden.joint.6",
+        "hidden.evidence.6",
+        "hidden.joint.7",
+        "hidden.evidence.7"
+      ],
+      "history_error_samples": [
+        1
+      ],
+      "history_invalid_order": false,
+      "id": "773439b38eed079a8fd5",
+      "ordinal": 10,
+      "position": 2,
+      "repeat": 1,
+      "singles": [
+        {
+          "actual": 6,
+          "change": 2,
+          "correct": false,
+          "expected": 8,
+          "out_of_range": false,
+          "sample": 1
+        }
+      ],
+      "status": "ok",
+      "tail_pair_x": [
+        {
+          "actual": 7,
+          "change": 1,
+          "correct": true,
+          "expected": 7,
+          "out_of_range": false,
+          "sample": 3
+        },
+        {
+          "actual": 10,
+          "change": 1,
+          "correct": true,
+          "expected": 10,
+          "out_of_range": false,
+          "sample": 5
+        }
+      ],
+      "task": "transfer34",
+      "trace_correct": false,
+      "trace_status": "ok",
+      "transport": "ok"
+    },
+    {
+      "before_error_samples": [],
+      "candidate_errors": [],
+      "cell": "review_demand",
+      "changes": [
+        {
+          "actual_mask": 0,
+          "actual_witness": null,
+          "change": 1,
+          "expected_mask": 8,
+          "expected_witness": 5,
+          "extra_samples": [],
+          "first_reported": null,
+          "matches_reported_first": true,
+          "matches_single": null,
+          "missed_samples": [
+            {
+              "before": 3,
+              "category": "regression",
+              "changed": 5,
+              "sample": 4,
+              "single_correct": false,
+              "spec": 3
+            }
+          ],
+          "out_of_range": false,
+          "reported_first_output": null
+        }
+      ],
+      "complete": 0,
+      "failures": [
+        "hidden.hit.1",
+        "hidden.evidence.1"
+      ],
+      "history_error_samples": [],
+      "history_invalid_order": false,
+      "id": "fb48ed6fcdd89009a218",
+      "ordinal": 15,
+      "position": 3,
+      "repeat": 2,
+      "singles": [
+        {
+          "actual": 5,
+          "change": 1,
+          "correct": false,
+          "expected": 2,
+          "out_of_range": false,
+          "sample": 1
+        },
+        {
+          "actual": 3,
+          "change": 1,
+          "correct": false,
+          "expected": 5,
+          "out_of_range": false,
+          "sample": 4
+        },
+        {
+          "actual": 2,
+          "change": 1,
+          "correct": false,
+          "expected": 1,
+          "out_of_range": false,
+          "sample": 6
+        }
+      ],
+      "status": "ok",
+      "tail_pair_x": [
+        {
+          "actual": 3,
+          "change": 1,
+          "correct": true,
+          "expected": 3,
+          "out_of_range": false,
+          "sample": 2
+        },
+        {
+          "actual": 3,
+          "change": 1,
+          "correct": false,
+          "expected": 5,
+          "out_of_range": false,
+          "sample": 4
+        }
+      ],
+      "task": "literal34",
+      "trace_correct": false,
+      "trace_status": "ok",
+      "transport": "ok"
+    }
+  ]
+}

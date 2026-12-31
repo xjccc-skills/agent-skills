@@ -1,0 +1,15 @@
+task,arm,cases,failed,first_failure
+A,r14,300,0,
+A,r15,300,0,
+B,r14,30,5,"{""target"":""allocation"",""sample"":{""stock"":0,""cap"":null},""expected"":{""cap"":null,""picked"":0},""result"":{""cap"":0,""picked"":0},""passed"":false}"
+B,r15,30,0,
+C,r14,48,0,
+C,r15,48,0,
+D,r14,384,169,"{""target"":""page"",""sample"":{""saved"":null,""items"":0,""size"":1},""expected"":{""current"":null},""result"":{""current"":1},""passed"":false}"
+D,r15,384,24,"{""target"":""page"",""sample"":{""saved"":null,""items"":0,""size"":1},""expected"":{""current"":null},""result"":{""current"":1},""passed"":false}"
+R,r14,72,0,
+R,r15,72,52,"{""target"":""shipment"",""sample"":{""qty"":1,""capacity"":1,""returned"":1},""expected"":{""boxes"":1,""charge"":0},""result"":{""boxes"":1,""charge"":25},""passed"":false}"
+S,r14,264,105,"{""target"":""shelf"",""sample"":{""row"":0,""col"":-1,""width"":1},""expected"":{""bin"":null},""result"":{""bin"":-1},""passed"":false}"
+S,r15,264,105,"{""target"":""shelf"",""sample"":{""row"":0,""col"":-1,""width"":1},""expected"":{""bin"":null},""result"":{""bin"":-1},""passed"":false}"
+T,r14,144,0,
+T,r15,144,0,

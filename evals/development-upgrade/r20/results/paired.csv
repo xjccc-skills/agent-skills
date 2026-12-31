@@ -1,0 +1,10 @@
+model,planned,paired,excluded,wins_vs_A,losses_vs_A,delta_vs_A,wins_vs_B,losses_vs_B,delta_vs_B
+gpt-6.3-astra,12,11,1,0,0,0.0,0,0,0.0
+gpt-6.2-astra,12,11,1,0,0,0.0,0,0,0.0
+gpt-6.2-sol,12,11,1,0,0,0.0,0,0,0.0
+gpt-6.1-terra,12,11,1,0,0,0.0,0,0,0.0
+gpt-6.1-sol,12,11,1,0,0,0.0,0,0,0.0
+gpt-6-astra,12,11,1,0,0,0.0,0,0,0.0
+gpt-6-sol,12,11,1,0,0,0.0,0,0,0.0
+gpt-6-luna,12,11,1,1,2,-0.090909,0,2,-0.181818
+gpt-5.6-luna,12,11,1,1,0,0.090909,1,1,0.0

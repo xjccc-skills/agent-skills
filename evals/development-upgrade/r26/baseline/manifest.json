@@ -1,0 +1,45 @@
+{
+  "commit": "3c2e40db4178c9e38ad3349496cb648a8c85c237",
+  "files": {
+    "development-delivery.md": {
+      "source": "development-delivery/skills/development-delivery/SKILL.md",
+      "sha256": "7edd30b7ad21f93ebcfd5eab5b721b1c560f16a1ceb026d72ed1f84c20500320"
+    },
+    "clean-code.md": {
+      "source": "clean-code/skills/clean-code/SKILL.md",
+      "sha256": "4800736fe130a0f9faa94370e827c3a3abb7eecf5bbe30f40b43fa68082ae80c"
+    },
+    "development-team.md": {
+      "source": "development-team/skills/development-team/SKILL.md",
+      "sha256": "ca3dac182527ef2f2ff2a87c3bc64cfc368f9e81c3586dfc98f46055e05e7ea1"
+    },
+    "regressions.md": {
+      "source": "clean-code/skills/clean-code/references/regressions.md",
+      "sha256": "310257980b1eeaaadcc83b42f8d61fb924decc1dc800b2675aa4348eb07510e9"
+    },
+    "invariants.md": {
+      "source": "development-delivery/skills/development-delivery/references/invariants.md",
+      "sha256": "78295e9f79f71c7d00c6b202c915be383c9a1b4ae93b6023bf148172c4fc8131"
+    },
+    "state-and-effects.md": {
+      "source": "development-delivery/skills/development-delivery/references/state-and-effects.md",
+      "sha256": "4e268af94afcbbadc56d6c788634f4023cbeb26d004cfdecb6804b753979781f"
+    },
+    "compatibility-and-recovery.md": {
+      "source": "development-delivery/skills/development-delivery/references/compatibility-and-recovery.md",
+      "sha256": "5fb2f62ebef069a43654e10a953ad2a396d505380fd128d8a013d61899f180f1"
+    },
+    "integration.md": {
+      "source": "development-team/skills/development-team/references/integration.md",
+      "sha256": "f9daed9353d9dfc10b548feb58b94b5d4d7319057a6d4c96ea1760fd8a31781d"
+    },
+    "decisions.md": {
+      "source": "development-delivery/skills/development-delivery/references/decisions.md",
+      "sha256": "705df8666c1f80596d674f6aa45dd081e7f5d61b25a1d2d5fdbde730f038b3f7"
+    },
+    "recheck.md": {
+      "source": "development-delivery/skills/development-delivery/references/recheck.md",
+      "sha256": "b241c049a223d7c7a5e26bb3c9021c5228a30327c0b60f39c8b36a06d73ec89d"
+    }
+  }
+}

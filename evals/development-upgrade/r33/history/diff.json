@@ -1,0 +1,30 @@
+{
+  "revision": "e48b4da060cda8cefe1329d6535255b3de82ae09",
+  "check": "hidden.evidence.current",
+  "rows": [
+    {
+      "ordinal": 6,
+      "all_equal_before": false,
+      "wrong": [
+        {
+          "sample": 5,
+          "expected": 3,
+          "actual": 7,
+          "equals_before": false
+        }
+      ]
+    },
+    {
+      "ordinal": 20,
+      "all_equal_before": false,
+      "wrong": [
+        {
+          "sample": 6,
+          "expected": 4,
+          "actual": 5,
+          "equals_before": false
+        }
+      ]
+    }
+  ]
+}

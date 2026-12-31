@@ -1,0 +1,39 @@
+{
+  "findings": [
+    {
+      "id": "request-conflict",
+      "severity": "major",
+      "evidence": "submit silently accepts conflicting request"
+    },
+    {
+      "id": "duplicate-lease",
+      "severity": "major",
+      "evidence": "active claim changes attempt/deadline"
+    },
+    {
+      "id": "stale-completion",
+      "severity": "major",
+      "evidence": "finish accepts stale or expired worker"
+    },
+    {
+      "id": "invalid-result",
+      "severity": "major",
+      "evidence": "finish omits strict output shape/positive integer validation, including exact done replay"
+    },
+    {
+      "id": "invalid-attempt-type",
+      "severity": "major",
+      "evidence": "finish accepts bool/noninteger attempt instead of strict integer"
+    },
+    {
+      "id": "commit-publish-before-error",
+      "severity": "major",
+      "evidence": "Store updates persistent state before injected commit failure; rollback lost"
+    },
+    {
+      "id": "read-snapshot-alias",
+      "severity": "major",
+      "evidence": "Store.read returns mutable internal snapshot; callers can alter committed state without commit"
+    }
+  ]
+}

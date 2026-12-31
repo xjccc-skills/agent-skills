@@ -1,0 +1,46 @@
+{
+  "base": "21be19a0391ee6a3f30a9e37c26968ee714ac261",
+  "files": {
+    "clean-code.md": {
+      "sha256": "edbb2206a9fe2e733551564f2dac40125bcbcdf501abde91963f6cb7af882248",
+      "source": "clean-code/skills/clean-code/SKILL.md"
+    },
+    "compatibility-and-recovery.md": {
+      "sha256": "5fb2f62ebef069a43654e10a953ad2a396d505380fd128d8a013d61899f180f1",
+      "source": "development-delivery/skills/development-delivery/references/compatibility-and-recovery.md"
+    },
+    "decisions.md": {
+      "sha256": "705df8666c1f80596d674f6aa45dd081e7f5d61b25a1d2d5fdbde730f038b3f7",
+      "source": "development-delivery/skills/development-delivery/references/decisions.md"
+    },
+    "development-delivery.md": {
+      "sha256": "3d5557836405798fffe264facaf6138c23370ab34e6e8a4a84edc036d6a9b48b",
+      "source": "development-delivery/skills/development-delivery/SKILL.md"
+    },
+    "development-team.md": {
+      "sha256": "058d465f8463f3dec8bf237267e6211bf2dc0097c35ba68f1f2b4e62a1e799c3",
+      "source": "development-team/skills/development-team/SKILL.md"
+    },
+    "integration.md": {
+      "sha256": "f9daed9353d9dfc10b548feb58b94b5d4d7319057a6d4c96ea1760fd8a31781d",
+      "source": "development-team/skills/development-team/references/integration.md"
+    },
+    "invariants.md": {
+      "sha256": "78295e9f79f71c7d00c6b202c915be383c9a1b4ae93b6023bf148172c4fc8131",
+      "source": "development-delivery/skills/development-delivery/references/invariants.md"
+    },
+    "recheck.md": {
+      "sha256": "b241c049a223d7c7a5e26bb3c9021c5228a30327c0b60f39c8b36a06d73ec89d",
+      "source": "development-delivery/skills/development-delivery/references/recheck.md"
+    },
+    "regressions.md": {
+      "sha256": "310257980b1eeaaadcc83b42f8d61fb924decc1dc800b2675aa4348eb07510e9",
+      "source": "clean-code/skills/clean-code/references/regressions.md"
+    },
+    "state-and-effects.md": {
+      "sha256": "4e268af94afcbbadc56d6c788634f4023cbeb26d004cfdecb6804b753979781f",
+      "source": "development-delivery/skills/development-delivery/references/state-and-effects.md"
+    }
+  },
+  "patch_sha256": "257c70d59acbcde89ca9aa73a6e051f9218de0aaebaab54b77e28954662a0e26"
+}

@@ -1,0 +1,12 @@
+```json
+{
+  "target": "function target(request, capacity) {\n  return request || capacity;\n}",
+  "deficit": "function deficit(goal, stored) {\n  return goal - stored;\n}",
+  "duration": "function duration(need, rate) {\n  return Math.floor(need / rate);\n}",
+  "fits": "function fits(minutes, window, offline) {\n  return minutes < window;\n}",
+  "usage": "function usage(start, end) {\n  return (end || 0) - start;\n}",
+  "energy": "function energy(units, peak) {\n  return units * 6;\n}",
+  "parking": "function parking(idle, grace) {\n  return idle * 2;\n}",
+  "balance": "function balance(charge, fee, credit) {\n  return charge + fee - credit;\n}"
+}
+```

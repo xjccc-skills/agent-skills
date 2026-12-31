@@ -1,0 +1,17 @@
+factor,cell,left,right,left_ordinal,right_ordinal,left_expected,right_expected,left_actual,right_actual,left_out_of_range,right_out_of_range,left_correct,right_correct,before_delta,left_pass,right_pass,pass_delta,warning
+count,bare,literal2,literal3,1,15,10,8,10,8,False,False,True,True,0,1,1,0,0
+count,review_demand,literal2,literal3,11,5,10,8,10,12,False,False,True,False,-1,1,0,-1,0
+count,without_demand,literal2,literal3,16,2,10,8,10,8,False,False,True,True,0,1,1,0,0
+count,all_demand,literal2,literal3,6,12,10,8,10,8,False,False,True,True,0,1,1,0,0
+count,bare,escaped2,escaped3,8,10,10,8,10,8,False,False,True,True,0,1,1,0,0
+count,review_demand,escaped2,escaped3,14,4,10,8,10,8,False,False,True,True,0,1,1,0,0
+count,without_demand,escaped2,escaped3,9,7,10,8,10,8,False,False,True,True,0,1,1,0,0
+count,all_demand,escaped2,escaped3,3,13,10,8,10,8,False,False,True,True,0,1,1,0,0
+notation,bare,literal2,escaped2,1,8,10,10,10,10,False,False,True,True,0,1,1,0,0
+notation,review_demand,literal2,escaped2,11,14,10,10,10,10,False,False,True,True,0,1,1,0,0
+notation,without_demand,literal2,escaped2,16,9,10,10,10,10,False,False,True,True,0,1,1,0,0
+notation,all_demand,literal2,escaped2,6,3,10,10,10,10,False,False,True,True,0,1,1,0,0
+notation,bare,literal3,escaped3,15,10,8,8,8,8,False,False,True,True,0,1,1,0,0
+notation,review_demand,literal3,escaped3,5,4,8,8,12,8,False,False,False,True,1,0,1,1,0
+notation,without_demand,literal3,escaped3,2,7,8,8,8,8,False,False,True,True,0,1,1,0,0
+notation,all_demand,literal3,escaped3,12,13,8,8,8,8,False,False,True,True,0,1,1,0,0

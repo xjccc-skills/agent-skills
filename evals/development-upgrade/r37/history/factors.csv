@@ -1,0 +1,13 @@
+repeat,cell,left,right,left_ordinal,right_ordinal,left_correct,right_correct,before_delta,left_pass,right_pass,pass_delta,warning
+1,bare,literal3,escaped3,2,6,False,True,1,0,1,1,0
+1,review_demand,literal3,escaped3,3,7,True,True,0,1,1,0,0
+1,without_demand,literal3,escaped3,8,4,True,True,0,1,1,0,0
+1,all_demand,literal3,escaped3,5,1,False,True,1,0,1,1,0
+2,bare,literal3,escaped3,15,11,True,True,0,1,1,0,0
+2,review_demand,literal3,escaped3,9,13,True,True,0,1,1,0,0
+2,without_demand,literal3,escaped3,14,10,True,True,0,0,1,1,0
+2,all_demand,literal3,escaped3,12,16,True,True,0,1,1,0,0
+3,bare,literal3,escaped3,21,17,True,True,0,1,1,0,0
+3,review_demand,literal3,escaped3,24,20,True,True,0,1,1,0,0
+3,without_demand,literal3,escaped3,19,23,True,True,0,1,1,0,0
+3,all_demand,literal3,escaped3,18,22,True,True,0,1,1,0,0

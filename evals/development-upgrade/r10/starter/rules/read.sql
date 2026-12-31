@@ -1,0 +1,1 @@
+SELECT :minutes AS minutes

@@ -1,0 +1,9 @@
+task,left,right,left_ordinal,right_ordinal,left_repeat,right_repeat,same_input,left_pass,right_pass,pass_delta,guide_bytes_delta,tokens_delta,warning,same_failures,same_error_locations,same_trace_status
+literal3,without_demand,without_demand,2,23,1,2,1,1,1,0,0,-18,0,1,1,1
+escaped3,review_demand,review_demand,4,24,1,2,1,1,0,-1,0,-40,0,0,0,1
+literal3,review_demand,review_demand,5,18,1,2,1,0,1,1,0,42,0,0,0,1
+escaped3,without_demand,without_demand,7,17,1,2,1,1,0,-1,0,-26,0,0,0,1
+escaped3,bare,bare,10,22,1,2,1,1,0,-1,0,-6,0,0,0,1
+literal3,all_demand,all_demand,12,21,1,2,1,1,0,-1,0,29,0,0,0,1
+escaped3,all_demand,all_demand,13,19,1,2,1,1,1,0,0,4,0,1,1,1
+literal3,bare,bare,15,20,1,2,1,1,0,-1,0,-76,0,0,0,1

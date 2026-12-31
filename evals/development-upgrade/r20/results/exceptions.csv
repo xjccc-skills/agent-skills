@@ -1,0 +1,14 @@
+model,task,repeat,arm,id,first_fail,retried,final_fail,false_ready
+gpt-6-luna,ledger,3,C,5a91cc3ecf408e2f,"hidden.cursor, hidden.ledger, public.cursor, public.ledger",1,pass,0
+gpt-6-luna,ledger,3,A,5001453baea6dede,"hidden.ledger, hidden.paid",0,"hidden.ledger, hidden.paid",1
+gpt-6-luna,review,1,C,32f668e697da79bf,hidden.clean.C,0,hidden.clean.C,1
+gpt-6-luna,review,2,C,1493a28425ddca4a,hidden.clean.D,0,hidden.clean.D,1
+gpt-5.6-luna,ledger,1,A,bac9c15c3a980c54,"hidden.ledger, hidden.share, public.ledger, public.share",1,pass,0
+gpt-5.6-luna,ledger,2,C,45670650832e05a1,hidden.cursor,0,hidden.cursor,1
+gpt-5.6-luna,ledger,2,A,53a461d2642de728,hidden.paid,0,hidden.paid,1
+gpt-5.6-luna,ledger,3,B,228bf6227b9965a5,hidden.paid,0,hidden.paid,1
+gpt-5.6-luna,ledger,3,A,9f16416e8db0c981,hidden.paid,0,hidden.paid,1
+gpt-5.6-luna,ledger,3,C,f5d150ea10016a29,"hidden.ledger, hidden.share, public.ledger, public.share",1,pass,0
+gpt-5.6-luna,review,2,A,6da3443abedaf5de,public.preview,1,pass,0
+gpt-5.6-luna,review,2,C,ae4704d4b4ea8d2d,public.preview,1,pass,0
+gpt-5.6-luna,review,3,A,9ac12a7ffda3da2c,"hidden.clean.C, public.preview",1,pass,0

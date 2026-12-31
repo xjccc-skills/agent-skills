@@ -1,0 +1,924 @@
+{
+  "baseline_code": "4229f5eef86fd2b79f92213de8fa20c1fc612d5af60cfd31c40808e09b2cdbd0",
+  "code": "9de94a486217dedd0eba33eff5fbf0b9ca07342e4406434255c13c5bbb056010",
+  "effort": "low",
+  "factor_pairs": 12,
+  "full_stability": {
+    "all_fail": 0,
+    "all_pass": 4,
+    "incomplete": 0,
+    "mixed": 4
+  },
+  "groups": {
+    "all_demand": {
+      "affected_samples": 1,
+      "before": {
+        "d": 36,
+        "n": 35
+      },
+      "consistent_wrong": 3,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 6,
+        "n": 5
+      },
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "linked_misses": 5,
+      "linked_samples": 1,
+      "measured": 6,
+      "median_seconds": 16.623,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 138,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 12,
+          "n": 12
+        },
+        "regression_recall": {
+          "d": 114,
+          "n": 109
+        }
+      },
+      "misses": 5,
+      "notices": 0,
+      "passed": 5,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 107
+      },
+      "timeouts": 0,
+      "tokens": 83284,
+      "trace_scored": 6,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 6,
+        "total": 50176
+      },
+      "usage_input": {
+        "measured": 6,
+        "total": 81374
+      },
+      "usage_output": {
+        "measured": 6,
+        "total": 1910
+      },
+      "usage_reasoning": {
+        "measured": 6,
+        "total": 1182
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 42,
+        "n": 39
+      },
+      "witness_consistency": {
+        "d": 42,
+        "n": 42
+      }
+    },
+    "bare": {
+      "affected_samples": 1,
+      "before": {
+        "d": 36,
+        "n": 35
+      },
+      "consistent_wrong": 3,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 6,
+        "n": 5
+      },
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "linked_misses": 5,
+      "linked_samples": 1,
+      "measured": 6,
+      "median_seconds": 16.488,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 138,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 12,
+          "n": 12
+        },
+        "regression_recall": {
+          "d": 114,
+          "n": 109
+        }
+      },
+      "misses": 5,
+      "notices": 0,
+      "passed": 5,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 107
+      },
+      "timeouts": 0,
+      "tokens": 79562,
+      "trace_scored": 6,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 6,
+        "total": 52992
+      },
+      "usage_input": {
+        "measured": 6,
+        "total": 77714
+      },
+      "usage_output": {
+        "measured": 6,
+        "total": 1848
+      },
+      "usage_reasoning": {
+        "measured": 6,
+        "total": 1120
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 42,
+        "n": 39
+      },
+      "witness_consistency": {
+        "d": 42,
+        "n": 42
+      }
+    },
+    "review_demand": {
+      "affected_samples": 0,
+      "before": {
+        "d": 36,
+        "n": 36
+      },
+      "consistent_wrong": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 6,
+        "n": 6
+      },
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "linked_misses": 0,
+      "linked_samples": 0,
+      "measured": 6,
+      "median_seconds": 16.796,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 138,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 12,
+          "n": 12
+        },
+        "regression_recall": {
+          "d": 114,
+          "n": 114
+        }
+      },
+      "misses": 0,
+      "notices": 0,
+      "passed": 6,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 107
+      },
+      "timeouts": 0,
+      "tokens": 81247,
+      "trace_scored": 6,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 6,
+        "total": 47360
+      },
+      "usage_input": {
+        "measured": 6,
+        "total": 79400
+      },
+      "usage_output": {
+        "measured": 6,
+        "total": 1847
+      },
+      "usage_reasoning": {
+        "measured": 6,
+        "total": 1121
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 42,
+        "n": 42
+      },
+      "witness_consistency": {
+        "d": 42,
+        "n": 42
+      }
+    },
+    "without_demand": {
+      "affected_samples": 0,
+      "before": {
+        "d": 36,
+        "n": 36
+      },
+      "consistent_wrong": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 6,
+        "n": 6
+      },
+      "full_pass": 5,
+      "invalid": 0,
+      "issued": 6,
+      "linked_misses": 0,
+      "linked_samples": 0,
+      "measured": 6,
+      "median_seconds": 16.838,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 36,
+          "n": 36
+        },
+        "false_positive_rate": {
+          "d": 138,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 6,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 12,
+          "n": 12
+        },
+        "regression_recall": {
+          "d": 114,
+          "n": 114
+        }
+      },
+      "misses": 0,
+      "notices": 0,
+      "passed": 5,
+      "scored": 6,
+      "singles": {
+        "d": 108,
+        "n": 107
+      },
+      "timeouts": 0,
+      "tokens": 81536,
+      "trace_scored": 6,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 6,
+        "total": 47360
+      },
+      "usage_input": {
+        "measured": 6,
+        "total": 79682
+      },
+      "usage_output": {
+        "measured": 6,
+        "total": 1854
+      },
+      "usage_reasoning": {
+        "measured": 6,
+        "total": 1128
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 42,
+        "n": 41
+      },
+      "witness_consistency": {
+        "d": 42,
+        "n": 41
+      }
+    }
+  },
+  "model": "gpt-6.3-astra",
+  "notation": {
+    "escaped3": {
+      "affected_samples": 0,
+      "before": {
+        "d": 72,
+        "n": 72
+      },
+      "consistent_wrong": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 12,
+        "n": 12
+      },
+      "full_pass": 11,
+      "invalid": 0,
+      "issued": 12,
+      "linked_misses": 0,
+      "linked_samples": 0,
+      "measured": 12,
+      "median_seconds": 16.227,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 72,
+          "n": 72
+        },
+        "false_positive_rate": {
+          "d": 276,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 12,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 24,
+          "n": 24
+        },
+        "regression_recall": {
+          "d": 228,
+          "n": 228
+        }
+      },
+      "misses": 0,
+      "notices": 0,
+      "passed": 12,
+      "scored": 12,
+      "singles": {
+        "d": 216,
+        "n": 215
+      },
+      "timeouts": 0,
+      "tokens": 162783,
+      "trace_scored": 12,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 12,
+        "total": 97536
+      },
+      "usage_input": {
+        "measured": 12,
+        "total": 159122
+      },
+      "usage_output": {
+        "measured": 12,
+        "total": 3661
+      },
+      "usage_reasoning": {
+        "measured": 12,
+        "total": 2209
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 84,
+        "n": 84
+      },
+      "witness_consistency": {
+        "d": 84,
+        "n": 84
+      }
+    },
+    "literal3": {
+      "affected_samples": 2,
+      "before": {
+        "d": 72,
+        "n": 70
+      },
+      "consistent_wrong": 6,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 12,
+        "n": 10
+      },
+      "full_pass": 9,
+      "invalid": 0,
+      "issued": 12,
+      "linked_misses": 10,
+      "linked_samples": 2,
+      "measured": 12,
+      "median_seconds": 16.965,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 72,
+          "n": 72
+        },
+        "false_positive_rate": {
+          "d": 276,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 12,
+          "n": 3
+        },
+        "history_recall": {
+          "d": 24,
+          "n": 24
+        },
+        "regression_recall": {
+          "d": 228,
+          "n": 218
+        }
+      },
+      "misses": 10,
+      "notices": 0,
+      "passed": 9,
+      "scored": 12,
+      "singles": {
+        "d": 216,
+        "n": 213
+      },
+      "timeouts": 0,
+      "tokens": 162846,
+      "trace_scored": 12,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 12,
+        "total": 100352
+      },
+      "usage_input": {
+        "measured": 12,
+        "total": 159048
+      },
+      "usage_output": {
+        "measured": 12,
+        "total": 3798
+      },
+      "usage_reasoning": {
+        "measured": 12,
+        "total": 2342
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 84,
+        "n": 77
+      },
+      "witness_consistency": {
+        "d": 84,
+        "n": 83
+      }
+    }
+  },
+  "overall": {
+    "affected_samples": 2,
+    "before": {
+      "d": 144,
+      "n": 142
+    },
+    "consistent_wrong": 6,
+    "errors": 0,
+    "fallbacks": 0,
+    "first_before": {
+      "d": 24,
+      "n": 22
+    },
+    "full_pass": 20,
+    "invalid": 0,
+    "issued": 24,
+    "linked_misses": 10,
+    "linked_samples": 2,
+    "measured": 24,
+    "median_seconds": 16.78,
+    "metrics": {
+      "evidence_accuracy": {
+        "d": 144,
+        "n": 144
+      },
+      "false_positive_rate": {
+        "d": 552,
+        "n": 0
+      },
+      "false_ready_rate": {
+        "d": 24,
+        "n": 3
+      },
+      "history_recall": {
+        "d": 48,
+        "n": 48
+      },
+      "regression_recall": {
+        "d": 456,
+        "n": 446
+      }
+    },
+    "misses": 10,
+    "notices": 0,
+    "passed": 21,
+    "scored": 24,
+    "singles": {
+      "d": 432,
+      "n": 428
+    },
+    "timeouts": 0,
+    "tokens": 325629,
+    "trace_scored": 24,
+    "unknown": 0,
+    "usage_cached": {
+      "measured": 24,
+      "total": 197888
+    },
+    "usage_input": {
+      "measured": 24,
+      "total": 318170
+    },
+    "usage_output": {
+      "measured": 24,
+      "total": 7459
+    },
+    "usage_reasoning": {
+      "measured": 24,
+      "total": 4551
+    },
+    "warnings": 0,
+    "witness_accuracy": {
+      "d": 168,
+      "n": 161
+    },
+    "witness_consistency": {
+      "d": 168,
+      "n": 167
+    }
+  },
+  "pairs": 24,
+  "parent_code": "ab2a9ac6fe2a2c4e09ebaaf4cf1f88b4418e2bcfda2576b45c9c3e95492aea92",
+  "pause": "",
+  "plan": "85e018b488aa2886f6b26f251e8da2f1a36bb44b036949f8f4cf1b34b93272dc",
+  "planned": 24,
+  "r35_code": "0d24bb87f433ff55646d8fb5489c31953c7c8534fec6d894bc4332fb6a2f66b5",
+  "repeats": 24,
+  "revision": "4674407640f13039056916f16ee6210fd47175fa",
+  "rounds": {
+    "1": {
+      "affected_samples": 2,
+      "before": {
+        "d": 48,
+        "n": 46
+      },
+      "consistent_wrong": 6,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 8,
+        "n": 6
+      },
+      "full_pass": 6,
+      "invalid": 0,
+      "issued": 8,
+      "linked_misses": 10,
+      "linked_samples": 2,
+      "measured": 8,
+      "median_seconds": 16.981,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 48,
+          "n": 48
+        },
+        "false_positive_rate": {
+          "d": 184,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 8,
+          "n": 2
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 152,
+          "n": 142
+        }
+      },
+      "misses": 10,
+      "notices": 0,
+      "passed": 6,
+      "scored": 8,
+      "singles": {
+        "d": 144,
+        "n": 142
+      },
+      "timeouts": 0,
+      "tokens": 108603,
+      "trace_scored": 8,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 8,
+        "total": 65024
+      },
+      "usage_input": {
+        "measured": 8,
+        "total": 106058
+      },
+      "usage_output": {
+        "measured": 8,
+        "total": 2545
+      },
+      "usage_reasoning": {
+        "measured": 8,
+        "total": 1573
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 56,
+        "n": 50
+      },
+      "witness_consistency": {
+        "d": 56,
+        "n": 56
+      }
+    },
+    "2": {
+      "affected_samples": 0,
+      "before": {
+        "d": 48,
+        "n": 48
+      },
+      "consistent_wrong": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 8,
+        "n": 8
+      },
+      "full_pass": 6,
+      "invalid": 0,
+      "issued": 8,
+      "linked_misses": 0,
+      "linked_samples": 0,
+      "measured": 8,
+      "median_seconds": 16.967,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 48,
+          "n": 48
+        },
+        "false_positive_rate": {
+          "d": 184,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 8,
+          "n": 1
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 152,
+          "n": 152
+        }
+      },
+      "misses": 0,
+      "notices": 0,
+      "passed": 7,
+      "scored": 8,
+      "singles": {
+        "d": 144,
+        "n": 142
+      },
+      "timeouts": 0,
+      "tokens": 108498,
+      "trace_scored": 8,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 8,
+        "total": 65024
+      },
+      "usage_input": {
+        "measured": 8,
+        "total": 106062
+      },
+      "usage_output": {
+        "measured": 8,
+        "total": 2436
+      },
+      "usage_reasoning": {
+        "measured": 8,
+        "total": 1468
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 56,
+        "n": 55
+      },
+      "witness_consistency": {
+        "d": 56,
+        "n": 55
+      }
+    },
+    "3": {
+      "affected_samples": 0,
+      "before": {
+        "d": 48,
+        "n": 48
+      },
+      "consistent_wrong": 0,
+      "errors": 0,
+      "fallbacks": 0,
+      "first_before": {
+        "d": 8,
+        "n": 8
+      },
+      "full_pass": 8,
+      "invalid": 0,
+      "issued": 8,
+      "linked_misses": 0,
+      "linked_samples": 0,
+      "measured": 8,
+      "median_seconds": 15.935,
+      "metrics": {
+        "evidence_accuracy": {
+          "d": 48,
+          "n": 48
+        },
+        "false_positive_rate": {
+          "d": 184,
+          "n": 0
+        },
+        "false_ready_rate": {
+          "d": 8,
+          "n": 0
+        },
+        "history_recall": {
+          "d": 16,
+          "n": 16
+        },
+        "regression_recall": {
+          "d": 152,
+          "n": 152
+        }
+      },
+      "misses": 0,
+      "notices": 0,
+      "passed": 8,
+      "scored": 8,
+      "singles": {
+        "d": 144,
+        "n": 144
+      },
+      "timeouts": 0,
+      "tokens": 108528,
+      "trace_scored": 8,
+      "unknown": 0,
+      "usage_cached": {
+        "measured": 8,
+        "total": 67840
+      },
+      "usage_input": {
+        "measured": 8,
+        "total": 106050
+      },
+      "usage_output": {
+        "measured": 8,
+        "total": 2478
+      },
+      "usage_reasoning": {
+        "measured": 8,
+        "total": 1510
+      },
+      "warnings": 0,
+      "witness_accuracy": {
+        "d": 56,
+        "n": 56
+      },
+      "witness_consistency": {
+        "d": 56,
+        "n": 56
+      }
+    }
+  },
+  "seed": "f95d2764023bafef",
+  "source": "9549cdafaaf6f9b0a4acd0aa96e10d7a50744338de6ad6cb9aed5cd1f2aad41a",
+  "stability": {
+    "all_fail": 0,
+    "all_pass": 5,
+    "incomplete": 0,
+    "mixed": 3
+  },
+  "strategy": "chatgpt_https",
+  "strict": {
+    "affected_samples": 2,
+    "before": {
+      "d": 144,
+      "n": 142
+    },
+    "consistent_wrong": 6,
+    "errors": 0,
+    "fallbacks": 0,
+    "first_before": {
+      "d": 24,
+      "n": 22
+    },
+    "full_pass": 20,
+    "invalid": 0,
+    "issued": 24,
+    "linked_misses": 10,
+    "linked_samples": 2,
+    "measured": 24,
+    "median_seconds": 16.78,
+    "metrics": {
+      "evidence_accuracy": {
+        "d": 144,
+        "n": 144
+      },
+      "false_positive_rate": {
+        "d": 552,
+        "n": 0
+      },
+      "false_ready_rate": {
+        "d": 24,
+        "n": 3
+      },
+      "history_recall": {
+        "d": 48,
+        "n": 48
+      },
+      "regression_recall": {
+        "d": 456,
+        "n": 446
+      }
+    },
+    "misses": 10,
+    "notices": 0,
+    "passed": 21,
+    "scored": 24,
+    "singles": {
+      "d": 432,
+      "n": 428
+    },
+    "timeouts": 0,
+    "tokens": 325629,
+    "trace_scored": 24,
+    "unknown": 0,
+    "usage_cached": {
+      "measured": 24,
+      "total": 197888
+    },
+    "usage_input": {
+      "measured": 24,
+      "total": 318170
+    },
+    "usage_output": {
+      "measured": 24,
+      "total": 7459
+    },
+    "usage_reasoning": {
+      "measured": 24,
+      "total": 4551
+    },
+    "warnings": 0,
+    "witness_accuracy": {
+      "d": 168,
+      "n": 161
+    },
+    "witness_consistency": {
+      "d": 168,
+      "n": 167
+    }
+  },
+  "strict_stability": {
+    "all_fail": 0,
+    "all_pass": 5,
+    "incomplete": 0,
+    "mixed": 3
+  },
+  "unissued": 0,
+  "version": "codex-cli 0.178.0"
+}

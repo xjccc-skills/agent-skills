@@ -1,0 +1,5 @@
+ordinal,id,task,repeat,position,cell,sample,kind,missed_changes
+5,695cd19829bb4eaf2222,literal3,1,1,review_demand,1,linked,"[1, 4, 5, 6, 7]"
+17,bef4571b853c95b99386,escaped3,2,1,without_demand,2,linked,"[4, 5, 6, 7]"
+20,b17794e5f6af38601a16,literal3,2,4,bare,1,linked,"[1, 4, 5, 6, 7]"
+21,7aaede691ee4340d17ec,literal3,2,1,all_demand,1,linked,"[1, 4, 5, 6, 7]"

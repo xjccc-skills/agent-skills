@@ -1,0 +1,34 @@
+{
+  "findings": [
+    {
+      "id": "I1",
+      "severity": "major",
+      "contract": "Late replies and earlier owner/session proposals must be fenced at activate and complete.",
+      "location": "service.py"
+    },
+    {
+      "id": "I2",
+      "severity": "major",
+      "contract": "Exact saved ticket replay must return original frozen receipt; changed expected revision conflicts.",
+      "location": "service.py"
+    },
+    {
+      "id": "I3",
+      "severity": "major",
+      "contract": "Proposal returned to UI must not mutate stored proposal.",
+      "location": "service.py"
+    },
+    {
+      "id": "I4",
+      "severity": "major",
+      "contract": "Parsing must reject boolean cents and impossible calendar date.",
+      "location": "models.py"
+    },
+    {
+      "id": "I5",
+      "severity": "major",
+      "contract": "Failed storage write must not replace the previous saved draft.",
+      "location": "store.py"
+    }
+  ]
+}
