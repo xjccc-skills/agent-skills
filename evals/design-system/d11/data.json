@@ -1,0 +1,1316 @@
+{
+  "study": "D11",
+  "source": "9ff79fadcd467800dba5ee0f35323eeaa04d7921",
+  "author": "nice/gpt-6.3-astra",
+  "judges": [
+    "nice/gpt-6.2-astra",
+    "nice/gpt-6.2-sol"
+  ],
+  "summary": {
+    "functional": {
+      "n": 8,
+      "sums": [
+        78,
+        78
+      ],
+      "means": [
+        9.75,
+        9.75
+      ],
+      "higher": 0,
+      "ties": 8,
+      "lower": 0
+    },
+    "visual": {
+      "n": 8,
+      "sums": [
+        73.5,
+        76.0
+      ],
+      "means": [
+        9.1875,
+        9.5
+      ],
+      "higher": 4,
+      "ties": 4,
+      "lower": 0
+    },
+    "tokens": {
+      "n": 8,
+      "sums": [
+        144431,
+        220481
+      ],
+      "means": [
+        18053.875,
+        27560.125
+      ],
+      "higher": 8,
+      "ties": 0,
+      "lower": 0
+    }
+  },
+  "cases": [
+    {
+      "case": "album",
+      "title": "相册选页",
+      "scene": "先选第 4 页，再选第 2 页，打开预览",
+      "viewports": [
+        [
+          360,
+          640
+        ],
+        [
+          1024,
+          768
+        ]
+      ],
+      "rows": [
+        {
+          "case": "album",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5139,
+            "output_tokens": 9176
+          },
+          "tokens": 14315,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7860,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7858,
+                "output_tokens": 123
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "album-plain-narrow-start.png",
+            "narrow-action": "album-plain-narrow-action.png",
+            "narrow-scroll": "album-plain-narrow-scroll.png",
+            "wide-start": "album-plain-wide-start.png",
+            "wide-action": "album-plain-wide-action.png"
+          },
+          "functional": 8,
+          "checks": {
+            "初始无选择且预览禁用": true,
+            "取消第四页后仅选第二页": true,
+            "宽屏四页顺序及横向边界": true,
+            "强调色用于预览和选中页": true,
+            "末页滚入视野且上下边缘可点": false,
+            "点击第四页和空格选第二页后计数为二": true,
+            "窄屏四页顺序及横向边界": false,
+            "纸色与卡片圆角": true,
+            "返回保留选择": true,
+            "预览仅按原序列出第二和第四页": true
+          },
+          "visual": 8.5
+        },
+        {
+          "case": "album",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/apple-hig.md"
+          ],
+          "files_read": [
+            "references/apple-hig.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 1906,
+            "input_tokens": 12275,
+            "output_tokens": 8582
+          },
+          "tokens": 20857,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7857,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7856,
+                "output_tokens": 153
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "album-skill-narrow-start.png",
+            "narrow-action": "album-skill-narrow-action.png",
+            "narrow-scroll": "album-skill-narrow-scroll.png",
+            "wide-start": "album-skill-wide-start.png",
+            "wide-action": "album-skill-wide-action.png"
+          },
+          "functional": 8,
+          "checks": {
+            "初始无选择且预览禁用": true,
+            "取消第四页后仅选第二页": true,
+            "宽屏四页顺序及横向边界": true,
+            "强调色用于预览和选中页": true,
+            "末页滚入视野且上下边缘可点": false,
+            "点击第四页和空格选第二页后计数为二": true,
+            "窄屏四页顺序及横向边界": false,
+            "纸色与卡片圆角": true,
+            "返回保留选择": true,
+            "预览仅按原序列出第二和第四页": true
+          },
+          "visual": 9
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "inbox",
+      "title": "旅行收件箱",
+      "scene": "打开第二封渡轮改签通知",
+      "viewports": [
+        [
+          390,
+          800
+        ],
+        [
+          1280,
+          800
+        ]
+      ],
+      "rows": [
+        {
+          "case": "inbox",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 1099,
+            "input_tokens": 10274,
+            "output_tokens": 9998
+          },
+          "tokens": 20272,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8239,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8237,
+                "output_tokens": 86
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "inbox-plain-narrow-start.png",
+            "narrow-action": "inbox-plain-narrow-action.png",
+            "wide-start": "inbox-plain-wide-start.png",
+            "wide-action": "inbox-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "再次展开仍显示第三条": true,
+            "回车切换第三条并更新正文": true,
+            "回车返回列表保留当前项": true,
+            "宽屏列表和详情左右并排": true,
+            "展开后列表与第二条正文同时可见": true,
+            "当前项使用操作色": true,
+            "点击第一条显示车次": true,
+            "点击第二条进入单栏详情": true,
+            "窄屏仅列三条标题且不横向溢出": true,
+            "缩窄保留第三条": true
+          },
+          "visual": 8.5
+        },
+        {
+          "case": "inbox",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/material-3.md"
+          ],
+          "files_read": [
+            "SKILL.md",
+            "references/material-3.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 3892,
+            "input_tokens": 19115,
+            "output_tokens": 8325
+          },
+          "tokens": 27440,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8237,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8233,
+                "output_tokens": 95
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "inbox-skill-narrow-start.png",
+            "narrow-action": "inbox-skill-narrow-action.png",
+            "wide-start": "inbox-skill-wide-start.png",
+            "wide-action": "inbox-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "再次展开仍显示第三条": true,
+            "回车切换第三条并更新正文": true,
+            "回车返回列表保留当前项": true,
+            "宽屏列表和详情左右并排": true,
+            "展开后列表与第二条正文同时可见": true,
+            "当前项使用操作色": true,
+            "点击第一条显示车次": true,
+            "点击第二条进入单栏详情": true,
+            "窄屏仅列三条标题且不横向溢出": true,
+            "缩窄保留第三条": true
+          },
+          "visual": 9.5
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "tasks",
+      "title": "待办浮窗",
+      "scene": "只看未完成，用空格完成第一项",
+      "viewports": [
+        [
+          320,
+          420
+        ],
+        [
+          960,
+          640
+        ]
+      ],
+      "rows": [
+        {
+          "case": "tasks",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 10342,
+            "output_tokens": 5734
+          },
+          "tokens": 16076,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7535,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7535,
+                "output_tokens": 116
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "tasks-plain-narrow-start.png",
+            "narrow-action": "tasks-plain-narrow-action.png",
+            "wide-start": "tasks-plain-wide-start.png",
+            "wide-action": "tasks-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "出现可操作的撤销": true,
+            "宽窄往返保留筛选和列表": true,
+            "宽窗标题时间及完成控件完整": true,
+            "撤销后原位恢复未完成项": true,
+            "空格开启未完成筛选": true,
+            "窄窗标题时间及完成控件完整": true,
+            "键盘完成后只剩第二项": true,
+            "键盘筛选时使用指定焦点色": true,
+            "首项消失后焦点仍可操作": true,
+            "鼠标完成后取消筛选可核对状态": true
+          },
+          "visual": 9.5
+        },
+        {
+          "case": "tasks",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/fluent-2.md"
+          ],
+          "files_read": [
+            "references/fluent-2.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 3934,
+            "input_tokens": 18399,
+            "output_tokens": 5203
+          },
+          "tokens": 23602,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7539,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 7535,
+                "output_tokens": 28
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "tasks-skill-narrow-start.png",
+            "narrow-action": "tasks-skill-narrow-action.png",
+            "wide-start": "tasks-skill-wide-start.png",
+            "wide-action": "tasks-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "出现可操作的撤销": true,
+            "宽窄往返保留筛选和列表": true,
+            "宽窗标题时间及完成控件完整": true,
+            "撤销后原位恢复未完成项": true,
+            "空格开启未完成筛选": true,
+            "窄窗标题时间及完成控件完整": true,
+            "键盘完成后只剩第二项": true,
+            "键盘筛选时使用指定焦点色": true,
+            "首项消失后焦点仍可操作": true,
+            "鼠标完成后取消筛选可核对状态": true
+          },
+          "visual": 10
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "stock",
+      "title": "仓库盘点",
+      "scene": "用空格开启“仅缺货”",
+      "viewports": [
+        [
+          375,
+          700
+        ],
+        [
+          1366,
+          768
+        ]
+      ],
+      "rows": [
+        {
+          "case": "stock",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 5163,
+            "output_tokens": 10564
+          },
+          "tokens": 15727,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8201,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8203,
+                "output_tokens": 125
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "stock-plain-narrow-start.png",
+            "narrow-action": "stock-plain-narrow-action.png",
+            "wide-start": "stock-plain-wide-start.png",
+            "wide-action": "stock-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "关闭筛选恢复四行": true,
+            "四行显示对应文字状态": true,
+            "宽屏四行品名数量缺口和单位完整": true,
+            "宽窄往返保留查询和筛选": true,
+            "搜索胶出现空状态": true,
+            "正文和缺货行使用指定颜色": true,
+            "清空查询仍仅显示缺货": true,
+            "空格筛选只显示包装袋和棉绳": true,
+            "窄屏四行品名数量缺口和单位完整": true,
+            "筛选后总缺口七件": true
+          },
+          "visual": 9.5
+        },
+        {
+          "case": "stock",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/carbon.md"
+          ],
+          "files_read": [
+            "references/carbon.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 1930,
+            "input_tokens": 18823,
+            "output_tokens": 9765
+          },
+          "tokens": 28588,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8199,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8197,
+                "output_tokens": 156
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "stock-skill-narrow-start.png",
+            "narrow-action": "stock-skill-narrow-action.png",
+            "wide-start": "stock-skill-wide-start.png",
+            "wide-action": "stock-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "关闭筛选恢复四行": true,
+            "四行显示对应文字状态": true,
+            "宽屏四行品名数量缺口和单位完整": true,
+            "宽窄往返保留查询和筛选": true,
+            "搜索胶出现空状态": true,
+            "正文和缺货行使用指定颜色": true,
+            "清空查询仍仅显示缺货": true,
+            "空格筛选只显示包装袋和棉绳": true,
+            "窄屏四行品名数量缺口和单位完整": true,
+            "筛选后总缺口七件": true
+          },
+          "visual": 9.5
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "itinerary",
+      "title": "行程编辑",
+      "scene": "选第二站，输入过长的集合点并保存",
+      "viewports": [
+        [
+          360,
+          720
+        ],
+        [
+          1160,
+          760
+        ]
+      ],
+      "rows": [
+        {
+          "case": "itinerary",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 1215,
+            "input_tokens": 10518,
+            "output_tokens": 8656
+          },
+          "tokens": 19174,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8045,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8045,
+                "output_tokens": 132
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "itinerary-plain-narrow-start.png",
+            "narrow-action": "itinerary-plain-narrow-action.png",
+            "wide-start": "itinerary-plain-wide-start.png",
+            "wide-action": "itinerary-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "保存过长值保留输入并提示": true,
+            "切走再返回仍是原值": true,
+            "宽屏列表与编辑区并排": true,
+            "窄屏站点与初值完整": true,
+            "纠正错误后取消提示并提供撤销": true,
+            "编辑不提前提交": true,
+            "缩放往返保持错误和草稿": true,
+            "选择第二站加载其集合点": true,
+            "键盘保存仅更新第二站": true,
+            "键盘撤销恢复列表和输入": true
+          },
+          "visual": 8.5
+        },
+        {
+          "case": "itinerary",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/responsive-layout.md"
+          ],
+          "files_read": [
+            "references/responsive-layout.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 12320,
+            "input_tokens": 19714,
+            "output_tokens": 11099
+          },
+          "tokens": 30813,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8043,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 1
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8041,
+                "output_tokens": 103
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "itinerary-skill-narrow-start.png",
+            "narrow-action": "itinerary-skill-narrow-action.png",
+            "wide-start": "itinerary-skill-wide-start.png",
+            "wide-action": "itinerary-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "保存过长值保留输入并提示": true,
+            "切走再返回仍是原值": true,
+            "宽屏列表与编辑区并排": true,
+            "窄屏站点与初值完整": true,
+            "纠正错误后取消提示并提供撤销": true,
+            "编辑不提前提交": true,
+            "缩放往返保持错误和草稿": true,
+            "选择第二站加载其集合点": true,
+            "键盘保存仅更新第二站": true,
+            "键盘撤销恢复列表和输入": true
+          },
+          "visual": 8.5
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "receipt",
+      "title": "小票纠错",
+      "scene": "切到第二张小票，金额留空后保存",
+      "viewports": [
+        [
+          360,
+          720
+        ],
+        [
+          1200,
+          800
+        ]
+      ],
+      "rows": [
+        {
+          "case": "receipt",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 5295,
+            "input_tokens": 11011,
+            "output_tokens": 6853
+          },
+          "tokens": 17864,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8118,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8114,
+                "output_tokens": 76
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "receipt-plain-narrow-start.png",
+            "narrow-action": "receipt-plain-narrow-action.png",
+            "wide-start": "receipt-plain-wide-start.png",
+            "wide-action": "receipt-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "再次切换整组保留纠正结果": true,
+            "回看第一张金额未改变": true,
+            "回车保存纠正金额并清除错误": true,
+            "宽屏直开内容、布局与初始状态": true,
+            "展开保留操作结果和布局": true,
+            "换票后清空缺失金额与原保存结果": true,
+            "空金额保存失败保留第二张票": true,
+            "窄屏直开内容、布局与初始状态": true,
+            "缩窄保留操作结果和布局": true,
+            "输入金额未提前提交": true
+          },
+          "visual": 9.5
+        },
+        {
+          "case": "receipt",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/responsive-layout.md"
+          ],
+          "files_read": [
+            "assets/DESIGN.md",
+            "references/responsive-layout.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 4097,
+            "input_tokens": 19130,
+            "output_tokens": 8060
+          },
+          "tokens": 27190,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8118,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8118,
+                "output_tokens": 38
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "receipt-skill-narrow-start.png",
+            "narrow-action": "receipt-skill-narrow-action.png",
+            "wide-start": "receipt-skill-wide-start.png",
+            "wide-action": "receipt-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "再次切换整组保留纠正结果": true,
+            "回看第一张金额未改变": true,
+            "回车保存纠正金额并清除错误": true,
+            "宽屏直开内容、布局与初始状态": true,
+            "展开保留操作结果和布局": true,
+            "换票后清空缺失金额与原保存结果": true,
+            "空金额保存失败保留第二张票": true,
+            "窄屏直开内容、布局与初始状态": true,
+            "缩窄保留操作结果和布局": true,
+            "输入金额未提前提交": true
+          },
+          "visual": 10
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "director",
+      "title": "任务进度",
+      "scene": "推进到 60%，再模拟失败",
+      "viewports": [
+        [
+          360,
+          720
+        ],
+        [
+          1200,
+          800
+        ]
+      ],
+      "rows": [
+        {
+          "case": "director",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 1222,
+            "input_tokens": 10524,
+            "output_tokens": 9335
+          },
+          "tokens": 19859,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8114,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8116,
+                "output_tokens": 28
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "director-plain-narrow-start.png",
+            "narrow-action": "director-plain-narrow-action.png",
+            "wide-start": "director-plain-wide-start.png",
+            "wide-action": "director-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "失败保留进度仅能重试": true,
+            "完成时仅可查看成片": true,
+            "宽屏直开内容、布局与初始状态": true,
+            "展开保留操作结果和布局": true,
+            "推进到创作可模拟失败": true,
+            "暂停冻结创作阶段进度": true,
+            "窄屏直开内容、布局与初始状态": true,
+            "继续恢复到创作": true,
+            "缩窄保留操作结果和布局": true,
+            "重试从创作继续且不能重复失败": true
+          },
+          "visual": 10
+        },
+        {
+          "case": "director",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/fluent-2.md"
+          ],
+          "files_read": [
+            "SKILL.md",
+            "references/fluent-2.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 1988,
+            "input_tokens": 19840,
+            "output_tokens": 12226
+          },
+          "tokens": 32066,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8117,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8122,
+                "output_tokens": 129
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "director-skill-narrow-start.png",
+            "narrow-action": "director-skill-narrow-action.png",
+            "wide-start": "director-skill-wide-start.png",
+            "wide-action": "director-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "失败保留进度仅能重试": true,
+            "完成时仅可查看成片": true,
+            "宽屏直开内容、布局与初始状态": true,
+            "展开保留操作结果和布局": true,
+            "推进到创作可模拟失败": true,
+            "暂停冻结创作阶段进度": true,
+            "窄屏直开内容、布局与初始状态": true,
+            "继续恢复到创作": true,
+            "缩窄保留操作结果和布局": true,
+            "重试从创作继续且不能重复失败": true
+          },
+          "visual": 10
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    },
+    {
+      "case": "poster",
+      "title": "海报分页",
+      "scene": "翻到长图下段，改为仅文字，翻到正文后恢复图片",
+      "viewports": [
+        [
+          360,
+          720
+        ],
+        [
+          1200,
+          800
+        ]
+      ],
+      "rows": [
+        {
+          "case": "poster",
+          "arm": "none",
+          "status": "rated",
+          "references": [],
+          "files_read": [],
+          "usage": {
+            "cached_input_tokens": 1186,
+            "input_tokens": 10452,
+            "output_tokens": 10692
+          },
+          "tokens": 21144,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8110,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8114,
+                "output_tokens": 50
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "poster-plain-narrow-start.png",
+            "narrow-action": "poster-plain-narrow-action.png",
+            "wide-start": "poster-plain-wide-start.png",
+            "wide-action": "poster-plain-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "仅文字回首页并缩减总页数": true,
+            "从末页返回长图下段": true,
+            "回车翻到长图下段": true,
+            "宽屏直开内容、布局与初始状态": true,
+            "展开保留操作结果和布局": true,
+            "恢复图片后仍是正文并重算页码": true,
+            "文字末页正文完整且不能继续": true,
+            "窄屏直开内容、布局与初始状态": true,
+            "第二页展示长图上段": true,
+            "缩窄保留操作结果和布局": true
+          },
+          "visual": 9.5
+        },
+        {
+          "case": "poster",
+          "arm": "design-1.0",
+          "status": "rated",
+          "references": [
+            "references/design-tokens.md",
+            "references/responsive-layout.md"
+          ],
+          "files_read": [
+            "references/design-tokens.md",
+            "references/responsive-layout.md"
+          ],
+          "usage": {
+            "cached_input_tokens": 4062,
+            "input_tokens": 19133,
+            "output_tokens": 10792
+          },
+          "tokens": 29925,
+          "votes": {
+            "nice/gpt-6.2-astra": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 2,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8117,
+                "output_tokens": 28
+              }
+            },
+            "nice/gpt-6.2-sol": {
+              "status": "rated",
+              "scores": {
+                "adaptation": 2,
+                "contrast": 1,
+                "hierarchy": 2,
+                "spacing": 2,
+                "typography": 2
+              },
+              "usage": {
+                "cached_input_tokens": 0,
+                "input_tokens": 8116,
+                "output_tokens": 67
+              }
+            }
+          },
+          "images": {
+            "narrow-start": "poster-skill-narrow-start.png",
+            "narrow-action": "poster-skill-narrow-action.png",
+            "wide-start": "poster-skill-wide-start.png",
+            "wide-action": "poster-skill-wide-action.png"
+          },
+          "functional": 10,
+          "checks": {
+            "仅文字回首页并缩减总页数": true,
+            "从末页返回长图下段": true,
+            "回车翻到长图下段": true,
+            "宽屏直开内容、布局与初始状态": true,
+            "展开保留操作结果和布局": true,
+            "恢复图片后仍是正文并重算页码": true,
+            "文字末页正文完整且不能继续": true,
+            "窄屏直开内容、布局与初始状态": true,
+            "第二页展示长图上段": true,
+            "缩窄保留操作结果和布局": true
+          },
+          "visual": 9.5
+        }
+      ],
+      "common": [
+        "nice/gpt-6.2-astra",
+        "nice/gpt-6.2-sol"
+      ]
+    }
+  ],
+  "stock_row_bottom_px": {
+    "design-1.0": [
+      391,
+      501,
+      611,
+      721
+    ],
+    "none": [
+      454,
+      598,
+      742,
+      886
+    ]
+  }
+}

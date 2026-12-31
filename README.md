@@ -26,26 +26,30 @@ and invocation details.
 guidance for the screen at hand and check what happens after a user acts.
 It works on its own in Codex and Claude Code.
 
-In a browser trial, we compared two prompts on a link cleaner and an ingredient
-calculator. One added three excerpts from the skill to the original request.
-The same model ran each prompt once per task. A check counted as a pass only
-when it passed at both 390 and 1280 px.
+We gave the same model eight interface briefs, once without skills and once
+with the full Design System 1.0 entry and on-demand access to its guides.
+Two reviewers scored anonymous desktop and narrow screenshots. The skill
+scored higher on four briefs and tied on four.
 
-| Check | Original prompt | With design guidance |
-| :---- | --------------: | -------------------: |
-| Keyboard focus reached the next action or field | 0/2 | 2/2 |
-| Undo restored data and preserved other edits | 2/2 | 2/2 |
-| Undo bar left the long form unobstructed | 0/1 | 1/1 |
+| D11 · eight paired prototypes | No skills | Design System 1.0 |
+| :--- | ---: | ---: |
+| Mean visual score | 9.19/10 | 9.50/10 |
+| Interaction checks passed | 78/80 | 78/80 |
+| Author tokens | 144,431 | 220,481 |
 
-The recipe form generated from the original prompt scored 10/10 in a visual
-review of a short list.
-With seven ingredients, its undo bar covered 41 px of an input on the narrow
-screen. We found no overlap in the same test with the excerpts. Across both
-tasks, mean visual scores were 9.5/10 for the original prompt and 9.0/10
-with the excerpts.
-See the [illustrated case study (中文)](evals/design-system/D10-results.md)
-and [per-task data](evals/design-system/d10/results.csv). A third task lacked
-complete results and is excluded from the comparison.
+**Can you see how much rope is missing?** Both stocktake pages scored 9.5/10.
+At 375 × 700, the third row fits on the right. On the left, its quantity
+falls below the fold. We measured row positions after scoring.
+
+| No skills | Design System 1.0 |
+| :---: | :---: |
+| ![Stocktake · No skills](evals/design-system/d11/stock-plain-narrow-start.png) | ![Stocktake · Design System 1.0](evals/design-system/d11/stock-skill-narrow-start.png) |
+
+[Eight illustrated comparisons (中文)](evals/design-system/D11-results.md) ·
+[Per-task data](evals/design-system/d11/results.csv) ·
+[Offline viewer](evals/design-system/d11/index.html) (open locally with the image folder intact).
+Each brief ran once per group. The extra 52.7% in author tokens and the small
+visual gain are observations from this run.
 
 ## Global development policy
 

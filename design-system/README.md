@@ -5,22 +5,31 @@ Plan the visual decisions for a screen before implementation. Use the
 Development Team. The host chooses the model. No framework, package install
 in the target project or network connection is required to read the guides.
 
-## 撤销之后，键盘焦点在哪里？
+## 同一个需求，加载设计技能后有什么变化？
 
-在已有项目里，Design System 会先找可复用的控件和主题，再按问题选读设计指南。遇到删除、筛选或撤销，它会提醒开发者检查数据、焦点和下一步操作。需要团队沿用的决定可以写进项目的 `DESIGN.md`。
+Design System 先查项目里的组件、主题和设计记录，再按问题选读指南。比如数据表看金额与单位，紧凑工具看键盘焦点，表单看出错后能否继续编辑。
 
-我们在链接清理和食材换算两道题中，对比了原提示和加入技能三段指导后的结果。每题每组只生成一次，同一份实现要在 390 和 1280 像素下都通过才算通过。
+我们用同一模型完成八道界面题，分别测试无技能和完整的 Design System 1.0。每题每组各生成一次，两个评委只看匿名的宽窄首屏。技能组视觉分四题更高、四题持平，交互逐题同分，作者用量多了 52.7%。
 
-| 检查项 | 原提示 | 加入三段指导 |
+| D11 八题对照 | 无技能 | Design System 1.0 |
 | --- | ---: | ---: |
-| 键盘焦点按预期转移 | 0/2 | 2/2 |
-| 撤销恢复数据并保留其他改动 | 2/2 | 2/2 |
-| 长列表中未检测到遮挡（仅食材题） | 0/1 | 1/1 |
-| 视觉均分（满分 10） | 9.5 | 9.0 |
+| 视觉均分 | 9.19/10 | 9.50/10 |
+| 通过的交互检查 | 78/80 | 78/80 |
+| 作者 Token | 144,431 | 220,481 |
 
-原提示生成的撤销条在窄屏遮住了库存输入框 41 px。加入三段指导后，同一操作下未测到遮挡。两组原有功能检查都拿到满分，视觉均分没有提高。第三题因限流缺少完整对照。
+**仓库盘点**　375 × 700 首屏完整显示的货品从两行变成三行。右图不滚动就能查到棉绳缺 3 件。两组的库存、最低量和缺口字段都在，行数是评分后的补充观察。
 
-[阅读图文实测与复验步骤](../evals/design-system/D10-results.md) · [逐题数据](../evals/design-system/d10/results.csv)
+| 无技能 | Design System 1.0 |
+| :---: | :---: |
+| ![仓库盘点 · 无技能](../evals/design-system/d11/stock-plain-narrow-start.png) | ![仓库盘点 · Design System 1.0](../evals/design-system/d11/stock-skill-narrow-start.png) |
+
+**待办浮窗**　完成第一项后，两边的键盘焦点都移到下一项。左边把撤销放进底栏，右边把反馈和撤销放在一起。这组图记录的是操作后的状态。
+
+| 无技能 | Design System 1.0 |
+| :---: | :---: |
+| ![待办浮窗 · 无技能](../evals/design-system/d11/tasks-plain-narrow-action.png) | ![待办浮窗 · Design System 1.0](../evals/design-system/d11/tasks-skill-narrow-action.png) |
+
+[八组图文对照](../evals/design-system/D11-results.md) · [逐题数据](../evals/design-system/d11/results.csv) · [离线看图](../evals/design-system/d11/index.html)（保留同目录图片，在本地打开） · [早期三段提示实验](../evals/design-system/D10-results.md)
 
 ## 使用方法
 
