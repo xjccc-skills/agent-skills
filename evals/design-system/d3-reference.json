@@ -1,0 +1,60 @@
+{
+  "sources": {
+    "trial.py": "c3c0c9ede1e513aa96519f4b9efea128d8faff731b22db9815a76ed8a9580443",
+    "bench.py": "d817c2f605a659af0c62e58b91bca55353e58613abfb88c04cdbe6aca821df4d",
+    "model_hosts.py": "a18d02b374b26924ec6b40f82f3b4511cf9a51a44204f7161991076afdcfb651",
+    "page_checks.py": "8eadebc9f51046e20de8e58d1d28239225a6ee64ee43fe6850bc2054fd1b4d71",
+    "render_page.py": "91096a23155b8cee276fc167240feaa95bbdf4bd063cf59b5550752630082f91",
+    "compare_report.py": "f7268453889921093e37e21c49faf908cd9e8dcc377e0d421072b7b9482fa950",
+    "visual_review.py": "585e1b0e6ffb9957679c203edfdb213932497fff80d3d5a65dc9bbbb5daa3cbc"
+  },
+  "materials": {
+    "album": {
+      "guide": "apple-hig",
+      "extra_bytes": 683
+    },
+    "inbox": {
+      "guide": "material-3",
+      "extra_bytes": 718
+    },
+    "tasks": {
+      "guide": "fluent-2",
+      "extra_bytes": 723
+    },
+    "stock": {
+      "guide": "carbon",
+      "extra_bytes": 735
+    },
+    "itinerary": {
+      "guide": "responsive-layout",
+      "extra_bytes": 704
+    }
+  },
+  "papers": {
+    "album": {
+      "A": "5033765ad7ec2f25b6fa36951a5ecb1ab7479b793851ea8bd86ab7975c22a05f",
+      "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+      "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+    },
+    "inbox": {
+      "A": "2dc81951014adc0bad33c2b30101a6abee6307d83cdbe1deae7cdc85db6ce05a",
+      "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+      "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+    },
+    "tasks": {
+      "A": "db59b4317554e42ec65c6627d6f990f1a1317d15022934f94c800473958a84a6",
+      "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+      "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+    },
+    "stock": {
+      "A": "c54b1290ad56a8ecd4883e36abf99cbe45149363dcfd3684abc199918497a410",
+      "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+      "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+    },
+    "itinerary": {
+      "A": "54f9714b15b7d2783da0b7ed18eafbd8ac9a43d27d1418be14d4dc986eea1b9e",
+      "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+      "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+    }
+  }
+}

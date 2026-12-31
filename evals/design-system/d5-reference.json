@@ -1,0 +1,695 @@
+{
+  "commit": "6e2790571beccfbdd9ed6e48ecaed8d9a2a7aba0",
+  "scorer": "D5.1",
+  "judge_sources": {
+    "judge.py": "c2897c1c716e9727c1a6c9f603a0a8ae28a44997e0fc5f9b6a3b2ccad62e6421",
+    "judge_report.py": "a8736e85a86c68c30d10adfc270d7057599b16f5ce3c825c2aa178ac3f6bbd86",
+    "vision_hosts.py": "70f45517519973a3f1d4ea9b7189b9c8a4c55e8455098a4522b00cc03f1d5bbb",
+    "model_hosts.py": "bd1505ac6a0c51ceccfea2577aa63691a37767618b0656d7cb6ede1b997a485b",
+    "visual_review.py": "9eb3b0ee4a9baef9e4537de03375c09c84c4438c46c7b4bd2b05675a78cbd480",
+    "compare_report.py": "2adc12a270f31704e1ed0c9285fef35e4e85bcbd25e98d438dc7a7599c4108af",
+    "dispatch_guard.py": "a2f2a014acf50aa936e376be95bc6de4e8a366e7ee76c2ea6736d193b73cca52",
+    "trial.py": "9b6b60e2d71d3261b277e84de008aec44fd963a336b61e71d9dbb73fed229bd8",
+    "page_checks.py": "66c045e2d4757a0cffdcb49d81d44b6590f12ffe4f133d38258aa16945a7ba2b",
+    "new_cases.py": "8472ca1f719e59267ecc27ad50034a5e44b8beb31339bbf696d5d3205e4f5234",
+    "new_checks.py": "5b631241965467b00ff05a9a8caea7b8c23b75e83d9c176a88fb5a8fc438d5b7"
+  },
+  "suites": {
+    "D3": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5033765ad7ec2f25b6fa36951a5ecb1ab7479b793851ea8bd86ab7975c22a05f",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+        },
+        "inbox": {
+          "A": "2dc81951014adc0bad33c2b30101a6abee6307d83cdbe1deae7cdc85db6ce05a",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+        },
+        "tasks": {
+          "A": "db59b4317554e42ec65c6627d6f990f1a1317d15022934f94c800473958a84a6",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+        },
+        "stock": {
+          "A": "c54b1290ad56a8ecd4883e36abf99cbe45149363dcfd3684abc199918497a410",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+        },
+        "itinerary": {
+          "A": "54f9714b15b7d2783da0b7ed18eafbd8ac9a43d27d1418be14d4dc986eea1b9e",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+        }
+      }
+    },
+    "D4": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683,
+          "entry_bytes": 395,
+          "guide_bytes": 288
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718,
+          "entry_bytes": 395,
+          "guide_bytes": 323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723,
+          "entry_bytes": 395,
+          "guide_bytes": 328
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735,
+          "entry_bytes": 395,
+          "guide_bytes": 340
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704,
+          "entry_bytes": 395,
+          "guide_bytes": 309
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "5233ed6f2a111d698cdbd6cd7cd758c78fcdb4252af41c0fbfb65c0e8fccbe27",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "b490046b501dd8491c1d71be849bcd344b9241515ec9cf94e099d22dee310b1c"
+        },
+        "inbox": {
+          "A": "1e6fbb1e864b10543c77dae4be52cfb70b731adf4c4cb81119f283e5d0338cec",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7130ba5ca6c9c85dc374b84eef2d4f8d56cc200d8b642770bd3c95af0c435ee4"
+        },
+        "tasks": {
+          "A": "24f60703073ea7fd2f6e4fa002cfdf85e9814d7c7c4a59d95ce2f9a0e960b262",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "e5a771905ef3b6dd3ce1c42d5e30f091fabc6b0e631dfdd6f715731d522b76a5"
+        },
+        "stock": {
+          "A": "b48a78b76e6945258c9c310d4ef563352e0889ea28eb5ae13df98c7c94756fc1",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "e6b839d0c05c11b8b926c57d0e0b381a78c0619a010f5aa11151b367697420d1"
+        },
+        "itinerary": {
+          "A": "4a0060188f18e75081098a2104bf10d36e5a96d9ea64589fc9b1abcc86c84bf5",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "47516cbcad8e0c1fd04b191c73a8fddf68bb6191b9b6330a2b9ca52dafc6d0d2"
+        }
+      }
+    },
+    "D4-lite": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 683,
+          "entry_bytes": 395,
+          "guide_bytes": 288,
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 718,
+          "entry_bytes": 395,
+          "guide_bytes": 323,
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 723,
+          "entry_bytes": 395,
+          "guide_bytes": 328,
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 735,
+          "entry_bytes": 395,
+          "guide_bytes": 340,
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 704,
+          "entry_bytes": 395,
+          "guide_bytes": 309,
+          "saved_bytes_per_paper": 3251
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "19421ed58a7ed67cb8834330603d7dd5f41e62a64b12e736a37d28b18b2073e4",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "05697b3865ea123164ef0348d456dea859f62135b2aef2b6ca8ca855221ad77c"
+        },
+        "inbox": {
+          "A": "0d126edf9213d0b04662e43cd8c33db50e7f585e0a80636a3935924162ce2c1e",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "f67ae29d9747647f87ee27210d3f9f80c0d5331ac58f3f224177688dbfa3da4b"
+        },
+        "tasks": {
+          "A": "511b8357f2d912a8c686a619302bc02d6194dda52a15f82cb6ffa88e7cecfe53",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "f1d5ab7fb66e791f137eedb48312eb383be1f18e3edc8b5fe73f29d49518fd7d"
+        },
+        "stock": {
+          "A": "f049602f3e71140f549a5e45611ecc247957b35b2e741ad5656dc2c8836ee0b6",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "d1ea858193cf8005d35c6e1ad6fd0142bc33649eba234d7034f20ebb9faecb8f"
+        },
+        "itinerary": {
+          "A": "6e54931f8f07995e95e89734c25890ac30e073778e56f1d7901fdb9b6681a8c4",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "d7eeb0526644d3955fc5a353af6663b29be1c1d060b954882e7066c2f2d04507"
+        }
+      }
+    },
+    "D5": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219,
+          "saved_bytes_per_paper": 3323
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217,
+          "saved_bytes_per_paper": 3323
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212,
+          "saved_bytes_per_paper": 3323
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236,
+          "saved_bytes_per_paper": 3323
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262,
+          "saved_bytes_per_paper": 3251
+        },
+        "library": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212,
+          "saved_bytes_per_paper": 3323
+        },
+        "routes": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217,
+          "saved_bytes_per_paper": 3323
+        },
+        "faq": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214,
+          "saved_bytes_per_paper": 3323
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236,
+          "saved_bytes_per_paper": 3323
+        },
+        "trains": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195,
+          "saved_bytes_per_paper": 3323
+        },
+        "energy": {
+          "guide": "color",
+          "extra_bytes": 470,
+          "entry_bytes": 273,
+          "guide_bytes": 197,
+          "saved_bytes_per_paper": 3323
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214,
+          "saved_bytes_per_paper": 3251
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262,
+          "saved_bytes_per_paper": 3251
+        },
+        "quota": {
+          "guide": "design-tokens",
+          "extra_bytes": 475,
+          "entry_bytes": 273,
+          "guide_bytes": 202,
+          "saved_bytes_per_paper": 3251
+        },
+        "cart": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217,
+          "saved_bytes_per_paper": 3323
+        },
+        "schedule": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219,
+          "saved_bytes_per_paper": 3323
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262,
+          "saved_bytes_per_paper": 3323
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195,
+          "saved_bytes_per_paper": 3323
+        },
+        "edition": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212,
+          "saved_bytes_per_paper": 3323
+        },
+        "exhibit": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219,
+          "saved_bytes_per_paper": 3323
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "a9e745739c22384d71491078b07b06ef1de61151ca68308f40e7d75fb24fa56a",
+          "B": "20e59277f63a81fd15efc638aa99dbc89275f54efea57f27cf288cdd83807abb",
+          "C": "9b4b7b33eceee6aa7a61de243dc91334ba012ee35650e3c4ac7d3c7d4b6c3b99"
+        },
+        "inbox": {
+          "A": "accead89f4061b322b7aceb25c11521eee28d98546ac3012d618870d268a8379",
+          "B": "da561d647590692f0c47e027d8f0cc84b3b283433d71ae433472b066ac666694",
+          "C": "1c6a3c42c08ab1ccc967136a28aeb03e3f7913a5ca77ff90505883394f20bb04"
+        },
+        "tasks": {
+          "A": "85c6c9a393834e503cf0647e9709f2ba35544e3be2093dd9a92ed60a67f6d4e8",
+          "B": "4cf1ca33a8402c21b4cd0a5b951c2fa273f2e81b87b24c2327241db9136dfab6",
+          "C": "4e8916f0ef159ada061c362ab2c8446cbee73b6024a162f8a39e614fd68eb441"
+        },
+        "stock": {
+          "A": "e72a8bf4ecb4e03fb8eb16b67f91e60ed4d7b0d4dca08b734b8355f45a05b305",
+          "B": "6525c33102e12afa0bc4d09ea6ea2c989a6b7ed52529752c5520e8ce0d395bbb",
+          "C": "a06418dc39bd696fc4e595812b7243f706618d1cdbb693e2099fe8705f9809dd"
+        },
+        "itinerary": {
+          "A": "6b76e951163d3337cf090e6b9755232c3a835d150b621541d3424e9f36fd807d",
+          "B": "c003ab9708c173dad3f1ebc0e5ea0303a8e25c1302a264a7ff78e221fd97d850",
+          "C": "edb856006bf1d536fab8d8aa2501c6595096fb48e5ef1d29276821874f7d3d6d"
+        },
+        "library": {
+          "A": "35e76a6a583679d9e6781b47b3d248ac3e2de9b4079940ade31e8189afdd98df",
+          "B": "ed71f6ba0e23c8003750f8ca4d27b09cae515763478c700cafb7cd2a0a2d3c32",
+          "C": "f9e885348c6b16e704c5a0098197132a436528acf322d466f04b75fd51ac174d"
+        },
+        "routes": {
+          "A": "154f17f8824b86fa3264cd72027ca3a1f6307513de72bb1f1cf9e3cf2467e7e7",
+          "B": "34816294d058637a9012e53a4298ca45d8d5e70e334e13dc6a71f3f5245b3c53",
+          "C": "caaa5296a43f90ccfd7bb81638f02bf2146d011f6f67eaf78fb8b9afb589e53c"
+        },
+        "faq": {
+          "A": "44612580c0b07ddbf3119b180fd55e5c2231ec3e3aee6e3fc40a405885b428cc",
+          "B": "74d08e61c12a99a079fdaead08f63e4ae372f507abf64e3761e73169def79e3d",
+          "C": "bd08b52c750ccfa8020049ccfcb125ec9c1b99d59c091b3ac277471456f6a5cc"
+        },
+        "expenses": {
+          "A": "4c09eeb0be22ef7605cdc2d53e46abdff4161c129789d0d52cc68a80caac50d5",
+          "B": "47d1536ea454fd86ea76d9dfb03cc81b1a7c1d835095e8c5f3dd6096eb50d8fc",
+          "C": "7da5145fa73c900bd8c1ccab3f5b7a823386dadebcbc33dbe5ee9559f181389c"
+        },
+        "trains": {
+          "A": "23ac96c90aaffb6863910797149d66ec1e56ba7912ad2b33f41805b4083cf125",
+          "B": "eefa3f614255df6542c5b7469436ccf69436cca586fefd365da69cb4c3c36e67",
+          "C": "159ce58b8775046de8e9c0dcf92f74fab9a76c4518322a77bf86bcacd7405d26"
+        },
+        "energy": {
+          "A": "bcbebf8ed8d94e596e9bcaa5f4a4f97a264c97e6001ee1f2afc388aa14b54791",
+          "B": "126ad187d9c96f8a3920dcf90b7cff44602df1378d75dc9d74fd8f06c969378a",
+          "C": "10a5b4ff8b7128eab997bd5f99410b010c8c2ab4de278dfa21ea4237c71557f5"
+        },
+        "signup": {
+          "A": "534b3de7b24ffb17f3f382be7347e65d2921c8c8231777e0ab79759a37d99608",
+          "B": "b1de6eff49d8e834d8da07fc4f3a38899c409e09c6f91dadd36d4ad7101aa8bf",
+          "C": "47c28d2886f92ef4806e4a296bf0acaef716ce98d3225f59a555e1527d3906de"
+        },
+        "booking": {
+          "A": "f583bfc211c15d53594f7caf47c1ae5247e069f69a0a4f07d8b8c18993130cfd",
+          "B": "33d54b7c8bad7f746d0948487f44517d3635ae180b352edaa115bcd8442d532c",
+          "C": "f08445bf9fe326ee5ca57e6c8617a24db497725661d08af79a292666f2a34d04"
+        },
+        "quota": {
+          "A": "a267767809ae6b100f6bab96824bd8e3b6e6e8b14a08453c61f98b623a492c30",
+          "B": "6b55f0cde62c35d5c89ab26d853fed64f374620817afe7ed77a19ac26bd92e59",
+          "C": "d545e62a0c6fe70be24726bf482431d449c3a1899d46991a3d0b69d6ae4f17d2"
+        },
+        "cart": {
+          "A": "6243eedcd207473aa98e32bc0998b9ed5bd952e1196e465ad4a53e583d320f2a",
+          "B": "469a9e4af5b371199977eb334ac4af730dfaf9c62389843d18ebe8104d4e0b0e",
+          "C": "8b96230320f090175f1b1e27fa152c4cdb461001bd8dd906d3ee986bdc48d427"
+        },
+        "schedule": {
+          "A": "a15b5d1128edbf7ee23d95b51e56c6529bf18c2a27fef0eadae4a7dcac54835f",
+          "B": "f09b0c2666008992c0ec5298546c1de939d15108acd9192a581c2623d01363c8",
+          "C": "18bbc1f5cd778e3b0e3027ca796cf7ae985de066f36c099e1bf754b0fefc4c1c"
+        },
+        "mapkeys": {
+          "A": "13c09aaa660ceeaa222f47b34c765c660dd4ca843d30ae88b6c36119c92c8567",
+          "B": "1b8ee013f5e4f676ef172bedb826966a0a1b4289ddc4648a6255941774d4273a",
+          "C": "ebc89d39e780c9f4049c38d0e62804a4cea9e26f1f8bf75daa8857f90ac1c0e0"
+        },
+        "reader": {
+          "A": "b43bb91f9dbd2621665a133945923f7472645ac935ab3e12da15b49a9b173e0f",
+          "B": "28356d587aba3770e480bccd34bbf706dffe021b8bdc6295424fee25b4956c97",
+          "C": "f03a6828a4400869311fa8d2b323514a4cc1dec9fa5c3f5639a8342f528ee4c6"
+        },
+        "edition": {
+          "A": "14eb0840acde421d1a251197833c85266190fe004af7f84609b34d6085a985a0",
+          "B": "76e4bd2bef82a4d38eecfde7348f95943281983c84ed63af2e897a22fe7dd9ff",
+          "C": "0ca0a3a44d8a902406b282eb2703f305b84a075bcbe68a0fe478d56f04bdb3d9"
+        },
+        "exhibit": {
+          "A": "6398ea66b4aa3fc050870ea4005ac5dbd94708bede85ab75af2cbd654856843c",
+          "B": "eb67f61ea8cc03dd18aeac7b7cde5c51de9be8eeef162cdcd8965c684ba43b5d",
+          "C": "9337f61dc529c662621a1a0a76ec4446288d25b5261c21dc884c346221ee7515"
+        }
+      }
+    },
+    "D5-full": {
+      "materials": {
+        "album": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219
+        },
+        "inbox": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217
+        },
+        "tasks": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212
+        },
+        "stock": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236
+        },
+        "itinerary": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262
+        },
+        "library": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212
+        },
+        "routes": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217
+        },
+        "faq": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214
+        },
+        "expenses": {
+          "guide": "carbon",
+          "extra_bytes": 509,
+          "entry_bytes": 273,
+          "guide_bytes": 236
+        },
+        "trains": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195
+        },
+        "energy": {
+          "guide": "color",
+          "extra_bytes": 470,
+          "entry_bytes": 273,
+          "guide_bytes": 197
+        },
+        "signup": {
+          "guide": "accessibility",
+          "extra_bytes": 487,
+          "entry_bytes": 273,
+          "guide_bytes": 214
+        },
+        "booking": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262
+        },
+        "quota": {
+          "guide": "design-tokens",
+          "extra_bytes": 475,
+          "entry_bytes": 273,
+          "guide_bytes": 202
+        },
+        "cart": {
+          "guide": "material-3",
+          "extra_bytes": 490,
+          "entry_bytes": 273,
+          "guide_bytes": 217
+        },
+        "schedule": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219
+        },
+        "mapkeys": {
+          "guide": "responsive-layout",
+          "extra_bytes": 535,
+          "entry_bytes": 273,
+          "guide_bytes": 262
+        },
+        "reader": {
+          "guide": "typography",
+          "extra_bytes": 468,
+          "entry_bytes": 273,
+          "guide_bytes": 195
+        },
+        "edition": {
+          "guide": "fluent-2",
+          "extra_bytes": 485,
+          "entry_bytes": 273,
+          "guide_bytes": 212
+        },
+        "exhibit": {
+          "guide": "apple-hig",
+          "extra_bytes": 492,
+          "entry_bytes": 273,
+          "guide_bytes": 219
+        }
+      },
+      "papers": {
+        "album": {
+          "A": "bda37fdcc96630495c161bc9d4e83beb37d372cab349c543f11e9f91534c319f",
+          "B": "34640c630aaef352059adc6971a902b67641089ff1b93af50eb0eb7e45d365d0",
+          "C": "d8921fc6c4bb6cc76aae6055e03d9ac4a8c2e2be23679fdec6bd5296f96014af"
+        },
+        "inbox": {
+          "A": "1af8b15dfedd4c735225d3d4e10f901c2bf091e3a08f5e92b71218420d676fb9",
+          "B": "c9c835d430144777d5b0ea5dd45132461895b99a57890f2bfc95ec73ba407898",
+          "C": "7d68aa2e7bfc8df85caeb55273fbc39cd59456837dcb70c92a1a211fdfb8f515"
+        },
+        "tasks": {
+          "A": "ff3bf506b8e527aaab54c9beceebb6fe8dd876171bebf33bd5857d34e4fedef7",
+          "B": "9cd7490a8ba0363115cb351ca11e74f372821a8fb655f36edec9afcbb5302199",
+          "C": "933b10b92adb84bff01d17b0db9b4191c3bc737ff0187481da392ff27b10e33d"
+        },
+        "stock": {
+          "A": "079e5b37b310573add36cc552dea37fe5b596e3210cc1ca4d5619aa89c0d6b48",
+          "B": "f68dfdaf895cd8f16a25c92187a38762c3fb2c9a659d107561f33615e6d4ba85",
+          "C": "72cf2510bb6b35af37fa9765f797b68c40d6cddbe09a0158590efb568769943c"
+        },
+        "itinerary": {
+          "A": "308901fc1909bd9d35f72c6a86412705a815e36409b1047e7b2fc89624fd3287",
+          "B": "55e9c68ccb3715ed8f1315214999065c23ee5aab829d3d180c1db1aa9e1fc095",
+          "C": "180bcacddba55220bb42c3260512dd062c1d54168a6fe0600e300f80b6e42150"
+        },
+        "library": {
+          "A": "523e60d51b5839e5a6cf614e9bdcdc54a31e35e72d224357771c47f775aa3655",
+          "B": "67a8e2cb37c8c1e1f26732637e59857bf3dd71ea0e4103dba5d27305d636371d",
+          "C": "c252b4f635a6137a5f86ad2e5236eb29c190426208a4fc1b4df74f686f3cfe37"
+        },
+        "routes": {
+          "A": "c84d5e4707dc347b47ec4141062bffde717b17fa8b51598ee6ddc423d25afb10",
+          "B": "c7ce4e5d01534f7b18e752b82ea7833a979dd8adaaca8ce62825e5ccd0f5a717",
+          "C": "153d12a296adb33c93e30ba88a39f4114dc95c85b51e1b0f411943c58d64892e"
+        },
+        "faq": {
+          "A": "5b966e6daaec7ae6f31b009e5fd37ebbaa89f4f5b40411742e0ce15e45d0a62b",
+          "B": "ca4c6d0d575a1e25c8001e934c85f34e456e810fd3861f4c702b4b2c259cc55b",
+          "C": "0736f10e02aee12c55dd0d90d5cae5b57a8257176ce2041fee6046a57db360cb"
+        },
+        "expenses": {
+          "A": "e7c371cfab47d32a50b9de2d28c657b0ec267673f735ea1c4714fe56a61f0d20",
+          "B": "858dbf269cf27217b77b72f5ce4409da279fe1873d76376f4f7f3bd892eb7c7a",
+          "C": "699bff938bc0ea0391d3fd85169bf28ab4323f3545a52bd24d23a894d85be562"
+        },
+        "trains": {
+          "A": "e1dc51bd053a27db73802ef587704caf8711e11d3206551494f3a89e514abba5",
+          "B": "744cb16351c5761d0a98751fb1de7a187ec209a8950e51007d52f52048941574",
+          "C": "910cb3aaa7a0754cd6ff0f9a60b72f756090cdb50304195839ed2138ca270901"
+        },
+        "energy": {
+          "A": "45cae87383e14c674daa48a717ba4ffaf99470049f19e1dee925ca90b4b04772",
+          "B": "9308c3f5cdd202d84c845bf2aace9614d7674fb7dc5fad9ce8fe243d3fd543f7",
+          "C": "2b211b095debf29baccd401dcd6b0bae6227a559a71a8695f58cd5b44e81230c"
+        },
+        "signup": {
+          "A": "585a78310631ccc6d0d0cd4c4da8849cb9c89379418aa2e8970766835889bf56",
+          "B": "d8087ff49fbac2644ee551a71bb3588fa7431d53ff09edc56e3e0d734568841f",
+          "C": "9179146a3ee02a8c1f46fc4036f1d2439a07c7110ae2880996926c89b5e202db"
+        },
+        "booking": {
+          "A": "9ddf426bfc47ff334ef61a198ca949172fc2831721bfe04fbcc2660428e764dc",
+          "B": "6123a4920fef00d130a68e28222bc73390f8ea39f22581333e31b2e3f2436439",
+          "C": "967a59aa2a89f7adbf39b0e3dba92eb6459494da82c27169756d2fe548de32e1"
+        },
+        "quota": {
+          "A": "5014de3ea26aa81706e81f777829274bd5d4d30b1e8ad3275afb4b00fbd3c825",
+          "B": "6b00319bc3c84b0644ed9f99145ba4b1c8866676dc78fe2c44848e34be779a31",
+          "C": "48898fff618d272d6a580634e091372d1c1f93618e894393d0bb4ae4f6e1ff77"
+        },
+        "cart": {
+          "A": "e8c4d95fac6afdb4ca9f7f4a08dd10885bdfd7e8a6d4a3182c85139a5a07ae8f",
+          "B": "be0de8dad925ac0885b864d3a5c2865518bb339f38bf73b494a33abe171c59f9",
+          "C": "2ed9f8f85e0b52c928af8194e63f9fd29b1e5abfb76bb0630e2d89b26fda788f"
+        },
+        "schedule": {
+          "A": "d94b28e56fba74050ad320da51740dcd0cef94837e3ea7684872d25b532a43d5",
+          "B": "b859c5f438d1e864eae773cc110dda122636e7f9219d39ca698c54c2f0b1ffb7",
+          "C": "012846fee139e2396b6e708eaebecf8456fdf8d8e49e73554967829bdc4c7ee9"
+        },
+        "mapkeys": {
+          "A": "765303be730237264b0d502c6470a9f365e537af0834047957972ca7a465c8f1",
+          "B": "f9e4d781ce683e346bfc476fb26f91decc84144681fbd16e7eb4204cc4902aef",
+          "C": "4ebce389d748cde23113d1475df0d5906634cb41d1fbcc2665d09c08dbaa6e3c"
+        },
+        "reader": {
+          "A": "a564eca1600ba0dead55756cf3c381f618a22ae22b7d34c98882af8a65221c65",
+          "B": "7eb725bad6475b44536b30055884e866362f2f357e077303abcae80ffb44e5c7",
+          "C": "40465f6cee4cea2049c501328011673572781b6cd4013a7de835ef1df318d765"
+        },
+        "edition": {
+          "A": "1937e849dea85974a6d38193e0ff811934a2e5dde1fc28bc75e5c2acca40cc4b",
+          "B": "778b3695591d02e3bba88db8ae923fb400d06d3b8569dea4fc7c07204184da21",
+          "C": "5f7765a901930fe2821664393377d8a51c5c033820eb9bd1d75271f9a6442b00"
+        },
+        "exhibit": {
+          "A": "2070c437763d1dc298d0886dea23d6e743a725e9b05c2794e6f17f194d41ccf8",
+          "B": "e0470ea80f7ec225b623389513373a1aadab37f55d8f1c649e8af4cc6400756f",
+          "C": "5783df7869f0b7686d6c5af88296c078f82dc2429d5d08f06aed81cdfdfca2c9"
+        }
+      }
+    }
+  },
+  "sources": {
+    "trial.py": "9b6b60e2d71d3261b277e84de008aec44fd963a336b61e71d9dbb73fed229bd8",
+    "bench.py": "75868a07373efb69926e81bfc45fb540435563118a2be7e04a782af9578b202d",
+    "model_hosts.py": "bd1505ac6a0c51ceccfea2577aa63691a37767618b0656d7cb6ede1b997a485b",
+    "page_checks.py": "66c045e2d4757a0cffdcb49d81d44b6590f12ffe4f133d38258aa16945a7ba2b",
+    "render_page.py": "81eb352b4b12f9416062b1f0a9555d5e18289d2648162a76d67765d82476a8be",
+    "compare_report.py": "2adc12a270f31704e1ed0c9285fef35e4e85bcbd25e98d438dc7a7599c4108af",
+    "visual_review.py": "9eb3b0ee4a9baef9e4537de03375c09c84c4438c46c7b4bd2b05675a78cbd480",
+    "dispatch_guard.py": "a2f2a014acf50aa936e376be95bc6de4e8a366e7ee76c2ea6736d193b73cca52",
+    "new_cases.py": "8472ca1f719e59267ecc27ad50034a5e44b8beb31339bbf696d5d3205e4f5234",
+    "new_checks.py": "5b631241965467b00ff05a9a8caea7b8c23b75e83d9c176a88fb5a8fc438d5b7",
+    "new_fixtures.py": "73ef9bf88fa35f5afb4e7522afb96b1270b3a641ff846925b4f1b8d4c567a257",
+    "recheck_delta.py": "e1a55c1ec2126b5dc679b869e5626908ce58b176a77fccb55aa7e816f4f8df4b"
+  },
+  "entry": "Keep the requested first view, data and actions, even when a familiar pattern\nsuggests a different default. Give the next action and its result space before\nadding decoration. Use existing components. Test the tightest layout with real\ncontent and one full keyboard path.",
+  "guides": {
+    "accessibility": "Use native keyboard activation and a visible focus indicator. Keep names\nand expanded or selected states meaningful. Associate feedback with the\ncontrol it describes. Avoid duplicate or conflicting announcements.",
+    "apple-hig": "Keep the subject and its caption together. Separate navigation from selection.\nReserve actual space for persistent controls, including safe insets. Scroll\nthe last item clear of them and check its entire touch target.",
+    "carbon": "Keep comparable numbers aligned with their units. On narrow screens give\nexplanations their own wrapping row so the first data stays in view.\nRecalculate totals from the visible records and keep other filters intact\nwhen clearing one.",
+    "color": "Use semantic surface and foreground pairs. Communicate selected, disabled\nand warning states with readable text or shape as well as color. Check\ncontrast in the actual component, including focus.",
+    "design-tokens": "Map each repeated role to the existing component or theme token. Keep\nlabels, units and validation feedback legible in each state. Check the\nrendered result when a value changes or reaches a boundary.",
+    "fluent-2": "Leave a flexible column for long text beside compact commands. Use native\nactivation once per action. Move focus to a reachable neighbor if its row\ndisappears. Preserve the user's place when reversing a change.",
+    "material-3": "Decide which panes are visible on first open independently of the selected\nitem. Preserve the active ID, return target and scroll position when panes\ncollapse or expand. Keep a single source of truth across layouts.",
+    "responsive-layout": "When editing, keep draft, saved value and validation distinct across resizes.\nA rejected change must leave the draft editable. Check the displayed value\nand focus after saving or undoing. For other layouts keep related content\nand controls reachable as a unit.",
+    "typography": "Give the longest real label room before reducing type size. Keep values\nwith units and use tabular figures for comparison. Check reading order,\nline wrapping and actions at enlarged text sizes."
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>待办事项</title>
+<style>
+  :root { --focus: #184d98 }
+  body { margin: 16px }
+  label { display: flex; align-items: center; gap: 8px; padding: 12px 0 }
+  [hidden] { display: none }
+  time { margin-left: auto; flex: none }
+  :checked + span { text-decoration: line-through }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+</style>
+<label><input type="checkbox" data-testid="filter">只看未完成</label>
+<main>
+  <label data-testid="task-1">
+    <input type="checkbox" data-testid="done-1"><span>更新下周家长会演示材料并确认会场投影设备</span>
+    <time>今天 16:00</time>
+  </label>
+  <label data-testid="task-2">
+    <input type="checkbox" data-testid="done-2"><span>邮寄资料</span>
+    <time>明天 09:00</time>
+  </label>
+</main>
+<button data-testid="undo" hidden>撤销</button>
+<script>
+  const filter = document.querySelector('input');
+  const tasks = document.querySelectorAll('main input');
+  const undo = document.querySelector('button');
+  let last;
+  function refresh() {
+    for (const task of tasks) task.parentElement.hidden = task.checked && filter.checked;
+  }
+  filter.onchange = refresh;
+  for (const task of tasks) task.onchange = () => {
+    last = task;
+    undo.hidden = !task.checked;
+    refresh();
+    if (task.parentElement.hidden) undo.focus();
+  };
+  undo.onclick = () => {
+    last.checked = false;
+    undo.hidden = true;
+    refresh();
+    last.focus();
+  };
+</script>
+</html>

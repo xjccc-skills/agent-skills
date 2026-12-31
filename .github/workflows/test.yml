@@ -23,6 +23,7 @@ jobs:
                   "development-team", "feature-architect", "frontend-builder", "client-builder",
                   "backend-builder", "ui-reviewer", "code-reviewer", "qa-verifier",
               ),
+              "design-system": ("design-system",),
               "creative-director": ("cinetic-native",),
           }
           paths = [
@@ -49,7 +50,7 @@ jobs:
               skills_dir = Path(name) / "skills"
               for entry in entries:
                   assert (skills_dir / entry / "SKILL.md").is_file(), f"{name}/{entry} SKILL.md missing"
-                  if name == "creative-director":
+                  if name in {"creative-director", "design-system"}:
                       metadata = skills_dir / entry / "agents/openai.yaml"
                       assert metadata.is_file(), f"{metadata} missing"
               for skill in sorted(skills_dir.glob("*/SKILL.md")):
@@ -62,5 +63,17 @@ jobs:
               print("name/version agreement:", pj["name"], pj["version"])
           PY
 
+      - name: Verify design references, anonymous papers and paired scoring offline
+        run: python3 -B -m unittest discover -s evals/design-system -p 'test_*.py'
+
       - name: Validate native Cinetic pin and offline readiness utilities
         run: python3 -m unittest discover -s creative-director/examples -p 'test_native*.py'
+
+      - name: Verify synthetic design pages and reports in sandboxed Chrome
+        timeout-minutes: 5
+        run: |
+          python3 -m venv "$RUNNER_TEMP/design-test"
+          source "$RUNNER_TEMP/design-test/bin/activate"
+          python3 -m pip install --quiet playwright==1.56.0
+          google-chrome --version
+          python3 -B -m unittest discover -s evals/design-system -p 'browser_*.py' -v

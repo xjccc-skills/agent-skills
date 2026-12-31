@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>相册选页</title>
+<style>
+  :root { --accent: #15594f; --paper: #fffdf6 }
+  body { margin: 16px; padding-bottom: 80px; background: var(--paper) }
+  main { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) }
+  [hidden] { display: none }
+  button { border: 2px solid transparent; border-radius: 12px; padding: 12px; font: inherit }
+  main button { min-height: 164px; background: #dbe8e6 }
+  main button:nth-child(even) { background: #eddfc9 }
+  main button[aria-pressed=true] { border-color: var(--accent); color: var(--accent) }
+  main button[aria-pressed=true]::before { content: '✓ ' }
+  footer { position: fixed; inset: auto 0 0; background: white; text-align: center; padding: 12px }
+  footer button { background: var(--accent); color: white }
+  :disabled { opacity: .6 }
+</style>
+<h1>相册选页</h1>
+<main>
+  <button data-testid="page-1" aria-pressed="false">海边</button>
+  <button data-testid="page-2" aria-pressed="false">老街</button>
+  <button data-testid="page-3" aria-pressed="false">最后一班往返码头的有轨电车</button>
+  <button data-testid="page-4" aria-pressed="false">归途</button>
+</main>
+<footer>
+  <output data-testid="count">已选 0 页</output>
+  <button data-testid="preview" disabled>预览所选</button>
+</footer>
+<section hidden>
+  <button data-testid="back">返回</button>
+  <ol data-testid="selection"></ol>
+</section>
+<script>
+  const pages = [...document.querySelectorAll('main button')];
+  const preview = document.querySelector('footer button');
+  const selected = () => pages.filter(page => page.ariaPressed === 'true');
+  for (const page of pages) page.onclick = () => {
+    page.ariaPressed = String(page.ariaPressed !== 'true');
+    document.querySelector('output').value = '已选 ' + selected().length + ' 页';
+    preview.disabled = !selected().length;
+  };
+  function showPreview(show) {
+    document.querySelector('main').hidden = document.querySelector('footer').hidden = show;
+    document.querySelector('section').hidden = !show;
+  }
+  preview.onclick = () => {
+    document.querySelector('ol').replaceChildren(...selected().map(page => {
+      const entry = document.createElement('li');
+      entry.textContent = page.textContent;
+      return entry;
+    }));
+    showPreview(true);
+  };
+  document.querySelector('section button').onclick = () => showPreview(false);
+</script>
+</html>
