@@ -22,6 +22,12 @@ and invocation details.
 
 ## Development skills
 
+[三套入口的加载与成本](evals/development-upgrade/r50/README.md) · [并行交接](evals/development-upgrade/r51/README.md) · [重复读取](evals/development-upgrade/r52/README.md) · [多文件修复与格式失败](evals/development-upgrade/r53/README.md)
+
+For machine-readable deliverables, validate the entire response before
+applying changes. In the R53 exercise, naming all three skills sometimes
+produced extra text before the requested JSON. A format correction succeeded.
+
 [三组都答对了 23 份，为什么还要改开发 Skills？](evals/development-upgrade/r45/README.md) · [72 份逐卷数据](evals/development-upgrade/r45/trials.csv)
 
 On 12 tasks repeated twice, all three setups passed 23 of 24 trials.

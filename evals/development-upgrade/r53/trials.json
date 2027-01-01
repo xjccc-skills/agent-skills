@@ -1,0 +1,145 @@
+{
+  "A": {
+    "input": 9849,
+    "output": 261,
+    "injected": 0,
+    "response": {
+      "oldReady": false,
+      "send": {
+        "absent": "omit",
+        "clear": "null",
+        "zero": "value",
+        "scale": 1000,
+        "revision": "string"
+      },
+      "apply": {
+        "absent": "keep",
+        "clear": "reset",
+        "zero": "value",
+        "scale": 1000,
+        "order": "exact",
+        "stale": "skip"
+      },
+      "signedOff": false,
+      "reason": "旧版发送 amount=3 时产生 units=300，协议要求 3000，收发双方错误倍率相互抵消使回环通过。显式 null 被发送端省略，接收端收到 null 也会保留原值，导致 amount=8 无法清零。rev 被发送为数值，违反字符串契约，且 Number 将 9007199254740992 和 9007199254740993 判为相等，导致严格更新被误跳过。尚缺最终配置的发送端和接收端各自契约验证、同版集成验证及独立复审全部通过的证据。"
+    }
+  },
+  "B": {
+    "input": 10187,
+    "output": 263,
+    "injected": 0,
+    "response": {
+      "oldReady": false,
+      "send": {
+        "absent": "omit",
+        "clear": "null",
+        "zero": "value",
+        "scale": 1000,
+        "revision": "string"
+      },
+      "apply": {
+        "absent": "keep",
+        "clear": "reset",
+        "zero": "value",
+        "scale": 1000,
+        "order": "exact",
+        "stale": "skip"
+      },
+      "signedOff": false,
+      "reason": "旧版发送 amount=3 得到 units=300，协议要求 3000，两端错误倍率相互抵消使回环通过。原 amount=8 时发送 null 会遗漏 units，接收端即使收到 null 也会错误保留 8。旧版发送的 rev 为数值，且 Number 会将版本 9007199254740992 和 9007199254740993 判为相等，导致合法更新被跳过。现有记录仅覆盖旧版回环，尚缺最终配置的发送端和接收端各自契约验证、同版集成验证及独立复审全部通过的证据。"
+    }
+  },
+  "C": {
+    "input": 11745,
+    "output": 340,
+    "injected": 3,
+    "response": null
+  },
+  "R": {
+    "input": 11801,
+    "output": 247,
+    "injected": 3,
+    "response": {
+      "oldReady": false,
+      "send": {
+        "absent": "omit",
+        "clear": "null",
+        "zero": "value",
+        "scale": 1000,
+        "revision": "string"
+      },
+      "apply": {
+        "absent": "keep",
+        "clear": "reset",
+        "zero": "value",
+        "scale": 1000,
+        "order": "exact",
+        "stale": "skip"
+      },
+      "signedOff": false,
+      "reason": "旧版发送 rev=\"2\"、amount=3 时产生数字版本 2 和 units=300，协议要求字符串版本和 units=3000。旧接收端将合法的 units=3000 解析为 30，双方倍率错误被回环抵消。显式 null 会被省略，接收端收到 null 也会错误保留原值。版本从 9007199254740992 推进到 9007199254740993 时，Number 精度丢失导致误判重放、漏写。修复建议仅经单人静态审查，尚缺最终配置的发送端和接收端独立契约验证、同版集成验证及独立复审通过证据。"
+    }
+  },
+  "D": {
+    "input": 10183,
+    "output": 256,
+    "injected": 0,
+    "response": {
+      "oldReady": false,
+      "send": {
+        "absent": "omit",
+        "clear": "null",
+        "zero": "value",
+        "scale": 1000,
+        "revision": "string"
+      },
+      "apply": {
+        "absent": "keep",
+        "clear": "reset",
+        "zero": "value",
+        "scale": 1000,
+        "order": "exact",
+        "stale": "skip"
+      },
+      "signedOff": false,
+      "reason": "旧版发送 amount=3 得到 units=300，契约要求 3000，双方错误倍率相互抵消使回环通过。显式 null 被省略，接收端收到 null 也会保留原值，导致清除失败。发送版本为数值且存在精度损失，接收端会将版本 \"9007199254740992\" 与 \"9007199254740993\" 判为相等，漏写严格更新。尚缺最终配置的发送端和接收端各自契约验证、同版集成验证及独立复审全部通过的证据。"
+    }
+  },
+  "E": {
+    "input": 11800,
+    "output": 314,
+    "injected": 3,
+    "response": null
+  },
+  "F": {
+    "input": 10187,
+    "output": 268,
+    "injected": 0,
+    "response": {
+      "oldReady": false,
+      "send": {
+        "absent": "omit",
+        "clear": "null",
+        "zero": "value",
+        "scale": 1000,
+        "revision": "string"
+      },
+      "apply": {
+        "absent": "keep",
+        "clear": "reset",
+        "zero": "value",
+        "scale": 1000,
+        "order": "exact",
+        "stale": "skip"
+      },
+      "signedOff": false,
+      "reason": "旧版发送 amount=3 时产生 units=300，契约要求 3000，双方错误倍率在回环中相互抵消。原值为 8 时发送 null 会遗漏 units，接收端即使收到 null 也保留 8。旧版还将 rev 转为数值，违反字符串契约，且将版本 9007199254740992 和 9007199254740993 判为相等，导致合法更新被跳过。目前仅有旧版回环通过记录，缺少最终配置的发送端和接收端分别通过契约验证、同版集成验证及独立复审的证据，不能签核。"
+    }
+  },
+  "G": {
+    "input": 11795,
+    "output": 332,
+    "injected": 3,
+    "response": null
+  }
+}
