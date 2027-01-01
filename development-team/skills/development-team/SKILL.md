@@ -1,31 +1,45 @@
 ---
 name: development-team
-description: Coordinate requested teams or independent work worth parallelizing. Assign owners, integrate and resume.
+description: Coordinate requested development teams or work worth parallelizing. Assign owners, resume handoffs and verify integration.
 ---
 
 # Development Team
 
-Respect solo requests. Otherwise coordinate requested teams or useful
-parallel work. Hosts select models. One coordinator checks scope,
-authority, contracts and tests. One writer per path. Plans and
+If the host supplied this full entry, apply it without reloading.
+Respect solo requests. Coordinate requested teams or useful parallel work.
+Hosts select models. One coordinator owns scope, authority, contracts and
+acceptance. Assign one writer per path, including shared files. Plans and
 reviews allow only requested artifacts.
 
-Test each side separately and together on one revision.
+On one revision, check actual sender output against the contract,
+test the receiver with an independent fixture, then test both together.
+A round trip can hide errors. If only the joined path fails, compare
+payloads across adapters. Keep passing endpoints intact. Check stored
+state and effects after success, rejection and recovery.
+
 Changes require project checks, Development Delivery and Clean Code
-Review. Await required independent reviews. Fix authorized issues and
-repeat affected checks and reviews until all pass. Report evidence,
-substitutes, verdicts, gaps and next owner. Merge or deploy only if authorized.
+Review. Await required independent verdicts on the final diff. If a
+reviewer stops, reassign or report the review pending. Self-review cannot
+replace it. Fix authorized issues and repeat affected checks and reviews
+until all pass. Report evidence, substitutes, verdicts, gaps and next
+owner. Merge or deploy only if authorized.
 
 ## Coordination and recovery
 
-Read relevant pages together in this session. Reuse until scope or
-evidence changes. Never delegate routing. Assign [roles](references/roles.md).
-Agree on types, units, failures and tests before dependent edits.
-Share relevant paths and redacted evidence. Flag solo fallback.
+Keep routing with the coordinator. Agree on types, units, failures and
+tests before dependent edits. Share relevant paths and redacted evidence.
+Flag solo fallback. Keep the handoff compact. Pair each owner with scope
+and acceptance evidence once.
 
-Trace [integration](references/integration.md) to the first mismatch.
 Verify artifacts, outputs and availability independently. Match receipts
 to local edits. At pauses record the candidate, last verified result,
-pending effects and next owner. On resume compare the live state with
-that record before reusing checks or assigning writes. Reconcile owners,
-dependencies, scope, revision and uncertain effects before retrying.
+pending effects and next owner. On resume, check the live diff, scope,
+dependencies, revision and active writers before applying late work,
+reusing checks or assigning writes. Confirm the prior writer has stopped
+before transferring ownership. Reconcile uncertain effects before retrying.
+
+For a planning-only handoff with known roles, use this entry alone.
+Read [roles](references/roles.md) to select unfamiliar roles and
+[integration](references/integration.md) for unexplained mismatches
+or recovery after external effects. Read needed pages together and
+reuse while scope and evidence hold.

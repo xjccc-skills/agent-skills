@@ -1,30 +1,42 @@
 ---
 name: development-delivery
-description: Verify implementations, fixes and refactors. Assess evidence, readiness, releases and incidents.
+description: Implement and verify changes, diagnose failed checks and incidents, or assess commit, merge, release and rollout readiness per target.
 ---
 
 # Development Delivery
 
-Confirm scope, authority and acceptance. Preserve unrelated work.
-Plans and reviews allow only requested artifacts. Readiness grants
-no merge, deployment or production writes.
+For strict output, keep required progress or skill notices separate
+from the final artifact. Validate the entire final message as the
+consumer receives it. For JSON-only tasks, return just the JSON, with
+evidence and verdicts in permitted fields.
 
-Route by the action requested across the whole message. For advice on
-whether to ship, switch over or expand a rollout, read [readiness](references/decisions.md).
-Quoting or editing that question alone needs no rollout assessment.
-Keep other requested reviews and checks. Use the highest level across
-active tasks. Skip examples and excluded work. Reuse pages in session.
+Confirm the deliverable, acceptance criteria and write scope. Resume
+the user's objective. Keep fixtures separate from the target. Preserve
+unrelated work. Plans and reviews allow only requested artifacts.
+
+Route by requested actions, skipping examples and excluded work.
+Quoting or editing a question alone needs no assessment. Keep other
+requested checks and reviews. Reuse loaded entries and pages.
+Use the highest applicable level across active tasks.
 
 - L0 Facts or mechanical text. Verify output.
 - L1 Local edits. Check uses and prior passes.
 - L2 Trace risks. Read relevant pages together.
 - L3 Coordinate requested teams or useful parallel work.
 
-Trace old behavior. Verify integrated outputs. Before delivery,
-check edit scope, schema and limits. Count all AST nodes if bounded.
-Changes require project checks, Development Delivery and Clean Code
-Review via `clean-code`. Fix authorized issues and repeat affected
-checks and reviews until all pass. Report evidence, substitutes and gaps.
+For self-contained commit or merge decisions, use this entry. Match
+each result to its source, operation, target, revision, inputs and
+environment. Reject stale evidence under project reuse rules. Separate
+failures from gaps and name the smallest missing check. For releases,
+cutovers, rollouts or unresolved conflicts, read [readiness](references/decisions.md).
+Readiness grants no permission to act.
+
+Trace old behavior. Verify integrated outputs, scope, schema and limits.
+Count all AST nodes if bounded. Changes require project checks,
+Development Delivery and Clean Code Review via `clean-code` on the final
+candidate. Fix authorized issues and repeat affected checks and reviews.
+Report both verdicts, evidence, substitutes and gaps together. Withhold
+sign-off until required checks and reviews pass.
 
 ## Risk and failure
 
@@ -43,5 +55,8 @@ reviews. Never invent evidence or approval.
 - [Instructions and settings](references/conditional-guidance.md)
 - [Repairs and handoffs](references/index.md)
 
-[Diagnose failures](references/recheck.md). Respect budgets. Retry only
-with new evidence. Never weaken checks or extend timeouts to pass.
+Check prerequisites first. [Diagnose failed checks](references/recheck.md)
+when debugging. Verify the same failure on a comparable base before
+calling it pre-existing. Filtered runs cover only their subset.
+Respect budgets. Retry only with new evidence. Never weaken checks or
+extend timeouts to pass.
