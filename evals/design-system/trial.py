@@ -12,7 +12,8 @@ import new_cases
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TEAM = ROOT / "development-team/skills"
+# Keep D2–D7 papers reproducible across updates to the live role descriptions.
+ROLE_FIXTURES = HERE / "fixtures/roles"
 DESIGN = ROOT / "design-system/skills/design-system"
 SUITE = "D3"
 ABLATION = "D4"
@@ -152,7 +153,7 @@ def _selected_rules(role, source, task):
 def _roles(task, lite):
     notes, saved = [], 0
     for role in ROLE_LEADS:
-        source = (TEAM / role / "SKILL.md").read_text(encoding="utf-8").strip()
+        source = (ROLE_FIXTURES / f"{role}.md").read_text(encoding="utf-8").strip()
         if lite:
             selected = _selected_rules(role, source, task)
             saved += len(source.encode()) - len(selected.encode())
