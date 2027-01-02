@@ -1,29 +1,35 @@
 ---
 name: clean-code
-description: Review regressions, contracts and upkeep. Use for final Clean Code Review, refactoring or Clean Code requests.
+description: Check patches and refactors for regressions. Use for read-only reviews and final Clean Code Review.
 ---
 
 # Clean Code
 
-Review read-only, including local edits. On the same inputs, check
-the original, each edit and the full diff against the contract. Trace
-intermediate values, writes and rejection. Regressions require a prior
-pass. Separate old defects, fixes and omissions.
+Use this full entry without reloading it. A catalog description alone
+lacks these checks.
 
-Check uses and output for mechanical edits. Report trigger, location,
-impact, smallest fix or test and gaps. Repair only if authorized.
-For shared contracts, trace a real producer value through the consumer
-and check each side against an independent example. Recheck prior passes,
-integration and required reviews.
+Review read-only, including local edits. Preserve unrelated work.
+Repair only if authorized. Mechanical edits need use and output checks.
 
-## Deeper checks
+Compare original, edits and full diff to the contract on identical
+inputs. Validate counterexamples before conversion and confirm the
+changed path runs. Trace intermediate values, writes and rejection.
+For mutation check caller state, identity, snapshots vs live references
+and a second call on the same input when supported.
 
-Trace divergence to consumers. Check external types, shape, units and
-meaning. Distinguish absent, zero and false. Prove cost before refactoring.
-Preserve unrelated work. Read relevant pages together in this session.
-Reuse until scope or evidence changes.
+Trace shared data end to end. Test both sides against independent
+contract examples. Check types, units, shape, meaning, absence, zero
+and false. Separate regressions (prior pass), fixes, old defects and
+omissions. Give trigger, location, before/after impact, minimal test
+or fix and gaps. Label unverified risks. Recheck prior passes,
+integration and reviews.
 
-- [Regressions](references/regressions.md) for disputed behavior
-- [Concurrency](references/concurrency.md) for ownership, order and cost
-- [Principles](references/principles.md) and [examples](references/decision-examples.md)
-  for design, [refactoring](references/refactoring.md) for structural edits
+## Open questions
+
+Use this entry alone when it resolves the review. Batch only pages
+needed for open questions. Reuse until scope or evidence changes.
+
+- [Regressions](references/regressions.md) for disputes, gaps or interactions
+- [Concurrency](references/concurrency.md) for ownership, overlap or ordering
+- [Principles](references/principles.md) and [examples](references/decision-examples.md) for design
+- [Refactoring](references/refactoring.md) for structural edits after proving cost

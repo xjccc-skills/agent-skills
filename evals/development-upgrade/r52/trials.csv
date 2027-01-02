@@ -1,0 +1,16 @@
+id,arm,task,status,decision,qa,injected,requests,first,input,cached,output,calls,returned
+,A,join,interrupted,,,,,,,,,,
+2,A,cache,complete,1,pass,0,1,9371,9371,0,931,0,
+12,A,channels,complete,1,pass,0,1,9405,9405,0,408,0,
+11,B,cache,complete,1,pass,0,3,9706,30959,9336,1158,2,clean-code/SKILL.md|code-reviewer/SKILL.md|clean-code/references/regressions.md
+13,B,channels,complete,1,pass,0,1,9736,9736,0,450,0,
+9,B,join,complete,1,pass,0,2,9622,19750,4192,2860,1,development-team/SKILL.md
+5,C,cache,complete,1,pass,1,2,10121,25924,4691,1243,1,clean-code/SKILL.md|clean-code/references/concurrency.md|clean-code/references/regressions.md|clean-code/references/principles.md|clean-code/references/decision-examples.md|clean-code/references/refactoring.md
+14,C,channels,complete,1,pass,1,2,10370,21134,4940,515,1,development-delivery/references/decisions.md|development-delivery/references/phase-checks.md
+10,C,join,complete,1,pass,1,2,10081,20656,4651,3786,1,development-team/SKILL.md
+6,D,cache,complete,1,pass,0,2,9707,20229,4274,1097,1,clean-code/SKILL.md|code-reviewer/SKILL.md
+3,D,channels,complete,1,pass,0,1,9741,9741,0,409,0,
+1,D,join,complete,1,pass,0,2,9625,19778,4192,2797,1,development-team/SKILL.md
+7,E,cache,complete,1,pass,1,2,10152,20625,4719,1347,1,clean-code/references/regressions.md
+4,E,channels,complete,1,pass,1,2,10390,21023,4957,479,1,development-delivery/references/decisions.md
+8,E,join,complete,1,pass,1,1,10109,10109,0,3723,0,

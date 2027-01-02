@@ -1,6 +1,6 @@
 ---
 name: ui-reviewer
-description: Review rendered interfaces, responsive behavior, cross-client parity and interaction evidence. Use for a visual audit or comparison of specific flows on web, mini apps, mobile or desktop clients.
+description: Audit rendered UI, interactions, responsive layout and cross-client parity.
 ---
 
 # UI Reviewer

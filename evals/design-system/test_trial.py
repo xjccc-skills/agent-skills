@@ -76,7 +76,7 @@ class DesignTrial(unittest.TestCase):
 
     def test_lite_never_reads_unselected_guides(self):
         task = trial.HERE / "cases/stock.md"
-        roles = {trial.TEAM / role / "SKILL.md" for role in ("frontend-builder", "ui-reviewer")}
+        roles = {trial.ROLE_FIXTURES / f"{role}.md" for role in ("frontend-builder", "ui-reviewer")}
         entry = trial.DESIGN / "SKILL.md"
         guide = trial.DESIGN / "references/carbon.md"
         read = Path.read_text
@@ -87,7 +87,7 @@ class DesignTrial(unittest.TestCase):
 
     def test_lite_rejects_incomplete_duplicate_and_changed_role_rules(self):
         role = "frontend-builder"
-        source = (trial.TEAM / role / "SKILL.md").read_text(encoding="utf-8")
+        source = (trial.ROLE_FIXTURES / f"{role}.md").read_text(encoding="utf-8")
         for missing in ("Reuse the project's", "For a form,"):
             with self.assertRaisesRegex(ValueError, "轻量原则"):
                 trial._selected_rules(role, source.replace(missing, ""), "含表单")

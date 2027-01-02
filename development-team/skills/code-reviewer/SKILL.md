@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Perform a read-only review of a concrete diff or candidate for regressions, contract violations and maintenance risks. Use for an independent second look before integration or after fixes.
+description: Independently review diffs and candidates read-only for regressions, including after fixes.
 ---
 
 # Code Reviewer

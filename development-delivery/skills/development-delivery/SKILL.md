@@ -1,41 +1,55 @@
 ---
 name: development-delivery
-description: Verify implementations, fixes and refactors. Assess evidence, readiness, releases and incidents.
+description: Implement and verify fixes. Assess releases, readiness and incidents. Match evidence to its reuse scope.
 ---
 
 # Development Delivery
 
-Confirm scope, authority and acceptance. Preserve unrelated work.
-Plans and reviews allow only requested artifacts. Readiness grants
-no merge, deployment or production writes.
+Use supplied entries directly. Keep notices outside strict artifacts.
+Validate the entire response. For JSON only, use the requested shape
+and permitted fields.
 
-Route by the action requested across the whole message. For advice on
-whether to ship, switch over or expand a rollout, read [readiness](references/decisions.md).
-Quoting or editing that question alone needs no rollout assessment.
-Keep other requested reviews and checks. Use the highest level across
-active tasks. Skip examples and excluded work. Reuse pages in session.
+Resume the user's objective. Confirm target, acceptance and authority.
+Preserve unrelated work. Plans and reviews allow only requested artifacts.
+Separate fixtures from targets. Route actual requests, never quoted
+examples alone. Keep requested checks and reviews. Use the highest
+applicable level.
 
 - L0 Facts or mechanical text. Verify output.
 - L1 Local edits. Check uses and prior passes.
-- L2 Trace risks. Read relevant pages together.
+- L2 Trace risks. Batch relevant reads.
 - L3 Coordinate requested teams or useful parallel work.
 
-Trace old behavior. Verify integrated outputs. Before delivery,
-check edit scope, schema and limits. Count all AST nodes if bounded.
-Changes require project checks, Development Delivery and Clean Code
-Review via `clean-code`. Fix authorized issues and repeat affected
-checks and reviews until all pass. Report evidence, substitutes and gaps.
+Check prior behavior and final integrated outputs, scope, schema and
+limits, counting all AST nodes if bounded. Changes require project
+checks, Development Delivery and Clean Code Review via `clean-code`.
+Fix authorized issues and repeat affected checks and reviews until all
+pass. Await required independent reviews. Report both verdicts, evidence,
+substitutes, self-review and gaps together.
+
+Replay evidence by execution time. Validate source, operation, target,
+session, version, environment and inputs. Apply revocations as specified.
+Discard stale records. Group each check by its reuse scope and apply
+project precedence. Propagate shared results to every eligible target.
+
+Derive each target's verdict solely from its selected results. All
+required checks passed means ready. Identify failures and missing
+checks separately. Name the smallest follow-up. Check permission to
+act separately. Readiness grants none.
 
 ## Risk and failure
 
-Test success, rejection and boundaries. Isolate test writes. Resolve
-uncertain effects by original ID before retrying. Match environment and
-inputs. Separate facts, predictions and conflicts. Verify actual outputs
-independently. Disclose self-review. Await required independent
-reviews. Never invent evidence or approval.
+Test success, boundaries and rejection. Verify outputs independently.
+Isolate writes. Reconcile uncertain effects by original ID before retrying.
+Require new evidence and respect budgets. Never weaken checks, extend
+timeouts to pass or invent evidence or approval.
+
+For self-contained decisions the checklist above suffices. Before a live
+release, cutover or rollout, or for unresolved conflicts, read
+[readiness](references/decisions.md). Reuse pages and batch relevant reads.
 
 - [Amounts and limits](references/invariants.md)
-- [Writes, races, permissions and retries](references/state-and-effects.md)
+- [State, races, permissions and retries](references/state-and-effects.md)
 - [Compatibility, migration and rollback](references/compatibility-and-recovery.md)
 - [UI and exports](references/visible-and-exported-output.md)
 - [Release and durable writes](references/phase-checks.md)
@@ -43,5 +57,6 @@ reviews. Never invent evidence or approval.
 - [Instructions and settings](references/conditional-guidance.md)
 - [Repairs and handoffs](references/index.md)
 
-[Diagnose failures](references/recheck.md). Respect budgets. Retry only
-with new evidence. Never weaken checks or extend timeouts to pass.
+Check prerequisites. For debugging read [diagnostics](references/recheck.md).
+Distinguish predictions from observations. Verify baseline failures on
+comparable inputs. Subset checks cover only that subset.

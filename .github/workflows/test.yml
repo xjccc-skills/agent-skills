@@ -257,6 +257,25 @@ jobs:
           python3 -B verify.py
           python3 -B -m unittest discover -p 'test_*.py'
 
+      - name: Replay R50–R53 development skill checks offline
+        working-directory: evals/development-upgrade
+        run: |
+          python3 -IB r50/verify.py
+          node r50/replay.mjs
+          python3 -IB r51/verify.py
+          node r51/wire/verify.mjs
+          python3 -IB r52/verify.py
+          python3 -B -m unittest discover -s r52 -p 'test_*.py'
+          node r52/replay.mjs
+          node --test r53/verify.test.mjs
+          node r53/verify.mjs
+
+      - name: Check paired R54 and R55 quality and token measurements offline
+        working-directory: evals/development-upgrade/r55
+        run: |
+          python3 -IB verify.py
+          python3 -B -m unittest discover -p 'test_*.py'
+
       - name: Verify synthetic design pages and reports in sandboxed Chrome
         timeout-minutes: 5
         run: |

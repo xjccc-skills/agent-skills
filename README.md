@@ -22,6 +22,18 @@ and invocation details.
 
 ## Development skills
 
+[R54–R55 八个型号的质量与用量对照](evals/development-upgrade/r55/README.md) · [160 条逐题记录](evals/development-upgrade/r55/trials.csv)
+
+Across 64 matched trials, R55 retained all 62 previous passes and added one.
+Total tokens fell 11.70% with on-demand loading and 26.43% with explicit
+invocation. Both modes still used more tokens than the no-plugin control.
+
+[三套入口的加载与成本](evals/development-upgrade/r50/README.md) · [并行交接](evals/development-upgrade/r51/README.md) · [重复读取](evals/development-upgrade/r52/README.md) · [多文件修复与格式失败](evals/development-upgrade/r53/README.md)
+
+For machine-readable deliverables, validate the entire response before
+applying changes. In the R53 exercise, naming all three skills sometimes
+produced extra text before the requested JSON. A format correction succeeded.
+
 [三组都答对了 23 份，为什么还要改开发 Skills？](evals/development-upgrade/r45/README.md) · [72 份逐卷数据](evals/development-upgrade/r45/trials.csv)
 
 On 12 tasks repeated twice, all three setups passed 23 of 24 trials.

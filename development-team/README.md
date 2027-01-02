@@ -5,7 +5,8 @@ the relevant roles. Each folder under `skills/` works on its own. The team
 can work in one session or delegate when the host supports it.
 
 Use [integration checks](skills/development-team/references/integration.md)
-when components exchange data. Load the role guide only if ownership is unclear.
+for unexplained mismatches or recovery after external effects.
+Load the role guide when selecting unfamiliar roles.
 A focused task can proceed without extra roles or a particular model.
 
 ## Choose an entry

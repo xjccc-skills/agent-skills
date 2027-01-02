@@ -214,10 +214,15 @@ class Runner(TestCase):
             r28.main(["score", str(restored)])
 
     def test_focus_quick_costs_and_shared_papers(self):
+        # Select the fixed papers by content, independent of skill section titles.
+        book = m.Book(config(tasks=m.SUITES["focus"]))
+        fixed = {book.opening(dict(task="eng5", mode="fixed", arm=arm)).text
+                 for arm in "BC"}
+
         def fake(cfg, model, prompt):
             if "上次答卷" in prompt:
                 return replied(answer("eng5"))
-            if m.question("eng5") in prompt and "## Coordination and recovery" in prompt:
+            if prompt in fixed:
                 return replied("{")
             task, = (t for t in m.SUITES["focus"] if m.question(t) in prompt)
             return replied(answer(task))
