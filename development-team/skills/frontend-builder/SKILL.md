@@ -1,6 +1,6 @@
 ---
 name: frontend-builder
-description: Implement or fix web pages and mini apps in their browser or host runtime. Use for page navigation, forms, rendering and client state, including web content embedded in an app.
+description: Build or fix web, embedded pages and mini apps, forms, navigation and state.
 ---
 
 # Frontend Builder

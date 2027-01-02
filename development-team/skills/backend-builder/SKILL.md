@@ -1,6 +1,6 @@
 ---
 name: backend-builder
-description: Implement or fix a server-side contract, worker or persistence behavior. Use for scoped API and service changes where compatibility, retries or stored effects matter.
+description: Build or fix APIs, workers and storage. Check retries and compatibility.
 ---
 
 # Backend Builder

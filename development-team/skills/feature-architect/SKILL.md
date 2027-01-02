@@ -1,6 +1,6 @@
 ---
 name: feature-architect
-description: Plan a feature or refactor when ownership, shared contracts or acceptance scenarios need clarification before implementation. Use for design and task decomposition.
+description: Plan features or refactors. Split work by owner, contract and acceptance test.
 ---
 
 # Feature Architect

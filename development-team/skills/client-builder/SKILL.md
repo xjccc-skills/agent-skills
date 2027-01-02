@@ -1,6 +1,6 @@
 ---
 name: client-builder
-description: Implement or fix native and cross-platform mobile or desktop apps. Use for app navigation, state, lifecycle, platform APIs and the host side of embedded views.
+description: Build or fix mobile and desktop apps, platform APIs and native webview bridges.
 ---
 
 # Client Builder

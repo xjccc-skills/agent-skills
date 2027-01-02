@@ -1,6 +1,6 @@
 ---
 name: qa-verifier
-description: Independently check a software candidate against acceptance criteria, regression risks and release evidence. Use for QA sign-off, readiness decisions or verification of an authorized rollout.
+description: Independently check acceptance, regressions, readiness and authorized rollouts.
 ---
 
 # QA Verifier
