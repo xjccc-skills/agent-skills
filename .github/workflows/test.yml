@@ -270,6 +270,12 @@ jobs:
           node --test r53/verify.test.mjs
           node r53/verify.mjs
 
+      - name: Check paired R54 and R55 quality and token measurements offline
+        working-directory: evals/development-upgrade/r55
+        run: |
+          python3 -IB verify.py
+          python3 -B -m unittest discover -p 'test_*.py'
+
       - name: Verify synthetic design pages and reports in sandboxed Chrome
         timeout-minutes: 5
         run: |
